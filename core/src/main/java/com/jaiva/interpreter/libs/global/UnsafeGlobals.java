@@ -49,6 +49,7 @@ public class UnsafeGlobals extends BaseLibrary {
                                             .sinceVersion("5.0.4") // yes this was added in 7.0.0, but it existed before in jaiva/debug as d_link so its not new.
                                             .addReturns("idk")
                                             .addNote("""
+                                            This does NOT relate to function linking.
                                             A usual (b <- a) syntax would suffice if you'd like to copy the value of a into b.
                                             However when a is changed, b will stay the value you set earlier. This function fixes that where it will
                                             link the exact MapValue from a into b, discarding b's old MapValue. such that editing any one of the symbols

@@ -2,7 +2,7 @@
 
 (Stable) Version : **_6.1.0_**
 
-(Latest) Version : **_7.0.0-beta.3_**
+(Latest) Version : **_7.0.0-beta.4_**
 
 (Coming Soon) Version : **_7.0.0_**
 
@@ -41,7 +41,7 @@ Jaiva files end in the _`.jiv`_ or _`.jaiva`_ or _`.jva`_ extension. There is no
 - To run, see [CLI.md](docs/CLI.md)
 - To learn, see [Language.md](docs/Language.md)
 - To build Jaiva project, see [Build.md](docs/Build.md)
-- To embed Jaiva in a Host java app, see [Hosting.md](docs/Hosting.md)
+- To embed Jaiva in a Host java app and other nerdy java stuff, see [index.md](docs/java/index.md)
 - For a list of variables and functions you have available, see [Libraries.md](docs/Libraries.md)
 
 ---

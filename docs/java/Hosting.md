@@ -27,7 +27,7 @@ example pom
         <dependency>
             <groupId>com.github.yetnt.jaiva</groupId>
             <artifactId>core</artifactId>
-            <version>5.0.2</version> @ Or another version.
+            <version>7.0.0</version> @ Or another version.
         </dependency>
     </dependencies>
     

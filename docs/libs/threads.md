@@ -19,12 +19,12 @@ _**Executes the given function in it's own separate thread. If the function augh
 #### Definition
 
 ```jaiva
-F~thread(F~f, F~f2?)
+F~thread(F~threaded, F~cleanup?)
 ```
 
-- **_f_**  **`<-`** _**F~any**_
+- **_threaded_**  **`<-`** _**F~any**_
 	 - _The function to execute in it's own thread. A function that should take no args._
-- **_f2_** **`?`** **`<-`** _**F~any**_
+- **_cleanup_** **`?`** **`<-`** _**F~any**_
 	 - _The function to execute as cleanup. This function is expected to take 2 string arguments_
 
 _**Returns:**_ **The thread Id (Long). Idk what you'd do with this**

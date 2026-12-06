@@ -35,7 +35,7 @@ khuluma(clamp(control, 0, 5))! @ Outputs: 5
 
 ## Styling
 
-`{inline code}`
+`` `inline code` ``
 `**bold**`
 `_underline_`
 
@@ -45,6 +45,12 @@ Example
 @* This is **bold** and this is _underline_ and this is `{inline code}`
 maak a <- 10!
 ```
+
+> [!NOTE]
+> Jaiva itself does not parse any styling at all and leaves the strings as is.
+> This is purely for the Jaiva VSCode Extension which uses normal
+> markdown syntax. So really this isn't a JDoc feature as if you aren't using
+> the VSCode, this is useless.
 
 ## Tags
 
@@ -58,7 +64,7 @@ A tag has the following syntax:
 If your tag description is too long and you hate seeing it in one line, 
 on the next omit the tagName and it will be added to the previous!
 
-```
+```jiv
 @* tagName $> This is a very long description which I
 @*         $> would like to continue on the same line.
 @*         $> This gets attached to `tagName`.

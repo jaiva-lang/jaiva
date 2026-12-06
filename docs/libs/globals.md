@@ -229,7 +229,7 @@ maak array2 <-| 1, 2, 3, "hello", aowa, idk! @ Creates an array with mixed types
 maak array3 <- arrLit()! @ Creates an empty array.
 khuluma(array1)! @ Prints [1, 2, 3, "hello", aowa, idk]
 khuluma(array3)! @ Prints []
-khuluma(array1 = array2)! @ Prints aowa (false) (I am not implementing array equality via `=` operator anytime soon. It is the exact same array though.)
+khuluma(array1 = array2)! @ Prints true
 ```
 
 
@@ -252,13 +252,12 @@ F~scope(<-string?)
 _**Returns:**_ **idk**
 
 > [!NOTE]
-> _The following are accepted strings: 
-    "sw" to suppress all warnings. 
-    "ew" to elevate all warnings. 
-    "constant" to make all symbols given constant. and 
-    "strict" which toggles "ew" and "constant" 
-    "nidc" disable perfect doubles converting to integers.
-_
+> The following are accepted strings: 
+>     "sw" to suppress all warnings. 
+>     "ew" to elevate all warnings. 
+>     "constant" to make all symbols given constant. and 
+>     "strict" which toggles "ew" and "constant" 
+>     "nidc" disable perfect doubles converting to integers.
 
 
 Since Version: _4.1.1_
@@ -332,7 +331,7 @@ F~typeOfFunc(input?)
 - **_input_** **`?`** **`<-`** _**F~any**_
 	 - _The input to check the type against_
 
-_**Returns:**_ **Returns the string form of the type of function, which could be "generic", "linked", "lambda", "defined", "continuous" or the primitive idk.**
+_**Returns:**_ **Returns the string form of the type of function, which could be "generic", "library", "linked", "lambda", "defined", "continuous" or the primitive idk.**
 
 Since Version: _7.0.0_
 
@@ -346,7 +345,7 @@ kwenza a() ->
 
 khuluma(typeOfFunc(a))!                   @ "defined"
 khuluma(typeOfFunc(f~() : idk))!          @ "lambda"
-khuluma(typeOfFunc(typeOf))!              @ "generic"
+khuluma(typeOfFunc(typeOf))!              @ "library"
 khuluma(typeOfFunc(a || typeOf))!         @ "linked"
 khuluma(typeOfFunc())!                    @ idk
 
@@ -483,11 +482,10 @@ F~linker(a, b)
 _**Returns:**_ **idk**
 
 > [!NOTE]
-> _A usual (b <- a) syntax would suffice if you'd like to copy the value of a into b.
-However when a is changed, b will stay the value you set earlier. This function fixes that where it will
-link the exact MapValue from a into b, discarding b's old MapValue. such that editing any one of the symbols
-via the reassignment syntax will update the linked variable. In the case that the "b" parameter does not actually exist in the symbol table, linker will try to make it, itself.
-_
+> A usual (b <- a) syntax would suffice if you'd like to copy the value of a into b.
+> However when a is changed, b will stay the value you set earlier. This function fixes that where it will
+> link the exact MapValue from a into b, discarding b's old MapValue. such that editing any one of the symbols
+> via the reassignment syntax will update the linked variable. In the case that the "b" parameter does not actually exist in the symbol table, linker will try to make it, itself.
 
 
 Since Version: _5.0.4_
@@ -674,9 +672,9 @@ Since Version: _1.0.2_
 #### Example: 
 
 ```jaiva
-khuluma(uargs[0])! @ Prints any other argument given after the Jaiva specific ones.
-khuluma(uargs[1])! @ Prints the second user argument if provided.
-khuluma(uargs[2])! @ And so on...
+khuluma(uArgs[0])! @ Prints any other argument given after the Jaiva specific ones.
+khuluma(uArgs[1])! @ Prints the second user argument if provided.
+khuluma(uArgs[2])! @ And so on...
 ```
 
 

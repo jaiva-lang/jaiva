@@ -194,6 +194,9 @@ fi
 
 chmod +x "$DIR/jaiva"
 
+# For any new files introduces by installing weird Jaiva versions.
+chmod -R +x "$DIR/jaiva/*"
+
 #
 # Cleanup
 #

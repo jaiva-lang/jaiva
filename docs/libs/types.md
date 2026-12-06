@@ -4,8 +4,9 @@ _Converting between types and stuff_
 ## Exports
 This library exports the following libraries: 
 - types/numbers
+- strings
 
-Exported Symbols Include: `t_dToIEEE754Long`, `t_lToIEEE754Double`, `t_strFromByteArr`, `t_strToByteArr`
+Exported Symbols Include: `t_dToIEEE754Long`, `t_lToIEEE754Double`, `t_strFromByteArr`, `t_strToByteArr`, `s_split`
 
 ## Table of Contents
 | Alias | Link |

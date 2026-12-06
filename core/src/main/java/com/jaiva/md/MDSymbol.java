@@ -141,10 +141,17 @@ public class MDSymbol {
                 version.add("");
             }
             if (!doc.getNote().isEmpty()) {
-                note.addAll(MarkDownLiteral.GithubBlockQuote(
-                        MarkDownLiteral.GithubBlockQuote.NOTE,
-                        new MarkDownLiteral(doc.getNote()).italics().toString()
-                ));
+                if (!doc.getNote().trim().contains("\n")) {
+                    note.addAll(MarkDownLiteral.GithubBlockQuote(
+                            MarkDownLiteral.GithubBlockQuote.NOTE,
+                            new MarkDownLiteral(doc.getNote()).italics().toString()
+                    ));
+                } else {
+                    note.add("> [!NOTE]");
+                    for (String line : doc.getNote().split("\n")) {
+                        note.add("> " + line);
+                    }
+                }
                 note.add("");
             }
             if (!doc.getDeprecatedString().isEmpty()) {

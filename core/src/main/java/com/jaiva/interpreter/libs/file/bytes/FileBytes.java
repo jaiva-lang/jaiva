@@ -59,7 +59,7 @@ public class FileBytes extends BaseLibrary {
                                     JDoc.builder().sinceVersion("6.1.0")
                                             .addDesc("Provides byte level writes into a file.")
                                             .addReturns("Returns a " +
-                                                    new MarkDownLiteral("Continuous ImplementedFunction")
+                                                    new MarkDownLiteral("Continuous Function")
                                                             .linkTo("../Continuous-Functions.md")
                                              + " over the file writing resource.")
                                             .addExample("""
@@ -162,7 +162,7 @@ public class FileBytes extends BaseLibrary {
                                     JDoc.builder().sinceVersion("6.1.0")
                                             .addDesc("Provides byte level reads into a file.")
                                             .addReturns("Returns a " +
-                                                    new MarkDownLiteral("Continuous ImplementedFunction")
+                                                    new MarkDownLiteral("Continuous Function")
                                                             .linkTo("../Continuous-Functions.md")
                                                     + " over the file reading resource.")
                                             .addExample("""

@@ -130,6 +130,8 @@ They don't need any special format, you can just type the number out to use it
 maak b <- 10!
 maak c <- 9.321!
 maak d <- 100392394823423L!
+@ you could also specify a double by ending in a d
+maak z <- 10d! @ Parses as 10.0
 ```
 
 (also scientific notation is supported)
@@ -143,7 +145,7 @@ even binary, hex and octal notation is supported! (it always gets parsed as an i
 ```jiv
 maak c <- 0b1010!    @ Integer 10 in binary
 maak d <- 0xA!       @ Integer 10 in hexadecimal
-maak e <- 0c12!      @ Integer 10 in Octal
+maak e <- 0c12!      @ Integer 10 in Octal. (yes 0c.)
 ```
 
 ### Bools

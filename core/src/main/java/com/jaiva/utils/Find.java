@@ -182,7 +182,7 @@ public final class Find {
      *         The method works as follows:<br>
      *         1. Iterates through the statement to identify operators outside of
      *         parentheses or brackets.<br>
-     *         2. Categorizes operators by precedence groups (e.g., exponentiation,
+     *         2. Categorises operators by precedence groups (e.g., exponentiation,
      *         multiplication/division,
      *         addition/subtraction, boolean operators).<br>
      *         3. Identifies the least important operator based on its precedence
@@ -191,10 +191,8 @@ public final class Find {
      *         "==").<br>
      *         <br>
      *
-     *         Note: The method assumes the existence of helper classes and methods
-     *         such as<br>
-     *         {@code Validate.isOperator(char)}, {@code Operators.getAll()}, and
-     *         {@code Operators.getType(String)}.
+     * @implNote Not gonna lie. This shit i had to pull out the pen and paper. and thats only happened
+     * before with {@link com.jaiva.utils.cd.ContextDispatcher}
      */
     @NotNull
     @Contract("_ -> new")

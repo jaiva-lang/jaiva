@@ -159,7 +159,7 @@ _**Returns the modifiers a symbol has as an array of strings.**_
 F~r_sGetModifiers(symbol)
 ```
 - **_symbol_**  **`<-`** _**idk**_
-	 - _The symbol reference. Function or variable._
+	 - _The symbol reference. ImplementedFunction or variable._
 
 _**Returns:**_ **An array of strings**
 

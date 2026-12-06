@@ -27,7 +27,7 @@ import java.util.ArrayList;
  * of being a closure over resources. Either an {@link InputStream} or an {@link OutputStream} implementation.
  * <p>
  *     What it does is close over said {@link Closeable}, but doesn't itself do any IO. it instead acts as a dispatcher
- *     for smaller {@link CFClosures} (Continuous ImplementedFunction Closures) which have specific tasks. The user themselves uses the
+ *     for smaller {@link CFClosures} (Continuous Function Closures) which have specific tasks. The user themselves uses the
  *     {@link ContinuousFunction} via passing a {@link CFuncInput} type to return the {@link CFClosures} they want to use.
  * </p>
  * <p>
@@ -39,7 +39,7 @@ import java.util.ArrayList;
  *     The following {@link CFuncInput} maps to the corresponding closure
  *     <table>
  *         <tr>
- *             <td>Continuous ImplementedFunction Input</td> <td>{@link CFClosures} instance</td> <td> Description </td>
+ *             <td>Continuous Function Input</td> <td>{@link CFClosures} instance</td> <td> Description </td>
  *         </tr>
  *         <tr>
  *             <td>{@link CFuncInput#READ}</td> <td>{@link CFClosures.Input}</td>
