@@ -50,6 +50,9 @@
             <artifactId>classgraph</artifactId>
             <version>4.8.180</version>
         </dependency>
+
+        <!-- Static analysis is so fucking cool bro. -->
+
         <dependency>
             <groupId>org.jetbrains</groupId>
             <artifactId>annotations</artifactId>

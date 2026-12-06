@@ -71,11 +71,9 @@ public class PainFileTokenizerTests{
         Assertions.assertTrue(replaceOddChar.exportSymbol);
 
         Jaiva.assertFunctionDefinition(
-                replaceOddChar, FunctionArg.from(1, new String[]{"original", "c"}),
+                replaceOddChar, FunctionArg.from(1, "original", "[const] c"),
                 false,
-                (actual) -> {
-                    return actual.equals("F~replaceOddChar(original, c)");
-                }
+                (actual) -> actual.equals("F~replaceOddChar(original, c)")
         );
 
         // ImplementedFunction has only a single body
@@ -167,6 +165,7 @@ public class PainFileTokenizerTests{
         {
             TIfStatement ifStatement = Jaiva.assertAndCastToken(funcBody.get(1), TIfStatement.class);
             Jaiva.assertLineNumber(ifStatement, 36);
+            Assertions.assertTrue(ifStatement.isShorthand());
 
             // the expression
             TExpression expr = Jaiva.assertAndCastToken(
@@ -201,13 +200,13 @@ public class PainFileTokenizerTests{
                     Jaiva.assertConstruct(ifStatement, 1);
             CodeRegion ifBody = ifBodies.getFirst();
             Jaiva.assertCodeblockLineNumber(
-                    ifBody, 36, 38
+                    ifBody, 36, 36
             );
             Assertions.assertEquals(1, ifBody.lines.size());
             TFuncReturn funcReturn = Jaiva.assertAndCastToken(ifBody.lines.getFirst(), TFuncReturn.class);
-            Jaiva.assertLineNumber(funcReturn, 37);
+            Jaiva.assertLineNumber(funcReturn, 36);
             TVarRef originalVarRef = Jaiva.assertAndCastToken(funcReturn.value, TVarRef.class);
-            Jaiva.assertLineNumber(originalVarRef, 37);
+            Jaiva.assertLineNumber(originalVarRef, 36);
             Assertions.assertEquals("original", originalVarRef.varName);
             Jaiva.assertReferenceProperties(
                     originalVarRef,
@@ -369,6 +368,73 @@ public class PainFileTokenizerTests{
             Jaiva.assertReferenceProperties(funcReturnValue, false, false);
         }
 
+    }
+
+    @Test
+    void resultVar() throws JaivaException {
+        TUnknownScalar<?, ?> scalar = Jaiva.assertAndCastToken(tokens.get(3), TUnknownScalar.class);
+        Jaiva.assertLineNumber(scalar, 49);
+
+        // the apply call.
+        TFuncCall a_applyCall = Jaiva.assertAndCastToken(scalar.value, TFuncCall.class);
+        Jaiva.assertLineNumber(a_applyCall, 49);
+
+        Assertions.assertEquals(6, a_applyCall.args.size());
+        ArrayList<Object> args = a_applyCall.args;
+
+        // arg 1: reservedKeywords
+        TVarRef reservedKeywordsVarRef = Jaiva.assertAndCastToken(args.getFirst(), TVarRef.class);
+        Jaiva.assertLineNumber(reservedKeywordsVarRef, 49);
+        Jaiva.assertReferenceProperties(reservedKeywordsVarRef, false, false);
+
+        // arg 2:
+        //     |> f~(arr) : a_filter(arr, f~(str) : str~ <= 4)!
+        // this is where the pain starts.
+
+        {
+            // lambda definition
+            TLambda lambda = Jaiva.assertAndCastToken(args.get(1), TLambda.class);
+
+            TFuncCall a_filterFuncCall = Jaiva.assertLambdaDefinitionAndValue(
+                    50,
+                    lambda,
+                    FunctionArg.from(50, "arr"),
+                    false,
+                    TFuncCall.class
+            );
+            Jaiva.assertLineNumber(a_filterFuncCall, 50);
+            Jaiva.assertReferenceProperties(a_filterFuncCall, false, false);
+            Assertions.assertEquals("a_filter", a_filterFuncCall.functionName);
+            Assertions.assertEquals(2, a_filterFuncCall.args.size());
+
+            // arg 1: arr
+            TVarRef arrVarRef = Jaiva.assertAndCastToken(a_filterFuncCall.args.getFirst(), TVarRef.class);
+            Assertions.assertEquals("arr", arrVarRef.varName);
+            Jaiva.assertLineNumber(arrVarRef, 50);
+            Jaiva.assertReferenceProperties(arrVarRef, false, false);
+
+            // arg 2:  f~(str) : str~ <= 4
+            TLambda nestedLambda = Jaiva.assertAndCastToken(a_filterFuncCall.args.get(1), TLambda.class);
+
+            // str~ <= 4 expression
+            TExpression expr = Jaiva.assertLambdaDefinitionAndValue(
+                    50,
+                    nestedLambda,
+                    FunctionArg.from(50, "str"),
+                    false,
+                    TExpression.class
+            );
+            Jaiva.assertLineNumber(expr, 50);
+            Assertions.assertEquals("<=", expr.op);
+            Assertions.assertEquals(4, expr.rHandSide);
+            Assertions.assertEquals("str~ <= 4", expr.statement);
+
+            // expr lHandSide = str~
+            TVarRef strVarRef = Jaiva.assertAndCastToken(expr.lHandSide, TVarRef.class);
+            Assertions.assertEquals("str", strVarRef.varName);
+            Jaiva.assertLineNumber(strVarRef, 50);
+            Jaiva.assertReferenceProperties(strVarRef, true, false);
+        }
     }
 
     // TODO: the rest of the tests.

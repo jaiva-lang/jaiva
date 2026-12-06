@@ -141,9 +141,9 @@ maak b <- 1e4! @ This gets parsed as 10000
 even binary, hex and octal notation is supported! (it always gets parsed as an integer)
 
 ```jiv
-maak c <- 0b1010    @ Integer 10 in binary
-maak d <- 0xA       @ Integer 10 in hexadecimal
-maak e <- 0c12      @ Integer 10 in Octal
+maak c <- 0b1010!    @ Integer 10 in binary
+maak d <- 0xA!       @ Integer 10 in hexadecimal
+maak e <- 0c12!      @ Integer 10 in Octal
 ```
 
 ### Bools
@@ -1332,7 +1332,29 @@ kwenza func([const] param) -> @ Function parameter with modifier
 <~
 ```
 
-> For a table of function parameter typings and where to put the modifer,
+To be absolutely clear, you can put whatever your heart desires as a modifier,
+as long as it does not contain:
+- any brace of any kind. (`{}` comments and `[]` or `()` structural)
+- Jaiva block arrows (`->` or `<~`)
+- The `$` character for escaping (everything is treated as a string except nothing can be escaped.)
+- The `!` character for ending a line
+
+(Spaces/Commas in double quotes stay intact)
+
+```jiv
+
+maak [proxy="./path" const] variable <- 10e2!
+kwenza [middleware="auth, verify, log"] myFunc() ->
+    khutla idk!
+<~
+
+@ really anything
+
+
+
+```
+
+> For a table of function parameter typings and where to put the modifier,
 > it's always first.
 > 
 > | Function Parameter Example     | Example with modifier |

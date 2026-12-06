@@ -6,93 +6,96 @@ import java.util.Arrays;
 /**
  * The Keywords class contains a set of predefined string constants
  * that represent various keywords used in JAIVA.
- * <p>
- * These keywords are mapped to specific string values.
+ * @implSpec Again similar to {@link Chars}, this could've also been a simple enum.
+ * But I want you to take a nice look at {@link Keywords#IMPORT} and tell me that fits an enum.
+ * Go on. I'll wait.
+ * @author Lehlogonolo Poole
  */
 public class Keywords {
     /**
      * The keyword for the while loop.
      */
-    public static String WHILE = "nikhil";
+    public static final String WHILE = "nikhil";
     /**
      * The keyword for variable declaration.
      */
-    public static String D_VAR = "maak";
+    public static final String D_VAR = "maak";
     /**
      * The keyword for an if statement.
      */
-    public static String IF = "if";
+    public static final String IF = "if";
     /**
      * The keyword for a shorthand if statement.
      */
-    public static String SHORTHAND_IF = "sif";
+    public static final String SHORTHAND_IF = "sif";
     /**
      * The keyword for an else statement.
      */
-    public static String ELSE = "mara";
+    public static final String ELSE = "mara";
     /**
      * The alternative keyword for {@code false}
      */
-    public static String FALSE = "aowa";
+    public static final String FALSE = "aowa";
     /**
      * The alternative keyword for {@code true}
      */
-    public static String TRUE = "yebo";
+    public static final String TRUE = "yebo";
     /**
      * The keyword for a function declaration.
      */
-    public static String D_FUNCTION = "kwenza";
+    public static final String D_FUNCTION = "kwenza";
     /**
      * The keyword for a function return statement.
      */
-    public static String RETURN = "khutla";
+    public static final String RETURN = "khutla";
     /**
      * The keyword for a for loop.
      */
-    public static String FOR = "colonize";
+    public static final String FOR = "colonize";
     /**
      * The keyword used in a for-each loop.
      */
-    public static String FOR_EACH = "with";
+    public static final String FOR_EACH = "with";
     /**
      * The keyword for a try block.
      */
-    public static String TRY = "zama zama";
+    public static final String TRY = "zama zama";
     /**
      * The keyword for a catch block.
      */
-    public static String CATCH = "chaai";
+    public static final String CATCH = "chaai";
     /**
      * The keyword for throwing an error.
      */
-    public static String THROW = "cima";
+    public static final String THROW = "cima";
     /**
      * The keyword for breaking out of a loop.
      */
-    public static String LC_BREAK = "voetsek";
+    public static final String LC_BREAK = "voetsek";
     /**
      * The keyword for continuing to the next iteration of a loop.
      */
-    public static String LC_CONTINUE = "nevermind";
+    public static final String LC_CONTINUE = "nevermind";
     /**
      * The keyword for an undefined value.
      */
-    public static String UNDEFINED = "idk";
+    public static final String UNDEFINED = "idk";
     /**
      * The keyword for an import statement.
      */
-    public static ArrayList<String> IMPORT = new ArrayList<>(Arrays.asList("tsea", "tšea"));
+    public static final ArrayList<String> IMPORT = new ArrayList<>(Arrays.asList("tsea", "tšea"));
 
     /**
      * The keyword used to define the else section in a ternary.
      */
-    public static String TERNARY = "however";
+    public static final String TERNARY = "however";
 
     /*
      * All keywords in JAIVA.
      */
-    public static String[] all = { D_VAR, WHILE, IF, ELSE, FALSE, TRUE, D_FUNCTION, RETURN, FOR,
-            TRY, CATCH, THROW, LC_BREAK, LC_CONTINUE, UNDEFINED, IMPORT.getFirst(), IMPORT.getLast(), FOR_EACH, TERNARY, "true", "false" };
+    public static final String[] all = { D_VAR, WHILE, IF, ELSE, FALSE, TRUE, D_FUNCTION, RETURN, FOR,
+            TRY, CATCH, THROW, LC_BREAK, LC_CONTINUE, UNDEFINED, IMPORT.getFirst(), IMPORT.getLast(), FOR_EACH, TERNARY, "true", "false",
+    SHORTHAND_IF };
 
     /**
      * LoopControl is an enum that represents the control flow of a loop.

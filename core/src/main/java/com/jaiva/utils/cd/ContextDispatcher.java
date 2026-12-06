@@ -111,7 +111,7 @@ public class ContextDispatcher {
             bits = 0b10001;
             return;
         }
-        if (line.startsWith(Chars.PARAM_EXTENDOR)) {
+        if (line.startsWith(Chars.PARAM_EXTENDER)) {
             bits = ReservedCases.PARAMS_EXTENDOR.code();
             return;
         }

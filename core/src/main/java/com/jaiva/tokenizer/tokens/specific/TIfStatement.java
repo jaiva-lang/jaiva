@@ -117,4 +117,8 @@ public final class TIfStatement extends TokenDefault<TIfStatement> implements TC
         if (!shorthand) return null;
         return checkObject(getCodeBlocks().getFirst().lines.getFirst().value());
     }
+
+    public boolean isShorthand() {
+        return shorthand;
+    }
 }

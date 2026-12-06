@@ -82,6 +82,8 @@ public record Token<T extends TokenDefault<?>>(T value) {
      */
     @NotNull
     public static List<String> splitByTopLevelComma(@NotNull String argsString) {
+        // this shit used to have old custom implementation when Find.split is even better
+        // because it is quote aware for free.
         return Find.split(argsString, ',');
     }
 

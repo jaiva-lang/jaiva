@@ -1,4 +1,4 @@
-package com.jaiva;
+package com.jaiva.repl;
 
 import com.jaiva.errors.InterpreterException;
 import com.jaiva.interpreter.Interpreter;
@@ -21,128 +21,6 @@ import java.io.InputStreamReader;
 import java.util.*;
 
 /**
- * REPLMode is an enumeration that represents the mode of the REPL
- * (Read-Eval-Print Loop);
- */
-enum REPLMode {
-    /**
-     * Standard mode of the REPL, where it evaluates and prints the result of the
-     * input.
-     */
-    STANDARD(0),
-    /**
-     * Mode of the REPL that prints the token representation of the input without
-     * evaluating it.
-     */
-    PRINT_TOKEN(1);
-
-    /**
-     * The integer value representing the mode.
-     */
-    private final int mode;
-
-    /**
-     * Constructor for REPLMode.
-     * 
-     * @param mode The integer value representing the mode.
-     */
-    REPLMode(int mode) {
-        this.mode = mode;
-    }
-
-    /**
-     * Returns the integer value representing the mode.
-     * 
-     * @return The integer value representing the mode.
-     */
-    public int getMode() {
-        return mode;
-    }
-
-    /**
-     * Converts an integer to the corresponding REPLMode enumeration.
-     * 
-     * @param mode The integer value representing the mode.
-     * @return The corresponding REPLMode enumeration.
-     */
-    public REPLMode toEnum(int mode) {
-        for (REPLMode m : REPLMode.values()) {
-            if (m.getMode() == mode) {
-                return m;
-            }
-        }
-        return STANDARD;
-    }
-}
-
-/**
- * State is an enumeration that represents the state of the REPL.
- */
-enum State {
-    /**
-     * The REPL is in a state of active execution.
-     */
-    ACTIVE,
-    /**
-     * The REPL is in a state of inactive execution.
-     */
-    INACTIVE,
-    /**
-     * The REPL is in a state of error execution.
-     */
-    ERROR,
-    /**
-     * The REPL is or will soon exit.
-     */
-    EXIT,
-}
-
-/**
- * ReadOuput is a class that represents the output of the REPL.
- */
-class ReadOuput {
-    /**
-     * The output of the REPL.
-     * It can be null if the REPL is in a clean exit state.
-     */
-    private String output = null;
-
-    /**
-     * Parameteried Constructor for ReadOuput.
-     * 
-     * @param output The output of the REPL.
-     */
-    ReadOuput(String output) {
-        this.output = output;
-    }
-
-    /**
-     * Default Constructor for ReadOuput.
-     * It sets the output to null.
-     */
-    ReadOuput() {
-    }
-
-    /**
-     * Returns true if the REPL is in a clean exit state.
-     * 
-     * @return true if the REPL is in a clean exit state, false otherwise.
-     */
-    public boolean isCleanExit() {
-        return output == null;
-    }
-
-    /**
-     * Returns the output of the REPL.
-     * 
-     * @return The output of the REPL.
-     */
-    public String getOutput() {
-        return output;
-    }
-}
-
-/**
  * REPL (Read-Eval-Print Loop) is a class that represents the REPL for the Jaiva
  * programming language.
  * It allows users to interactively enter and evaluate Jaiva code
@@ -154,12 +32,12 @@ public class REPL {
      * The mode of the REPL.
      * It can be either STANDARD or PRINT_TOKEN.
      */
-    private REPLMode mode = REPLMode.STANDARD;
+    private REPLMode mode;
     /**
      * The state of the REPL.
      * It can be either ACTIVE, INACTIVE, ERROR, or EXIT.
      */
-    private State state = State.INACTIVE;
+    private State state;
     /**
      * The BufferedReader used to read input from the user.
      */
@@ -306,12 +184,12 @@ public class REPL {
                 ArrayList<Token<?>> tokens = (ArrayList<Token<?>>) something;
                 if (mode == REPLMode.STANDARD) {
                     if (tokens.size() == 1) {
-                        TokenDefault token = ((Token<?>) tokens.get(0)).value();
+                        TokenDefault token = tokens.getFirst().value();
                         if (Interpreter.isVariableToken(token)) {
                             boolean isReturnTokenClass = token instanceof TExpression || token instanceof TVarRef
                                     || token instanceof TFuncCall;
                             Object input = isReturnTokenClass
-                                    ? ((Token<?>) tokens.getFirst())
+                                    ? tokens.getFirst()
                                     : token;
                             // TODO: This assumes the global context, which might not be correct.
                             Object value = Interpreter.handleSymbols(input, iConfig, scope);

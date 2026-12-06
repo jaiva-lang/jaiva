@@ -86,7 +86,7 @@ public final class Tokenizer {
     }
 
     @Nullable
-    private static Object handleBlocks(boolean isComment, String line,
+    private static MultipleLinesOutput handleBlocks(boolean isComment, String line,
                                        @Nullable MultipleLinesOutput multipleLinesOutput, String entireLine, String t, String[] args,
                                        Token<?> blockChain, int lineNumber) {
         MultipleLinesOutput m;
@@ -613,7 +613,8 @@ public final class Tokenizer {
         ArrayList<SamePair<Integer>> quotepairs = Find.quotationPairs(line);
         if (quotepairs.isEmpty()) {
             throw new MalformedSyntaxException(
-                    "Bro, the file to take from has to be surrounded by qutoes.", lineNumber);
+                    "Bro, the file to take from has to be surrounded by qutoes. Like really idk what you did " +
+                            "cuz like.. what?", lineNumber);
 
         }
         int stringStart = line.indexOf(Chars.STRING);
@@ -860,10 +861,6 @@ public final class Tokenizer {
                                 || (t instanceof TFunction))) {
 
                             jdoc(t, comment);
-//                            JDoc doc = new JDoc(t.lineNumber, comment.trim());
-//                            t.tooltip = doc;
-//                            t.json.removeKey("toolTip");
-//                            t.json.set("toolTip", doc);
                         }
                         tokens.add(token);
                         m = null;
@@ -964,7 +961,7 @@ public final class Tokenizer {
             );
         }
 
-        if (line.startsWith(Chars.PARAM_EXTENDOR)) {
+        if (line.startsWith(Chars.PARAM_EXTENDER)) {
             line = line.trim();
             return Token.processContext(line, lineNumber, config);
         }
@@ -1013,7 +1010,7 @@ public final class Tokenizer {
         // if it doesn't start with declaration nfor var, it might be a reassingment
         String[] parts = line.split(Chars.ASSIGNMENT, 2);
         if (parts.length > 1 && !parts[0].endsWith("(")
-                && (line.indexOf(Chars.LAMBDA_DEFINITION) < 0 || (line.indexOf(Chars.LAMBDA_DEFINITION) > line.indexOf(Chars.ASSIGNMENT)))
+                && (!line.contains(Chars.LAMBDA_DEFINITION) || (line.indexOf(Chars.LAMBDA_DEFINITION) > line.indexOf(Chars.ASSIGNMENT)))
         ) {
             String varName = parts[0].trim();
             Pair<String, ArrayList<String>> def = symbolModifiers(varName, lineNumber);

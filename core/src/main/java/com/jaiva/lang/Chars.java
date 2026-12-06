@@ -1,7 +1,6 @@
 package com.jaiva.lang;
 
 import com.jaiva.utils.Find;
-import io.github.yetnt.utils.tuple.SamePair;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -9,33 +8,16 @@ import java.util.HashSet;
 import java.util.List;
 
 /**
- * The Chars class defines a set of constants and utility methods for tokenizing
- * and parsing JAIVA. It includes definitions for comment markers,
- * block delimiters, assignment operators, and sets of arithmetic and boolean
- * operators.
- * <p>
- * MathConst:
- * - COMMENT: Character used to denote a comment.
- * - COMMENT_OPEN: Character used to open a comment block.
- * - COMMENT_CLOSE: Character used to close a comment block.
- * - BLOCK_OPEN: String used to open a block.
- * - BLOCK_CLOSE: String used to close a block.
- * - ASSIGNMENT: String used for assignment operations.
- * - ARRAY_ASSIGNMENT: String used for array assignment operations.
- * - ARITHMATIC_OPERATIONS: Set of strings representing arithmetic operations.
- * - BOOLEAN_OPERATORS: Set of strings representing boolean operators.
- * <p>
- * Methods:
- * - containsOperator(char[] string): Checks if the given character array
- * contains
- * any arithmetic or boolean operators. Returns 1 if an arithmetic operator is
- * found, 0 if a boolean operator is found, and -1 if no operators are found.
- * <p>
- * Usage:
- * This class can be used to tokenize and parse JAIVA by identifying
- * various operators and delimiters defined in the constants.
+ * chars.
+ * Could this be an enum? yes. Will I make it an enum? No. Fuck off.
+ * @implSpec Okay but seriously though, Even though the initial purpose of this which was
+ * {@code char}s, could've just as well been an enum, it's in a state where threading it through
+ * an enum is just not worth it. Now changing all the {@code char} to match the {@code String}
+ * type of the double chars will remove the weird string stuff i have to do. But come on. That's
+ * boring.
+ * @author Lehlogonolo Poole
  */
-public class Chars {
+public final class Chars {
     /**
      * The escape character used in strings.
      */
@@ -143,7 +125,7 @@ public class Chars {
     /**
      * Represents the params extension operation
      */
-    public static final String PARAM_EXTENDOR = "|>";
+    public static final String PARAM_EXTENDER = "|>";
     /**
      * Represents the shorthand if separator or "Statement/Action" Operation
      */
@@ -362,10 +344,10 @@ public class Chars {
      * @return An arraylist of characters that cannot be used randomly.
      */
     public static ArrayList<String> invalidChars() {
-        String all = Operators.getAll().toString().replaceAll(",", "").replaceAll(" ", "").replace("[", "").replace("]",
+        String all = Operators.getAll().toString().replace(",", "").replace(" ", "").replace("[", "").replace("]",
                 "") +
                 ESCAPE +
-                PARAM_EXTENDOR +
+                PARAM_EXTENDER +
                 OPTIONAL_ARG +
                 END_LINE +
                 COMMENT +

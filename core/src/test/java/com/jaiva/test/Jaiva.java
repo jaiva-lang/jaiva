@@ -10,13 +10,14 @@ import org.junit.jupiter.api.Assertions;
 import java.util.ArrayList;
 import java.util.function.Predicate;
 
-public class Jaiva {
-    public static <T extends TokenDefault<T>> T assertAndCastToken(Object token, Class<T> clz) {
+@SuppressWarnings("unchecked")
+public final class Jaiva {
+    public static <T extends TokenDefault<? super T>> T assertAndCastToken(Object token, Class<T> clz) {
         if (token instanceof TokenDefault<?> l) {
             // Normally other tokens wrap others by calling .toToken()
             // but in the case where it can really only ever be one token
             // e.g. expressions in ternaries or if statements, it gets the token directly
-            // hence handle it ehre
+            // hence handle it here
             Assertions.assertInstanceOf(clz, token);
             return (T) l;
         }
@@ -25,7 +26,7 @@ public class Jaiva {
         return assertAndCastToken(e, clz);
     }
 
-    public static <T extends TokenDefault<T>> T assertAndCastToken(Token<?> token, Class<T> clz) {
+    public static <T extends TokenDefault<? super T>> T assertAndCastToken(Token<?> token, Class<T> clz) {
         Assertions.assertNotNull(token);
         Assertions.assertInstanceOf(
                 clz, token.value(),
@@ -42,6 +43,10 @@ public class Jaiva {
                 "The " + token.name + " token (" + token.getClass().getSimpleName() + ") "
                 + "was expected to be on line number " + expectedLineNumber
         );
+    }
+
+    public static void assertCodeblockLineNumber(CodeRegion token, int sameLineNumber) {
+        assertCodeblockLineNumber(token, sameLineNumber, sameLineNumber);
     }
 
     public static void assertCodeblockLineNumber(CodeRegion token, int expectedLineNumber, int expectdEndNumber) {
@@ -82,6 +87,29 @@ public class Jaiva {
         Assertions.assertEquals(expectedVarArgs, function.varArgs);
         // Definition string matches
         Assertions.assertTrue(defintionStringPredicate.test(function.toDefinitionString()));
+    }
+
+    public static <T extends TokenDefault<? super T>> T assertLambdaDefinitionAndValue(
+            int lineNumber,
+            @NotNull TLambda lambda, ArrayList<FunctionArg> expectedArgs,
+            boolean expectedVarArgs,
+            Class<T> clz
+    ) {
+        assertFunctionDefinition(lambda, expectedArgs, expectedVarArgs,
+                (a) -> a.startsWith("F~__lambda__ln"+lineNumber)
+        );
+        assertLineNumber(lambda, lineNumber);
+        Assertions.assertTrue(lambda.name.contains(String.valueOf(lineNumber)));
+        CodeRegion body = assertConstruct(lambda, 1).getFirst();
+        assertCodeblockLineNumber(body, lineNumber);
+        Assertions.assertEquals(1, body.lines.size());
+
+        TFuncReturn returnTok = assertAndCastToken(body.lines.getFirst(), TFuncReturn.class);
+        assertLineNumber(returnTok, lineNumber);
+
+        T tok = assertAndCastToken(returnTok.value, clz);
+        assertLineNumber(tok, lineNumber);
+        return tok;
     }
 
     public static void assertReferenceProperties(

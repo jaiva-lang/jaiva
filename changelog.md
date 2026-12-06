@@ -12,6 +12,15 @@ dependency on ytils has changed.
 - Remove `-jg/--json-with-globals`, and make `-j/--json` identical to streamer json output.
 - Add error for when a block has no code (Completely whitespace). This really isn't breaking because idk 
 why you would rely on this...
+- Doubles which can be normalized to ints are no longer forcibly normalised.
+  e.g.:
+    ```jiv
+    maak z <- 1.00! @ This actually became the integer 1. and not the double 1.0
+    
+    khuluma(1.0/2)! @ Would previously evaluate to 0, since 1.0 became 1, and thus is integer division.
+  ```
+  That bullshit has been removed. If you miss it i urge you to see and use [m_round](docs/libs/math-base.md#m_round)
+
 - `file/query` moved to `file/text/query`
 - Renamed `file/api` and all sub libraries to `file/text` to better represent that they are text based file-related api
 > | Old `file/api` import       | New Import                   |
@@ -24,7 +33,6 @@ why you would rely on this...
 ### Symbol Modifiers
 
 Copied from [Language.md Section of Modifiers](docs/Language.md#modifiers)
-
 
 Assuming you've read and understood Variable and Function definitions, modifiers are
 special definition-time "properties" of a symbol. They are usually in a `[]` list before
@@ -42,7 +50,29 @@ kwenza func([const] param) -> @ Function parameter with modifier
 <~
 ```
 
-> For a table of function parameter typings and where to put the modifer,
+To be absolutely clear, you can put whatever your heart desires as a modifier,
+as long as it does not contain:
+- any brace of any kind. (`{}` comments and `[]` or `()` structural)
+- Jaiva block arrows (`->` or `<~`)
+- The `$` character for escaping (everything is treated as a string except nothing can be escaped.)
+- The `!` character for ending a line
+
+(Spaces/Commas in double quotes stay intact)
+
+```jiv
+
+maak [proxy="./path" const] variable <- 10e2!
+kwenza [middleware="auth, verify, log"] myFunc() ->
+    khutla idk!
+<~
+
+@ really anything
+
+
+
+```
+
+> For a table of function parameter typings and where to put the modifier,
 > it's always first.
 >
 > | Function Parameter Example     | Example with modifier |
@@ -55,6 +85,11 @@ kwenza func([const] param) -> @ Function parameter with modifier
 
 It can either be a comma separated list, or space separated (braces are compulsory)
 however if a comma is present it will use that. Allowing input with spaces
+
+> [!NOTE]
+> The tokenizer and interpreter dont enforce that you have to put a real
+> legit modifier, so you cna put whatever the fuck you want. If you accidentlaly mispell
+> a real modifier? tough luck man.
 
 
 ```jiv
@@ -69,9 +104,9 @@ Some modifiers cannot be paired with others (mutually exclusive)
 
 | Modifier   | Aliases                  | Modifier Semantics                                                                          | Mutually Exclusive To |
 |------------|--------------------------|---------------------------------------------------------------------------------------------|-----------------------|
-| `"frozen"` | `"const" "constant" "f"` | Freezes the symbol at creation time meaning it cannot be reassigned.                        |                       |
+| `"frozen"` | `"const" "constant" "f"` | Freezes the symbol at creation time meaning it cannot be reassigned.                        | `"alt"`               |
 | `"meta"`   | `"metadata"`             | Marks the symbol as metadata, implying it serves tooling purposes only and shouldnt be used |                       |
-
+| `"alt"`    | `"alternate""`           | Allows for a variable to alternate the preferred slot to store on demand                    | `"frozen"`            |
 
 > [!NOTE]
 > A host app might provide more modifier definitions unique to it's runs of Jaiva.

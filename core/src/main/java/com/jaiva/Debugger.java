@@ -1,5 +1,6 @@
 package com.jaiva;
 
+import com.jaiva.errors.TokenizerException;
 import com.jaiva.interpreter.Interpreter;
 import com.jaiva.interpreter.MapValue;
 import com.jaiva.interpreter.Scope;
@@ -8,7 +9,10 @@ import com.jaiva.interpreter.runtime.IConfig;
 import com.jaiva.interpreter.symbol.BaseVariable.DefinedVariable;
 import com.jaiva.interpreter.symbol.fn.DefinedFunction;
 import com.jaiva.interpreter.symbol.Symbol;
+import com.jaiva.tokenizer.TConfig;
+import com.jaiva.tokenizer.Tokenizer;
 import com.jaiva.tokenizer.tokens.Token;
+import com.jaiva.tokenizer.tokens.specific.TokenDefault;
 import io.github.yetnt.utils.tuple.SamePair;
 
 import java.io.BufferedReader;
@@ -110,6 +114,7 @@ public final class Debugger {
                         System.out.println("Exiting debugger.");
                     reader.close();
                     config.dc.active = false; // Deactivate the debug controller
+                    System.exit(0);
                     break; // Exit the debugger
                 }
                 if (input.equals("scope") || input.equals("st") || input.equals("stack trace")) {
@@ -209,6 +214,55 @@ public final class Debugger {
                                 System.out.println("Debugger is already running.");
                         }
                     }
+                    case "eval", "e" -> {
+                        if (config.dc.state != DebugController.State.STOPPED) {
+                            String[] s = input.split(" ", 2);
+                            String args = s.length > 1 ? "\n" + s[1].trim() + "\n" : null;
+                            ArrayList<Token<?>> tokens = new ArrayList<>();
+
+                            try {
+                                if (args == null) {
+                                    throw new TokenizerException(-1, "No input to eval");
+                                }
+                                Object t = Tokenizer.readLine(
+                                        args, "", null, null, 0, new TConfig("REPL")
+                                );
+                                switch (t) {
+                                    case Token tok -> {
+                                        tokens.add(tok);
+                                    }
+                                    case TokenDefault tok -> {
+                                        tokens.add(tok.toToken());
+                                    }
+                                    case ArrayList arr -> {
+                                        for (Object o : arr) {
+                                            if (o instanceof Token t1) tokens.add(t1);
+                                            else if (o instanceof TokenDefault<?> t2) tokens.add(t2.toToken());
+                                        }
+                                    }
+                                    default ->
+                                            throw new IllegalStateException("Unexpected token: " + t.getClass().getName());
+                                }
+                            } catch (Exception e) {
+                                if (CLI)
+                                    System.out.println("Error reading command line: " + e.getMessage());
+                            }
+                            if (!tokens.isEmpty()) {
+                                new Thread(() -> {
+                                    try {
+                                        Interpreter.interpret(
+                                                tokens, config.dc.scope, new IConfig<>(config.getArgs(), config.getFilePath().toString())
+                                        );
+                                    } catch (Exception e) {
+                                        System.err.println("Error during interpretation: " + e.getMessage());
+                                    }
+                                }).start();
+                            }
+                        } else {
+                            if (CLI)
+                                System.out.println("Debugger is not running.");
+                        }
+                    }
                     case "continue", "cont" -> {
                         if (config.dc.state == DebugController.State.PAUSED) {
                             config.dc.resume();
@@ -228,7 +282,7 @@ public final class Debugger {
                             case "dump" -> {
                                 boolean showAll = "all".equals(arg);
                                 config.dc.scope.getVfs().forEach((name, value) -> {
-                                    Symbol s = (Symbol) value.getValue();
+                                    Symbol s = value.getValue();
                                     if (showAll || value.getValue() instanceof DefinedFunction
                                             || value.getValue() instanceof DefinedVariable) {
                                         System.out.println("\t" + name + " <- " + s.toDebugString());

@@ -1,5 +1,7 @@
 # Jaiva Comment Documentation (JDoc)
 
+(code examples may be outdated but the JDoc examples aren't)
+
 JDoc (like Javadoc or python docstrings) is a way to document your Jaiva code.
 
 JDoc comments can be used to document all symbols (functions and variables), by

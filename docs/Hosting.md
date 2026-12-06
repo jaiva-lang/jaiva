@@ -131,7 +131,7 @@ public class ReflectiveLib extends BaseLibrary {
      * r_fName(j)! @ Returns khuluma
      * }</pre>
      */
-    public static class FFunctionName extends BaseFunction {
+    public static class FFunctionName extends ImplementedFunction {
         public FFunctionName() {
             super(
                     FunctionBuilder.start()
@@ -152,7 +152,6 @@ public class ReflectiveLib extends BaseLibrary {
         }
 
         // The method to override to enable functionality
-
         @Override
         public Object call(@NotNull CallProperties callProperties) throws Exception {
             // CallProperties has: the TFuncCall token
@@ -161,15 +160,7 @@ public class ReflectiveLib extends BaseLibrary {
             checkParams(callProperties.toCheckParams());
 
             // Get the first value.
-
-            Object value = cp.params().getFirst();
-
-            // Check whether its a function or not
-
-            if (!(value instanceof BaseFunction baseFunction))
-                throw new InterpreterException.WtfAreYouDoingException(
-                        cp.scope(), "This function accepts only function references....", cp.tFuncCall().lineNumber
-                );
+            BaseFunction function = fetch("func", BaseFunction.class, callProperties);
 
             return baseFunction.name;
         }

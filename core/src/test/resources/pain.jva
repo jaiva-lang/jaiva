@@ -31,11 +31,11 @@ tsea "jaiva/debug" <- d_emit!
 @* p    $> c <- string The char to replace with. If this isn't a string
 @*      $> then just return the input
 @* rets $> A new string with the odd characters replaced with c (0-indexed)
-kwenza *replaceOddChar(original, c) ->
+kwenza *replaceOddChar(original, [const] c) ->
     maak originalAsCharArray <- arrLit(original:::)!
-    if (typeOf(c) != "string") ->
-        khutla original!
-    <~
+    sif (typeOf(c) != "string") ?> khutla original!
+    @ Intentional Line break
+    @ Intentional Line break: Sequel
     maak out <- ""!
     colonize (i <- 0 <| i < originalAsCharArray~ <| +) ->
         maak let <- originalAsCharArray[i]!
@@ -63,8 +63,8 @@ maak myArr <-| 10, 49, f~() : 2, "whats up", yebo, idk, arrLit(10), 81!
 
 myArr <- a_apply(myArr)!
     |> f~(arr) : a_forEach(arr, khuluma)!
-    |> f~(arr) : a_map(arr, (f~(el) : typeOf(el) = "function" => el() however el))!
-    |> f~(arr) : a_filter(arr, f~(el) : ((el?)'))!
+    |> f~(arr) : a_map(arr, f~(el?) : typeOf(el) = "function" => el() however el)!
+    |> f~(arr) : a_filter(arr, f~(el?) : ((el?)'))!
 
 maak collect <-|!
 

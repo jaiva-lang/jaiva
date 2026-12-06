@@ -81,6 +81,7 @@ public final class JBundler {
         IConfig<Object> config = new IConfig<>(new ArrayList<>(List.of("jaiva")), filePath);
         config.setjBundler(true);
         config.add(jaivaValue);
+        modifiers.forEach(config::addCustomModifier);
         Scope sc = new Scope(config, classes);
         Interpreter.interpret(tokens, sc, (IConfig<Object>) config);
     }
@@ -98,6 +99,7 @@ public final class JBundler {
     public void  interpret() throws Exception {
         IConfig<Object> config = new IConfig<>(new ArrayList<>(List.of("jaiva")), filePath);
         config.setjBundler(true);
+        modifiers.forEach(config::addCustomModifier);
         Scope scope = new Scope(config, classes);
 
         Interpreter.interpret(tokens, scope, config);
@@ -110,6 +112,10 @@ public final class JBundler {
 
     public static int getInstances() {
         return instances;
+    }
+
+    public void registerModifier(SymbolModifier modifier) {
+        modifiers.add(modifier);
     }
 
 

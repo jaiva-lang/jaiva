@@ -13,6 +13,7 @@ import com.jaiva.interpreter.libs.Globals;
 import com.jaiva.interpreter.runtime.IConfig;
 import com.jaiva.md.MDInputProps;
 import com.jaiva.md.ToMarkdown;
+import com.jaiva.repl.REPL;
 import com.jaiva.tokenizer.NewJson;
 import com.jaiva.tokenizer.TConfig;
 import com.jaiva.tokenizer.Tokenizer;
