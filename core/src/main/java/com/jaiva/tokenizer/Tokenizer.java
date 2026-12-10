@@ -889,7 +889,8 @@ public final class Tokenizer {
          */
         if (cont || isComment || isCodeBlock) {
             return type == null
-                    ? processBlockLines(isComment, line, (MultipleLinesOutput) multipleLinesOutput,
+                    ? processBlockLines(
+                            isComment, line, (MultipleLinesOutput) multipleLinesOutput,
                             tokenizerLine,
                             tokens, null,
                             new String[] { "" }, null, lineNumber, config)
@@ -967,7 +968,10 @@ public final class Tokenizer {
         }
 
 
-        if (line.startsWith(Keywords.IMPORT.get(0)) || line.startsWith(Keywords.IMPORT.get(1)))
+        if (
+                (line.startsWith(Keywords.IMPORT.get(0)) || line.startsWith(Keywords.IMPORT.get(1)))
+                && !line.startsWith(Keywords.IMPORT.get(0)+"f")
+        )
             return handleImport(line, lineNumber);
 
         // #STRING# is (khutla 100!) syntax which is a function return.

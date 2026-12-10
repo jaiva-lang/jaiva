@@ -1,6 +1,6 @@
 <h1> <img src="images/jaiva-full-logo.png" width="50"> Jaiva!</h1>
 
-(Stable) Version : **_6.1.0_**
+(Stable) Version : **_6.1.2_**
 
 (Latest) Version : **_7.0.0-beta.4_**
 

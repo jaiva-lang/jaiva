@@ -42,9 +42,8 @@ public class NetInterfsQuery extends BaseLibrary {
                 "Gets the list of Ipv4 IPs as byte arrays (or strings) associated with the interface",
                 (Arguments a) ->
                         a.add(new AArgument("format", "Whether to format each byte array into the human readable IPv4 format", true, Argument.Type.BOOLEAN)),
-                (ArrayList<Object> v4Addr, ThrowableBiFunction<ArrayList<Object>, Integer, ArrayList<ArrayList<Integer>>, InterpreterException> check) -> {
-                    return check.apply(v4Addr, 4).stream().map(NetInterfsQuery::formatIPv4).collect(Collectors.toCollection(ArrayList::new));
-                }
+                (ArrayList<Object> v4Addr, ThrowableBiFunction<ArrayList<Object>, Integer, ArrayList<ArrayList<Integer>>, InterpreterException> check) ->
+                        check.apply(v4Addr, 4).stream().map(NetInterfsQuery::formatIPv4).collect(Collectors.toCollection(ArrayList::new))
 
         ),
         AddrIpv6List(
@@ -52,9 +51,8 @@ public class NetInterfsQuery extends BaseLibrary {
                 "Gets the list of Ipv6 IPs as byte arrays associated with the interface",
                 (Arguments a) ->
                         a.add(new AArgument("format", "Whether to format each byte array into the human readable IPv6 format", true, Argument.Type.BOOLEAN)),
-                (ArrayList<Object> v6Addr, ThrowableBiFunction<ArrayList<Object>, Integer, ArrayList<ArrayList<Integer>>, InterpreterException> check) -> {
-                    return check.apply(v6Addr, 16).stream().map(NetInterfsQuery::formatIPv6).collect(Collectors.toCollection(ArrayList::new));
-                }
+                (ArrayList<Object> v6Addr, ThrowableBiFunction<ArrayList<Object>, Integer, ArrayList<ArrayList<Integer>>, InterpreterException> check) ->
+                        check.apply(v6Addr, 16).stream().map(NetInterfsQuery::formatIPv6).collect(Collectors.toCollection(ArrayList::new))
         ),
         Active(
                 4,
