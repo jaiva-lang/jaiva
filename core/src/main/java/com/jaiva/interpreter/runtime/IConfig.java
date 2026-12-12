@@ -21,19 +21,15 @@ public final class IConfig<T> extends Config {
      * The debug controller instance used to manage debugging features.
      */
     public final DebugController dc = new DebugController();
-    private boolean printStacks = false;
     private String[] args = new String[] {};
     private final ArrayList<String> sanitisedArgs = new ArrayList<>();
     private ImportVfs importVfs = new ImportVfs(false);
-    private boolean REPL = false;
-    private boolean outLivedMain = false;
     private final GlobalResources globalResources;
     private Path filePath = null;
     private Path fileDirectory = null;
-    private Object callerValue;
-    private boolean streamer = false;
+    public final HostProvided hostProvided = new HostProvided();
+    public final Flags flags = new Flags();
     private final ArrayList<Warnings.Warning> warnings = new ArrayList<>();
-    private boolean jBundler = false;
     private ArrayList<SymbolModifier> customModifiers = new ArrayList<>();
 
     // ...add more interpreter settings.
@@ -54,9 +50,9 @@ public final class IConfig<T> extends Config {
         this.args = args;
         for (String arg : args) {
             if (arg.equals("-is") || arg.equals("--include-stacks"))
-                printStacks = !isPrintStacks();
+                flags.printStacks = !isPrintStacks();
             if (arg.equals("-d") || arg.equals("--debug")) {
-                printStacks = !isPrintStacks();
+                flags.printStacks = !isPrintStacks();
                 dc.activate();
             }
             if (!arg.equals(currentFilePath) && !Main.tokenArgs.contains(arg)
@@ -76,12 +72,12 @@ public final class IConfig<T> extends Config {
     }
 
     public boolean isOutLivedMain() {
-        if (jBundler) return false;
-        return outLivedMain;
+        if (flags.jBundler) return false;
+        return flags.outLivedMain;
     }
 
     public void setOutLivedMain(boolean outLivedMain) {
-        this.outLivedMain = outLivedMain;
+        this.flags.outLivedMain = outLivedMain;
         globalResources.outlivedMainCheck();
     }
 
@@ -119,23 +115,23 @@ public final class IConfig<T> extends Config {
     }
 
     public <V> void add(V callerValue) {
-        this.callerValue = callerValue;
+        this.hostProvided.callerValue = callerValue;
     }
     /**
      * The caller value provided by a host Java app through {@link com.jaiva.JBundler}
      */
     public Object getCallerValue() {
-        return callerValue;
+        return hostProvided.getCallerValue();
     }
 
     public void streamer() {
-        streamer = true;
+        flags.streamer = true;
     }
     /**
      * Whether we are in streamer mode or not.
      */
     public boolean isStreamer() {
-        return streamer;
+        return flags.streamer;
     }
 
     /**
@@ -157,7 +153,7 @@ public final class IConfig<T> extends Config {
      * interpretation.
      */
     public boolean isPrintStacks() {
-        return printStacks;
+        return flags.isPrintStacks();
     }
 
     /**
@@ -196,11 +192,11 @@ public final class IConfig<T> extends Config {
      * Boolean flag indicating we're in the REPL.
      */
     public boolean isREPL() {
-        return REPL;
+        return flags.isREPL();
     }
 
     public void setREPL(boolean REPL) {
-        this.REPL = REPL;
+        this.flags.REPL = REPL;
     }
 
     /**
@@ -231,7 +227,7 @@ public final class IConfig<T> extends Config {
     }
 
     public void setjBundler(boolean jBundler) {
-        this.jBundler = jBundler;
+        this.flags.jBundler = jBundler;
     }
 
     public ArrayList<SymbolModifier> getCustomModifiers() {

@@ -40,6 +40,8 @@ import java.util.LinkedHashMap;
  */
 public final class Vfs extends LinkedHashMap<String, MapValue> {
 
+    // If any sorting methods appear. They are absolutely unused and need to be removed. TODO: Remove fucking sorting why would you need to sort ever?
+
     /**
      * Calls {@link HashMap#HashMap()} creating an empty hash map for vfs.
      */

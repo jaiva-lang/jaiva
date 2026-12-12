@@ -60,7 +60,7 @@ public final class GlobalFunctions extends BaseLibrary {
                                                         "ew" to elevate all warnings.\s
                                                         "constant" to make all symbols given constant. and\s
                                                         "strict" which toggles "ew" and "constant"\s
-                                                        "nidc" disable perfect doubles converting to integers.
+                                                        "pd" enable perfect doubles converting to integers.
                                                     """
                                             )
                                             .addExample("""

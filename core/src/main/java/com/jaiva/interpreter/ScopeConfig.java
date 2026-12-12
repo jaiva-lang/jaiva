@@ -18,7 +18,7 @@ public final class ScopeConfig {
      */
     private boolean supressWarnings = false;
 
-    private boolean noImplicitDoubleConverting = false;
+    private boolean perfectDoubles = false;
 
     public ScopeConfig() {
     }
@@ -30,7 +30,7 @@ public final class ScopeConfig {
                 case "elevatewarnings", "ew", "warningsarebad": elevateWarnings = true; break;
                 case "suppresswarnings", "sw", "fuckwarnings": supressWarnings = true; break;
                 case "strict": freezeAll = true; elevateWarnings = true; break;
-                case "noimplicitdoubleconverting", "keepmydoublesintact ", "nidc": noImplicitDoubleConverting = true; break;
+                case "pd", "perfectdoubles", "perfectdouble": perfectDoubles = true; break;
             }
         }
         if (elevateWarnings && supressWarnings) {
@@ -50,7 +50,7 @@ public final class ScopeConfig {
         return supressWarnings;
     }
 
-    public boolean noImplicitDoubleConverting() {
-        return noImplicitDoubleConverting;
+    public boolean perfectDoubles() {
+        return perfectDoubles;
     }
 }

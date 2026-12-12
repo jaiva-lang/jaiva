@@ -33,7 +33,7 @@ public class TimeZone extends BaseLibrary {
                                             .addDesc("The complete list of IANA format timezone constants.")
                                             .sinceVersion("5.0.0")
                                             .addExample("""
-                                            tsea "jaiva/timezone"!
+                                            tsea "jaiva/time/zone"!
                                             
                                             @ Get all timezone constants
                                             maak list <- tz_getAll()!

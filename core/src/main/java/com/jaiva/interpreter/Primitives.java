@@ -136,7 +136,7 @@ public final class Primitives {
                 String op = tExpression.op;
                 Object rhs = toPrimitive(tExpression.rHandSide, false, config, scope);
 
-                Object sTuff = PrimitivesMath.resolveOverloadedOperators(lhs, rhs, op, tExpression, scope);
+                Object sTuff = PrimitivesMath.resolveOverloadedOperators(lhs, rhs, op, tExpression, scope, config);
                 if (sTuff != void.class)
                     return sTuff; // it did yipeeeeeeeeeee
 
@@ -408,15 +408,9 @@ public final class Primitives {
                     case String s -> EscapeSequence.fromEscape(s, -1);
                     case Integer i -> i;
                     case Long l -> l;
-                    case Double d -> d;
-//                    {
-//                        double val = d;
-//                        if (val == Math.rint(val) && !scope.getConfig().noImplicitDoubleConverting()) {
-//                            yield (int) val;
-//                        } else {
-//                            yield d;
-//                        }
-//                    }
+                    case Double d ->
+                            scope.getConfig().perfectDoubles() && d == Math.rint(d)
+                                ? (int) d.doubleValue() : d;
                     case TVoidValue v -> v;
                     case Boolean b -> b;
                     case BaseFunction f -> f;

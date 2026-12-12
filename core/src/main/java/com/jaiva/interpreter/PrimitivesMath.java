@@ -2,13 +2,16 @@ package com.jaiva.interpreter;
 
 import com.jaiva.errors.InterpreterException;
 import com.jaiva.errors.JaivaException;
+import com.jaiva.interpreter.runtime.IConfig;
 import com.jaiva.interpreter.symbol.fn.BaseFunction;
 import com.jaiva.interpreter.symbol.fn.LinkedFunction;
 import com.jaiva.lang.EscapeSequence;
 import com.jaiva.tokenizer.tokens.Token;
 import com.jaiva.tokenizer.tokens.specific.TExpression;
+import io.github.yetnt.utils.tuple.Pair;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.regex.Matcher;
@@ -207,8 +210,19 @@ final class PrimitivesMath {
      * @throws JaivaException If an error occurs during
      *                        string calculation.
      */
-    public static Object resolveOverloadedOperators(Object lhs, Object rhs, String op, TExpression ts, Scope scope)
+    @Nullable
+    public static Object resolveOverloadedOperators(Object lhs, Object rhs, String op, TExpression ts, Scope scope, @NotNull IConfig<Object> config)
             throws JaivaException {
+
+        for (Map.Entry<Pair<Class<?>, Class<?>>, CustomMath<Object, Object>> entry : config.hostProvided.getCustomMath().entrySet()) {
+            Pair<Class<?>, Class<?>> tps = entry.getKey();
+            CustomMath<Object, Object> conv = entry.getValue();
+            if (tps.getFirst().isInstance(lhs) && tps.getSecond().isInstance(rhs)) {
+                Object obj = conv.apply(tps.getFirst().cast(lhs), tps.getSecond().cast(rhs), ts, scope, config);
+                if (obj != null) return obj;
+            }
+        }
+
         String I = Integer.class.getSimpleName().charAt(0) + "";
         String S = String.class.getSimpleName().charAt(0) + "";
         String D = Double.class.getSimpleName().charAt(0) + "";

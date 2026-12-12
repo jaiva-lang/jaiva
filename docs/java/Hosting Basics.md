@@ -27,7 +27,7 @@ example pom
         <dependency>
             <groupId>com.github.yetnt.jaiva</groupId>
             <artifactId>core</artifactId>
-            <version>7.0.0</version> @ Or another version.
+            <version>7.0.0</version> <!-- Or another version. -->
         </dependency>
     </dependencies>
     
@@ -162,7 +162,7 @@ public class ReflectiveLib extends BaseLibrary {
             // Get the first value.
             BaseFunction function = fetch("func", BaseFunction.class, callProperties);
 
-            return baseFunction.name;
+            return function.name;
         }
     }
 }
@@ -172,10 +172,10 @@ public class ReflectiveLib extends BaseLibrary {
 > (Call Properties is defined as such)
 > ```java
 > public record CallProperties(
-> TFuncCall tFuncCall, // The actual funciton call token. half the time u dont need this
-> ArrayList<Object> params, // the parsed params
-> IConfig<Object> config, // the execution config
-> Scope scope // The call scope
+>     TFuncCall tFuncCall, // The actual funciton call token. half the time u dont need this
+>     ArrayList<Object> params, // the parsed params
+>     IConfig<Object> config, // the execution config
+>     Scope scope // The call scope
 > ) {/*...*/}
 > ```
 
@@ -191,7 +191,7 @@ import java.util.ArrayList;
 public class JBundlerExample {
     static void main(String[] args) {
 
-        JBundler file1 = new JBundler("C:/Users/file.jiv", FFunctionName.class);
+        JBundler file1 = new JBundler("C:/Users/file.jiv", ReflectiveLib.class);
 
         // Tokenise and interpreting the file in separate steps
         file1.run();

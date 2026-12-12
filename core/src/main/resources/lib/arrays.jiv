@@ -1,6 +1,10 @@
-scope("strict")! @ This freezes all the functions, and elevates all warnings to fatal crashes.
-@ Technically i dont need to add [frozen] to all the functions since
-@ this scope covers it. But i want to.
+@ scope("strict")! @ This freezes all the functions, and elevates all warnings to fatal crashes.
+
+@ The above line has been removed for the reason that
+@ in reality, Jaiva will filter out all the other tokens that aren't symbols before interpreting
+@ and hence importing. So that top line was literally always redundant.
+@ As of v7, the frozen modifier takes its place. Warnings being elevated to crashes, depends on the importer really,
+@ this file shouldn't decide that.
 
 {
     Code here, as written in Jaiva itself unlike other Jaiva libraries being written in what jaiva itself is written in,

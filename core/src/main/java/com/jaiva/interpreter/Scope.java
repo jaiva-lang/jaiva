@@ -117,6 +117,10 @@ public final class Scope {
         return globals;
     }
 
+    public boolean isGlobalScope() {
+        return parent == null;
+    }
+
     @NotNull
     public static String trunc(Object obj, boolean tabTwice) {
         String tab = "\t".repeat(tabTwice ? 2 : 1);
