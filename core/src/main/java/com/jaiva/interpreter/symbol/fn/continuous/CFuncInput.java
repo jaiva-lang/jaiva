@@ -1,4 +1,4 @@
-package com.jaiva.interpreter.symbol.continuous;
+package com.jaiva.interpreter.symbol.fn.continuous;
 
 public enum CFuncInput {
     READ(

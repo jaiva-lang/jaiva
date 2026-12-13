@@ -8,7 +8,7 @@ import com.jaiva.interpreter.libs.BaseLibrary;
 import com.jaiva.interpreter.symbol.fn.BaseFunction;
 import com.jaiva.interpreter.symbol.fn.CallProperties;
 import com.jaiva.interpreter.symbol.fn.ImplementedFunction;
-import com.jaiva.interpreter.symbol.continuous.ContinuousFunction;
+import com.jaiva.interpreter.symbol.fn.continuous.ContinuousFunction;
 import com.jaiva.tokenizer.jdoc.JDoc;
 import io.github.yetnt.utils.tuple.Pair;
 

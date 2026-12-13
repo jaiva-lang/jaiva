@@ -4,9 +4,8 @@ import com.jaiva.interpreter.libBuilders.var.VariableBuilder;
 import com.jaiva.interpreter.libs.BaseLibrary;
 import com.jaiva.interpreter.libs.annotation.JaivaLibrary;
 import com.jaiva.interpreter.symbol.BaseVariable;
-import com.jaiva.interpreter.symbol.continuous.CFuncInput;
+import com.jaiva.interpreter.symbol.fn.continuous.CFuncInput;
 import com.jaiva.tokenizer.jdoc.JDoc;
-import io.github.yetnt.utils.builders.MarkDownLiteral;
 
 @JaivaLibrary(
         path = "continuous",

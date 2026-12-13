@@ -121,11 +121,7 @@ public final class Primitives {
     public static Object toPrimitive(Object token, boolean returnName,
                                      IConfig<Object> config, Scope scope)
             throws Exception {
-        Object parsed;
-        if (token instanceof Token<?>)
-            parsed = ((Token<?>) token).value();
-        else
-            parsed = token;
+        Object parsed = token instanceof Token<?> ? ((Token<?>) token).value() : token;
         switch (parsed) {
             case TLambda lambda -> {
                 return BaseFunction.createLambda(lambda.name, lambda, scope);
@@ -140,7 +136,7 @@ public final class Primitives {
                 if (sTuff != void.class)
                     return sTuff; // it did yipeeeeeeeeeee
 
-                // Check the input type, where input 1 is arithmatic, and 0 is boolean.
+                // Check the input type, where input 1 is arithmetic, and 0 is boolean.
                 if (tExpression.statementType == 1 || (op.equals("|") || op.equals("&"))) {
                     // check input first of all
                     if (!(lhs instanceof Integer) && !(lhs instanceof Double) && !(lhs instanceof Long))
@@ -155,9 +151,8 @@ public final class Primitives {
                     // For the following if, thanks to the above condition
                     // if one is an integer then the other is an integer too
                     Object v = PrimitivesMath.handleNumOperations(op, lhs, rhs, tExpression.lineNumber, scope);
-                    if (!(v instanceof TVoidValue)) {
+                    if (!(v instanceof TVoidValue))
                         return v;
-                    }
                 } else {
                     // In this else branch, the type is boolean logic
                     switch (op) {
@@ -178,8 +173,6 @@ public final class Primitives {
                                     return ((Boolean) lhs) && ((Boolean) rhs);
                                 case "||":
                                     return ((Boolean) lhs) || ((Boolean) rhs);
-//                                case "'": // doesnt exist. Since tokenizer normalizes a' to a = idk anyways.
-//                                    return !((Boolean) lhs);
                             }
                         }
                         case ">=", "<=", "<", ">" -> {
@@ -199,10 +192,11 @@ public final class Primitives {
                                         rhs.toString());
 
                             // for TVoidValue, set to void.class
-                            if (rhs instanceof TVoidValue)
-                                rhs = void.class;
-                            if (lhs instanceof TVoidValue)
-                                lhs = void.class;
+                            // Not needed since TVoidValue.equals is overridden to just be instance check.
+//                            if (rhs instanceof TVoidValue)
+//                                rhs = void.class;
+//                            if (lhs instanceof TVoidValue)
+//                                lhs = void.class;
 
                             // handle ALL types.
 //                            if (lhs instanceof ArrayList<?> arr && rhs instanceof ArrayList<?> arr2) {

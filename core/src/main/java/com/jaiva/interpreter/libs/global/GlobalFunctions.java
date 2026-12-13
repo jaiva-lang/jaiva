@@ -13,7 +13,7 @@ import com.jaiva.interpreter.libs.BaseLibrary;
 import com.jaiva.interpreter.libs.Globals;
 import com.jaiva.interpreter.runtime.IConfig;
 import com.jaiva.interpreter.symbol.*;
-import com.jaiva.interpreter.symbol.continuous.ContinuousFunction;
+import com.jaiva.interpreter.symbol.fn.continuous.ContinuousFunction;
 import com.jaiva.interpreter.symbol.fn.*;
 import com.jaiva.lang.Keywords;
 import com.jaiva.tokenizer.jdoc.JDoc;

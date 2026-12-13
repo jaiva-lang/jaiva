@@ -1,4 +1,4 @@
-package com.jaiva.interpreter.symbol.continuous;
+package com.jaiva.interpreter.symbol.fn.continuous;
 
 import com.jaiva.errors.InterpreterException;
 import com.jaiva.interpreter.Primitives;
@@ -19,6 +19,8 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.util.UUID;
 
+/// all the functions that a ContinuousFunction returns.
+/// its best to read the doc itself {@link ContinuousFunction}
 public final class CFClosures {
 
     public interface BFMethodWithExtras<T extends BaseFunction> extends ThrowableTriFunction<

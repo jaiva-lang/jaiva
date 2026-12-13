@@ -1,4 +1,4 @@
-package com.jaiva.interpreter.symbol.continuous;
+package com.jaiva.interpreter.symbol.fn.continuous;
 
 import com.jaiva.errors.InterpreterException;
 import com.jaiva.interpreter.Primitives;

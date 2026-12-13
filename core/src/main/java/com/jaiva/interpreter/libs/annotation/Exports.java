@@ -41,8 +41,12 @@ import java.lang.annotation.Target;
  *      tsea "jaiva/time"! @ ALl stuff from both libraries
  *
  *      @ Keep in mind the aggregation might have its own
- *      @ libraries which are unique to it
+ *      @ symbols which are unique to it
  *     }</pre>
+ * </p>
+ * <p>
+ *     (As per the last comment) A library can export others while also having it's own symbols. It need
+ *     not be empty.
  * </p>
  * @implSpec The library with this interface is simply a normal library with the added external symbols
  * from other libraries. Meaning tooling such as exporting as JSON or Markdown documentation, will naturally

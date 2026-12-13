@@ -18,7 +18,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 
 /**
- * A ImplementedFunction that is defined by the user at runtime.
+ * A function
+ * that is defined by the user at runtime.
  */
 public sealed class DefinedFunction extends BaseFunction permits LinkedFunction, Lambda {
 

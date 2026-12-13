@@ -37,10 +37,13 @@ public final class Lambda extends DefinedFunction {
     public Object call(@NotNull CallProperties callProperties) throws Exception {
         // Because we're going into a closure now, m
         return super.call(
-                new CallProperties(callProperties.tFuncCall(),
-                prepareParams(callProperties),
-                callProperties.config(),
-                lambdaScope)
+                new CallProperties(
+                        callProperties.tFuncCall(),
+                        prepareParams(callProperties),
+                        callProperties.config(),
+                        // lie to the callee.
+                        lambdaScope
+                )
         );
     }
 }
