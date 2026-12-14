@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import com.jaiva.Main;
 import com.jaiva.errors.interp.TExpressionResolutionException;
-import com.jaiva.errors.JaivaException.DebugException;
+import com.jaiva.errors.DebugException;
 import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.Interpreter;
 import com.jaiva.interpreter.runtime.IConfig;

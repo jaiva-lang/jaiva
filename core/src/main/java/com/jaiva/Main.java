@@ -1,8 +1,9 @@
 package com.jaiva;
 
+import com.jaiva.errors.TooLittleArgsException;
 import com.jaiva.errors.interp.InterpreterException;
 import com.jaiva.errors.JaivaException;
-import com.jaiva.errors.JaivaException.UnknownFileException;
+import com.jaiva.errors.UnknownFileException;
 import com.jaiva.errors.load.LibraryLikeGetException;
 import com.jaiva.errors.load.LoadException;
 import com.jaiva.errors.tok.TokenizerException;
@@ -236,13 +237,13 @@ public final class Main {
                     }
                     case "-d", "--debug" -> {
                         if (args[0].startsWith("jaiva/") || args[0].startsWith("jaiva\\"))
-                            throw new JaivaException.UnknownFileException("You can't debug the built-in jaiva libs.");
+                            throw new UnknownFileException("You can't debug the built-in jaiva libs.", true);
                         new Debugger(iconfig, tokens, args[1].equals("-d"));
                         return;
                     }
                     case "-s", "--string" -> {
                         if (args[0].contains("jaiva/") || args[0].contains("jaiva\\"))
-                            throw new JaivaException.UnknownFileException("You can't print tokens of the built-in jaiva libs.");
+                            throw new UnknownFileException("You can't print tokens of the built-in jaiva libs.", true);
                         for (Token<?> t : tokens) {
                             System.out.println(t.toString());
                         }
@@ -252,7 +253,7 @@ public final class Main {
                     }
                     case "-j", "--json" -> {
                         if (args[0].startsWith("jaiva/") || args[0].startsWith("jaiva\\"))
-                            throw new JaivaException.UnknownFileException("You can't print tokens of the built-in jaiva libs.");
+                            throw new UnknownFileException("You can't print tokens of the built-in jaiva libs.", true);
                         System.out.println(new NewJson().collectionToString(tokens));
                         System.out.println();
                         System.exit(0);
@@ -267,7 +268,7 @@ public final class Main {
                     }
                     case "-md", "--markdown" -> {
                         if (args.length < 3)
-                            throw new JaivaException.TooLittleArgsException("Markdown output needs an output directory!");
+                            throw new TooLittleArgsException("Markdown output needs an output directory!");
                         BaseLibrary baseLibrary = null;
                         Vfs vfs = null;
                         MDInputProps.Type type = MDInputProps.Type.FILE;
@@ -279,7 +280,7 @@ public final class Main {
                                     .replace("jaiva/", "")
                                     .replace("jaiva\\", "");
                             if (globals.getBuiltInGlobal(lib) == null && !lib.contains("globals"))
-                                throw new JaivaException.UnknownFileException("jaiva/" + lib);
+                                throw new UnknownFileException("jaiva/" + lib);
                             try {
                                 baseLibrary = args[0].endsWith("globals")  // edge case for globals lib.
                                         ? globals
@@ -292,7 +293,7 @@ public final class Main {
                             }
                             isLib = true;
                             if (vfs == null)
-                                throw new JaivaException.UnknownFileException("jaiva/" + lib);
+                                throw new UnknownFileException("jaiva/" + lib);
                         }
                         String out = args[2];
                         Path outDir = Path.of(out);
@@ -404,7 +405,7 @@ public final class Main {
 
         // here, args[0] is the file name that must end in either .jaiva, .jiv or .jva
         if (!filePath.endsWith(".jaiva") && !filePath.endsWith(".jiv") && !filePath.endsWith(".jva")) {
-            throw new JaivaException("I can't read whatever that lang is bro (i accept only .jaiva, .jiv or .jva)");
+            throw new UnknownFileException("I can't read whatever that lang is bro (i accept only .jaiva, .jiv or .jva)", true);
         }
         File myObj = new File(filePath);
         ArrayList<Token<?>> tokens = new ArrayList<>();

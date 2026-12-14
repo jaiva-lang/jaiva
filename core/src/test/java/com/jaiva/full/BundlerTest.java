@@ -1,6 +1,7 @@
 package com.jaiva.full;
 
 import com.jaiva.JBundler;
+import com.jaiva.errors.DebugException;
 import com.jaiva.errors.JaivaException;
 import com.jaiva.interpreter.libs.BaseLibrary;
 import com.jaiva.interpreter.libs.annotation.PublicLibrary;
@@ -60,7 +61,7 @@ public class BundlerTest {
 
             // DebugException was not thrown. Test failure.
             Assertions.fail("Expected DebugException, but no exception was thrown.");
-        } catch (JaivaException.DebugException e) {
+        } catch (DebugException e) {
             // check that there is no error
             Assertions.assertNull(e.error, "An error ocurred and was saved into DebugException.error");
 

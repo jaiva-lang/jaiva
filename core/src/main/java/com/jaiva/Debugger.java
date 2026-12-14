@@ -1,5 +1,6 @@
 package com.jaiva;
 
+import com.jaiva.errors.TooLittleArgsException;
 import com.jaiva.errors.tok.TokenizerException;
 import com.jaiva.interpreter.Interpreter;
 import com.jaiva.interpreter.scope.MapValue;
@@ -222,7 +223,7 @@ public final class Debugger {
 
                             try {
                                 if (args == null) {
-                                    throw new TokenizerException(-1, "No input to eval");
+                                    throw new TooLittleArgsException("No input to eval");
                                 }
                                 Object t = Tokenizer.readLine(
                                         args, "", null, null, 0, new TConfig("REPL")

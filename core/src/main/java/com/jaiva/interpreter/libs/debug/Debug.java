@@ -1,6 +1,6 @@
 package com.jaiva.interpreter.libs.debug;
 
-import com.jaiva.errors.JaivaException.DebugException;
+import com.jaiva.errors.DebugException;
 import com.jaiva.errors.interp.UnknownVariableException;
 import com.jaiva.errors.interp.WtfAreYouDoingException;
 import com.jaiva.interpreter.scope.MapValue;

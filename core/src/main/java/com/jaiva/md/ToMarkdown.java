@@ -1,5 +1,6 @@
 package com.jaiva.md;
 
+import com.jaiva.errors.InvalidArgsException;
 import com.jaiva.errors.JaivaException;
 import com.jaiva.interpreter.libs.Globals;
 import com.jaiva.interpreter.runtime.IConfig;
@@ -24,13 +25,13 @@ public class ToMarkdown {
             String[] parts = properties.split(":");
             if (parts.length != 2) parts = properties.split("=");
             if (parts.length != 2)
-                throw new JaivaException.InvalidArgsException(
+                throw new InvalidArgsException(
                         "Markdown output properties flag has to be in the format of \"-p:+-++-+\". Where a + represents true for that positional" +
                                 " property."
                 );
             String pr = parts[1];
             if (pr.length() != 5)
-                throw new JaivaException.InvalidArgsException(
+                throw new InvalidArgsException(
                         "Markdown output properties flag has to be in the format of \"-p:+-++-+\". Where a + represents true for that positional" +
                                 " property."
                 );

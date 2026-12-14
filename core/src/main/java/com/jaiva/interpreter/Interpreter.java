@@ -3,7 +3,7 @@ package com.jaiva.interpreter;
 import com.jaiva.Main;
 import com.jaiva.errors.interp.*;
 import com.jaiva.errors.JaivaException;
-import com.jaiva.errors.JaivaException.DebugException;
+import com.jaiva.errors.DebugException;
 import com.jaiva.errors.Warnings;
 import com.jaiva.interpreter.runtime.IConfig;
 import com.jaiva.interpreter.runtime.ImportVfs;
