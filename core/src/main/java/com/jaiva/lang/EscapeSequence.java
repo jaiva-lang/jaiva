@@ -1,6 +1,7 @@
 package com.jaiva.lang;
 
-import com.jaiva.errors.TokenizerException;
+import com.jaiva.errors.tok.MalformedSyntaxException;
+import com.jaiva.errors.tok.TokenizerException;
 import com.jaiva.utils.Find;
 import io.github.yetnt.utils.tuple.Pair;
 import io.github.yetnt.utils.tuple.SamePair;
@@ -92,7 +93,7 @@ public class EscapeSequence {
                         build.append(c);
                     } else if (prevChar != Chars.ESCAPE && !escapeChars.contains(nextChar)) {
                         // these are invalid $ escape sequences.
-                        throw new TokenizerException.MalformedSyntaxException(
+                        throw new MalformedSyntaxException(
                                 "Somewhere along the lines, an escape character was used wrongfully.", lineNumber);
                     }
                     // Essentially, if the previous character is $ and the current is a $, we skip

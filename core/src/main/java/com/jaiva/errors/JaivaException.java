@@ -1,6 +1,6 @@
 package com.jaiva.errors;
 
-import com.jaiva.interpreter.Scope;
+import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.runtime.IConfig;
 import io.github.yetnt.utils.builders.AnsiColour;
 
@@ -10,7 +10,7 @@ import java.util.ArrayList;
  * Base class for any exceptions we run into while trying to parse or run jaiva
  * code.
  */
-public class JaivaException extends Exception {
+public abstract class JaivaException extends Exception {
     private static final long serialVersionUID = 1L;
     private final String rawMessage;
     private int lineNumber;
@@ -27,6 +27,7 @@ public class JaivaException extends Exception {
         this.rawMessage = "[line " + lineNumber + "]" + " " +message;
         this.lineNumber = lineNumber;
     }
+
 
     public int getLineNumber() {
         return lineNumber;

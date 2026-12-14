@@ -1,4 +1,4 @@
-package com.jaiva.interpreter;
+package com.jaiva.interpreter.scope;
 
 import com.jaiva.interpreter.runtime.DebugController;
 

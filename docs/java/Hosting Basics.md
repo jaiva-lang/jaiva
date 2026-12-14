@@ -102,10 +102,10 @@ but here's an example and how it goes into JBundler and how a jaiva script can i
 
 ```java
 
-import com.jaiva.errors.InterpreterException;
+import com.jaiva.errors.interp.InterpreterException;
 import com.jaiva.interpreter.Primitives;
 import com.jaiva.interpreter.libs.annotation.PublicLibrary;
-import com.jaiva.interpreter.Scope;
+import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.libBuilders.func.*;
 import com.jaiva.interpreter.libs.BaseLibrary;
 import com.jaiva.interpreter.libs.LibraryType;

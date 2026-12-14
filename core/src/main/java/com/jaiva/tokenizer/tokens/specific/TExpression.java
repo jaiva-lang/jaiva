@@ -1,7 +1,7 @@
 package com.jaiva.tokenizer.tokens.specific;
 
 import com.jaiva.errors.JaivaException;
-import com.jaiva.errors.TokenizerException;
+import com.jaiva.errors.tok.MalformedSyntaxException;
 import com.jaiva.tokenizer.TConfig;
 import com.jaiva.tokenizer.tokens.TAtomicValue;
 import com.jaiva.tokenizer.tokens.TParamsExtendable;
@@ -61,7 +61,7 @@ public final class TExpression extends TokenDefault<TExpression> implements TAto
      * @param s The statement to handle.
      * @return The handled statement.
      */
-    public static Object syntaxSugar(Object s) throws TokenizerException.MalformedSyntaxException {
+    public static Object syntaxSugar(Object s) throws MalformedSyntaxException {
         if (s instanceof TExpression statement) {
             if (
                     statement.rHandSide instanceof Token(TokenDefault<?> value)
@@ -82,7 +82,7 @@ public final class TExpression extends TokenDefault<TExpression> implements TAto
             } else if (statement.op.equals("'")) {
                 // turns a statement like [lhs'] into [lhs = false] (which negates whatever lhs resolves to)
                 if (statement.rHandSide != null)
-                    throw new TokenizerException.MalformedSyntaxException(
+                    throw new MalformedSyntaxException(
                             "So like brother. ' means logical NOT. its not supposed to have a right hand side brother.",
                             statement.lineNumber);
                 statement.rHandSide = false;
@@ -90,7 +90,7 @@ public final class TExpression extends TokenDefault<TExpression> implements TAto
             } else if (statement.op.equals(";")) {
                 // turns a statement like [lhs;] into [lhs = true] (Fuck you C)
                 if (statement.rHandSide != null)
-                    throw new TokenizerException.MalformedSyntaxException(
+                    throw new MalformedSyntaxException(
                             "Okay so. ; is actually the opposite of logical NOT. It's an operator. Not a line terminator. "
                             + "How could you possibly think that??",
                             statement.lineNumber

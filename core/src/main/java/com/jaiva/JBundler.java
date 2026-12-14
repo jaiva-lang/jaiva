@@ -3,10 +3,8 @@ package com.jaiva;
 
 import com.jaiva.interpreter.CustomMath;
 import com.jaiva.interpreter.Interpreter;
-import com.jaiva.interpreter.Scope;
+import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.libs.BaseLibrary;
-import com.jaiva.interpreter.libs.Globals;
-import com.jaiva.interpreter.libs.annotation.JaivaLibrary;
 import com.jaiva.interpreter.libs.annotation.PublicLibrary;
 import com.jaiva.interpreter.runtime.IConfig;
 import com.jaiva.interpreter.symbol.mod.SymbolModifier;

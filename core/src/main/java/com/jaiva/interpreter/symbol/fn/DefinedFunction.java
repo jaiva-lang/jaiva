@@ -1,9 +1,14 @@
 package com.jaiva.interpreter.symbol.fn;
 
-import com.jaiva.errors.InterpreterException;
 import com.jaiva.errors.JaivaException;
+import com.jaiva.errors.interp.UnknownVariableException;
+import com.jaiva.errors.interp.WtfAreYouDoingException;
 import com.jaiva.interpreter.*;
 import com.jaiva.interpreter.libBuilders.func.FunctionBuilder;
+import com.jaiva.interpreter.scope.Context;
+import com.jaiva.interpreter.scope.MapValue;
+import com.jaiva.interpreter.scope.Scope;
+import com.jaiva.interpreter.scope.Vfs;
 import com.jaiva.interpreter.symbol.BaseVariable;
 import com.jaiva.interpreter.symbol.Symbol;
 import com.jaiva.interpreter.symbol.mod.DefaultModifiers;
@@ -82,13 +87,13 @@ public sealed class DefinedFunction extends BaseFunction permits LinkedFunction,
                     if ((value instanceof Token<?> && ((Token<?>) value).value() instanceof TVarRef tVarRef)) {
                         MapValue v = callProperties.scope().getVfs().get(tVarRef.varName);
                         if (v == null)
-                            throw new InterpreterException.UnknownVariableException(callProperties.scope(), tVarRef);
+                            throw new UnknownVariableException(callProperties.scope(), tVarRef);
                         if (!(v.getValue() instanceof BaseFunction))
-                            throw new InterpreterException.WtfAreYouDoingException(callProperties.scope(), v.getValue(), BaseFunction.class,
+                            throw new WtfAreYouDoingException(callProperties.scope(), v.getValue(), BaseFunction.class,
                                     tVarRef.lineNumber);
                         wrappedValue = v.getValue();
                     } else if (!(value instanceof BaseFunction))
-                        throw new InterpreterException.WtfAreYouDoingException(callProperties.scope(), value, BaseFunction.class,
+                        throw new WtfAreYouDoingException(callProperties.scope(), value, BaseFunction.class,
                                 callProperties.getLineNumber());
 
                     wrappedValue = Interpreter.cloneAndLink(param, (Symbol) wrappedValue, (Symbol) wrappedValue);

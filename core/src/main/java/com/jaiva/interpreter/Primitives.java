@@ -1,8 +1,10 @@
 package com.jaiva.interpreter;
 
-import com.jaiva.errors.InterpreterException.*;
+import com.jaiva.errors.interp.*;
 import com.jaiva.errors.Warnings;
 import com.jaiva.interpreter.runtime.IConfig;
+import com.jaiva.interpreter.scope.MapValue;
+import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.symbol.*;
 import com.jaiva.interpreter.symbol.BaseVariable.VariableType;
 import com.jaiva.interpreter.symbol.fn.BaseFunction;

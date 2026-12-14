@@ -1,7 +1,8 @@
 package com.jaiva.interpreter.libs.file.txt;
 
-import com.jaiva.errors.InterpreterException;
-import com.jaiva.interpreter.Scope;
+import com.jaiva.errors.interp.InterpreterException;
+import com.jaiva.errors.interp.WtfAreYouDoingException;
+import com.jaiva.interpreter.scope.Scope;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -43,15 +44,15 @@ public class FileType extends ArrayList<Object> {
      */
     public static FileType of(ArrayList<Object> arr, Scope ct, int lineNumber) throws InterpreterException {
         if (arr.size() < 4)
-            throw new InterpreterException.WtfAreYouDoingException(ct,
+            throw new WtfAreYouDoingException(ct,
                     "You lowkey gave an incorrect structure. (There needs to be at least 4 elements in the array).", lineNumber);
 
         if (!(arr.getFirst() instanceof String))
-            throw new InterpreterException.WtfAreYouDoingException(ct,
+            throw new WtfAreYouDoingException(ct,
                     "The first element (file name) needs to be a string.", lineNumber);
 
         if (!(arr.get(1) instanceof String) && !(arr.get(1) instanceof Path))
-            throw new InterpreterException.WtfAreYouDoingException(ct,
+            throw new WtfAreYouDoingException(ct,
                     "The second element (file path) needs to be a string.", lineNumber);
 
         if (arr.get(1) instanceof Path) {
@@ -59,26 +60,26 @@ public class FileType extends ArrayList<Object> {
         }
 
         if (!(arr.get(2) instanceof ArrayList<?> linesArr))
-            throw new InterpreterException.WtfAreYouDoingException(ct,
+            throw new WtfAreYouDoingException(ct,
                     "The third element (file content) needs to be an array.", lineNumber);
 
         for (Object line : linesArr) {
             if (!(line instanceof String))
-                throw new InterpreterException.WtfAreYouDoingException(ct,
+                throw new WtfAreYouDoingException(ct,
                         "Each line in the file content array needs to be a string.", lineNumber);
         }
 
         if (!(arr.get(3) instanceof ArrayList<?> permsArr))
-            throw new InterpreterException.WtfAreYouDoingException(ct,
+            throw new WtfAreYouDoingException(ct,
                     "The fourth element (file permissions) needs to be an array.", lineNumber);
 
         if (permsArr.size() != 3)
-            throw new InterpreterException.WtfAreYouDoingException(ct,
+            throw new WtfAreYouDoingException(ct,
                     "The file permissions array needs to have exactly 3 elements (read, write, execute).", lineNumber);
 
         for (Object perm : permsArr) {
             if (!(perm instanceof Boolean))
-                throw new InterpreterException.WtfAreYouDoingException(ct,
+                throw new WtfAreYouDoingException(ct,
                         "Each permission in the file permissions array needs to be a boolean.", lineNumber);
         }
 

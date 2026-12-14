@@ -1,8 +1,8 @@
 package com.jaiva.md;
 
 import com.jaiva.errors.JaivaException;
-import com.jaiva.interpreter.MapValue;
-import com.jaiva.interpreter.Vfs;
+import com.jaiva.interpreter.scope.MapValue;
+import com.jaiva.interpreter.scope.Vfs;
 import com.jaiva.interpreter.libs.BaseLibrary;
 import com.jaiva.interpreter.libs.LibrarySymbol;
 import com.jaiva.interpreter.libs.Globals;

@@ -1,13 +1,16 @@
 package com.jaiva.interpreter;
 
 import com.jaiva.Main;
-import com.jaiva.errors.InterpreterException;
-import com.jaiva.errors.InterpreterException.*;
+import com.jaiva.errors.interp.*;
 import com.jaiva.errors.JaivaException;
 import com.jaiva.errors.JaivaException.DebugException;
 import com.jaiva.errors.Warnings;
 import com.jaiva.interpreter.runtime.IConfig;
 import com.jaiva.interpreter.runtime.ImportVfs;
+import com.jaiva.interpreter.scope.Context;
+import com.jaiva.interpreter.scope.MapValue;
+import com.jaiva.interpreter.scope.Scope;
+import com.jaiva.interpreter.scope.Vfs;
 import com.jaiva.interpreter.symbol.fn.BaseFunction;
 import com.jaiva.interpreter.symbol.BaseVariable;
 import com.jaiva.interpreter.symbol.BaseVariable.VariableType;
@@ -227,7 +230,7 @@ public final class Interpreter {
             case TVarReassign tVarReassign -> {
                 MapValue mapValue = scope.getVfs().get(tVarReassign.name);
                 if (mapValue == null)
-                    throw new InterpreterException.UnknownVariableException(
+                    throw new UnknownVariableException(
                             scope, tVarReassign
                     );
                 if (MapValue.isEmpty(mapValue)

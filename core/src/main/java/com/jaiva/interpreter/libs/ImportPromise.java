@@ -1,6 +1,6 @@
 package com.jaiva.interpreter.libs;
 
-import com.jaiva.interpreter.Vfs;
+import com.jaiva.interpreter.scope.Vfs;
 import com.jaiva.interpreter.libs.annotation.Exports;
 import com.jaiva.interpreter.runtime.IConfig;
 import org.jetbrains.annotations.NotNull;

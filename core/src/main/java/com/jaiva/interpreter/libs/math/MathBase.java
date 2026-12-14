@@ -1,7 +1,7 @@
 package com.jaiva.interpreter.libs.math;
 
-import com.jaiva.errors.InterpreterException.FunctionParametersException;
-import com.jaiva.errors.InterpreterException.WtfAreYouDoingException;
+import com.jaiva.errors.interp.FunctionParametersException;
+import com.jaiva.errors.interp.WtfAreYouDoingException;
 import com.jaiva.interpreter.libBuilders.func.Argument;
 import com.jaiva.interpreter.libBuilders.func.Arguments;
 import com.jaiva.interpreter.libBuilders.func.FunctionBuilder;

@@ -1,9 +1,10 @@
 package com.jaiva;
 
-import com.jaiva.errors.InterpreterException;
+import com.jaiva.errors.interp.InterpreterException;
 import com.jaiva.errors.JaivaException;
+import com.jaiva.errors.interp.StreamerSuccess;
 import com.jaiva.interpreter.Interpreter;
-import com.jaiva.interpreter.Scope;
+import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.runtime.IConfig;
 import com.jaiva.tokenizer.tokens.Token;
 import io.github.yetnt.utils.builders.AnsiColour;
@@ -70,7 +71,7 @@ public final class Streamer {
                                 Scope scope = new Scope(iconfig);
                                 Interpreter.interpret(tokens, scope, iconfig);
                                 // if we make it here, cool
-                                System.out.println(toJsonError(iconfig, new InterpreterException.StreamerSuccess("Success", -1, scope), Type.INTERP_SUCCESS));
+                                System.out.println(toJsonError(iconfig, new StreamerSuccess("Success", -1, scope), Type.INTERP_SUCCESS));
                             } catch (InterpreterException e) {
                                 System.out.println(toJsonError(iconfig, e, Type.ERR_INTERP));
                             } catch (Exception e) {

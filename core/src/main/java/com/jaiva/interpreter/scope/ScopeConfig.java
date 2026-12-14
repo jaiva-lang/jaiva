@@ -1,6 +1,6 @@
-package com.jaiva.interpreter;
+package com.jaiva.interpreter.scope;
 
-import com.jaiva.errors.InterpreterException;
+import com.jaiva.errors.interp.WtfAreYouDoingException;
 import org.jetbrains.annotations.NotNull;
 
 public final class ScopeConfig {
@@ -23,7 +23,7 @@ public final class ScopeConfig {
     public ScopeConfig() {
     }
 
-    public void set(int lineNumber, Scope scope, @NotNull String ...strings) throws InterpreterException.WtfAreYouDoingException {
+    public void set(int lineNumber, Scope scope, @NotNull String ...strings) throws WtfAreYouDoingException {
         for (String s : strings) {
             switch (s.toLowerCase()) {
                 case "freezeall", "constant", "freeze": freezeAll = true; break;
@@ -34,7 +34,7 @@ public final class ScopeConfig {
             }
         }
         if (elevateWarnings && supressWarnings) {
-            throw new InterpreterException.WtfAreYouDoingException(scope, "how the hell are you trying to suppress and elevate warnings?", lineNumber);
+            throw new WtfAreYouDoingException(scope, "how the hell are you trying to suppress and elevate warnings?", lineNumber);
         }
     }
 

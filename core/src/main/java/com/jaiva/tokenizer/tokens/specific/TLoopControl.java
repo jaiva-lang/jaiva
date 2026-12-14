@@ -1,6 +1,7 @@
 package com.jaiva.tokenizer.tokens.specific;
 
-import com.jaiva.errors.TokenizerException;
+import com.jaiva.errors.tok.CatchAllException;
+import com.jaiva.errors.tok.TokenizerException;
 import com.jaiva.lang.Keywords;
 import com.jaiva.tokenizer.tokens.TStatement;
 import com.jaiva.tokenizer.tokens.Token;
@@ -28,7 +29,7 @@ public final class TLoopControl extends TokenDefault<TLoopControl> implements TS
         } else if (type.equals(Keywords.LC_BREAK)) {
             this.type = Keywords.LoopControl.BREAK;
         } else {
-            throw new TokenizerException.CatchAllException("So we're in LoopControl but not correctly?", ln);
+            throw new CatchAllException("So we're in LoopControl but not correctly?", ln);
         }
         json();
     }

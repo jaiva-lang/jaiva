@@ -1,9 +1,9 @@
 package com.jaiva.tokenizer.tokens;
 
 import com.jaiva.errors.JaivaException;
-import com.jaiva.errors.TokenizerException;
-import com.jaiva.errors.TokenizerException.CatchAllException;
-import com.jaiva.errors.TokenizerException.MalformedSyntaxException;
+import com.jaiva.errors.tok.TokenizerException;
+import com.jaiva.errors.tok.CatchAllException;
+import com.jaiva.errors.tok.MalformedSyntaxException;
 import com.jaiva.lang.Chars;
 import com.jaiva.lang.Keywords;
 import com.jaiva.tokenizer.TConfig;
@@ -19,7 +19,6 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.Serial;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -145,9 +144,9 @@ public record Token<T extends TokenDefault<?>>(T value) {
             String lambdaName = "__lambda__ln" + lineNumber  + "__" + UUID.randomUUID();
             BracePairs bracePairs = Find.bracePairs(line);
             int indexOfCol = line.indexOf(':');
-            if (bracePairs.closedPairs().isEmpty()) throw new TokenizerException.MalformedSyntaxException(
+            if (bracePairs.closedPairs().isEmpty()) throw new MalformedSyntaxException(
                     "So like, are you going to add any parentheses to your lambda or..?", lineNumber);
-            if (bracePairs.closedPairs().getFirst().getSecond() > indexOfCol) throw new TokenizerException.MalformedSyntaxException(
+            if (bracePairs.closedPairs().getFirst().getSecond() > indexOfCol) throw new MalformedSyntaxException(
                     "How did you add a colon before the lambda's parameter list ends???", lineNumber);
 
             // "f~  (woot, w) : woot - 1" becomes "(woot, w)"
@@ -195,19 +194,19 @@ public record Token<T extends TokenDefault<?>>(T value) {
                 String amt = line.substring(1, line.indexOf("]")).trim();
                 Object amtObj = processContext(amt, lineNumber, config);
                 if (amtObj instanceof Token<?> || amtObj instanceof TokenDefault<?>) {
-                    throw new TokenizerException.MalformedSyntaxException(
+                    throw new MalformedSyntaxException(
                             "Parameter Extension with a repeated group specified cannot"
                             + " hold values that can only be resolved at runtime. (Use positive number literals)",
                             lineNumber
                     );
                 }
                 if (!(amtObj instanceof Number number))
-                    throw new TokenizerException.MalformedSyntaxException(
+                    throw new MalformedSyntaxException(
                             amt + " is just not a number bro", lineNumber
                     );
 
                 if (!(number instanceof Long || number instanceof Integer))
-                    throw new TokenizerException.MalformedSyntaxException(
+                    throw new MalformedSyntaxException(
                             "Input value for params extension repetition can only be an integer or long value",
                             lineNumber
                     );
@@ -216,7 +215,7 @@ public record Token<T extends TokenDefault<?>>(T value) {
                 long l = number.longValue();
 
                 if (l <= 0)
-                    throw new TokenizerException.MalformedSyntaxException(
+                    throw new MalformedSyntaxException(
                             "Input value for params extension repetion cannot be equal to or lower than 0",
                             lineNumber
                     );
@@ -237,7 +236,7 @@ public record Token<T extends TokenDefault<?>>(T value) {
 
             if (line.length() - Chars.SPREAD.length() == line.indexOf(Chars.SPREAD))
                 // user attempts to spread
-                throw new TokenizerException.MalformedSyntaxException(
+                throw new MalformedSyntaxException(
                         "The spread operator cannot be applied to a function extension." +
                                 " (Wrap in braces if you intended to spread an input argument)",
                         lineNumber

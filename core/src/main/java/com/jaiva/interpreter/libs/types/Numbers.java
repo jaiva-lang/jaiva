@@ -1,6 +1,6 @@
 package com.jaiva.interpreter.libs.types;
 
-import com.jaiva.errors.InterpreterException;
+import com.jaiva.errors.interp.WtfAreYouDoingException;
 import com.jaiva.interpreter.libBuilders.func.Argument;
 import com.jaiva.interpreter.libBuilders.func.Arguments;
 import com.jaiva.interpreter.libBuilders.func.FunctionBuilder;
@@ -139,11 +139,11 @@ public class Numbers extends BaseLibrary {
                         collectedBytss[i] = TypeConverter.toByte(l);
                     else if (val instanceof Long l)
                         collectedBytss[i] = TypeConverter.toByte(l);
-                    else throw new InterpreterException.WtfAreYouDoingException(
+                    else throw new WtfAreYouDoingException(
                                 callProperties.scope(), "Okay so like " + val + " just isnt something that can be represented as a byte bro.", callProperties.getLineNumber()
                         );
                 } catch (IllegalArgumentException e) {
-                    throw new InterpreterException.WtfAreYouDoingException(
+                    throw new WtfAreYouDoingException(
                             callProperties.scope(), "One of the integer/long values in the array was either lwoert ahn 0 or higher than 255!", callProperties.getLineNumber()
                     );
                 }

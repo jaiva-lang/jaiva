@@ -1,11 +1,10 @@
 package com.jaiva.tokenizer.jdoc.tags;
 
 import com.jaiva.errors.JaivaException;
-import com.jaiva.errors.TokenizerException;
+import com.jaiva.errors.tok.MalformedJDocException;
 import com.jaiva.tokenizer.NewJson;
 import io.github.yetnt.utils.builders.ToJSON;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 
@@ -41,7 +40,7 @@ public sealed class Tag
      * @param content The content associated with the tag.
      * @return A specific subclass of `Tag` corresponding to the tag type, or `null` if the tag type is unrecognized.
      */
-    public static Tag tagToClass(String tag, String content, int lineNumber) throws TokenizerException.MalformedJDocException {
+    public static Tag tagToClass(String tag, String content, int lineNumber) throws MalformedJDocException {
         for (TagType t : TagType.values()) {
             if (t.getTag().contains(tag)) {
                 return switch (t) {

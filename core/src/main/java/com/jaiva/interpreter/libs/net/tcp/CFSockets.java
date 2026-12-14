@@ -1,6 +1,8 @@
 package com.jaiva.interpreter.libs.net.tcp;
 
-import com.jaiva.errors.InterpreterException;
+import com.jaiva.errors.interp.FunctionParametersException;
+import com.jaiva.errors.interp.NetException;
+import com.jaiva.errors.interp.WtfAreYouDoingException;
 import com.jaiva.interpreter.libBuilders.func.FunctionBuilder;
 import com.jaiva.interpreter.libs.net.NetConst;
 import com.jaiva.interpreter.libs.types.TypeConverter;
@@ -77,14 +79,14 @@ final class CFSockets {
         return callProperties -> {
             Object typeToRead = callProperties.params().getFirst();
             if (!(typeToRead instanceof String typeStr))
-                throw new InterpreterException.WtfAreYouDoingException(
+                throw new WtfAreYouDoingException(
                         callProperties.scope(), "The input must be a string", callProperties.getLineNumber()
                 );
 
             NetConst.TCPValues type = NetConst.TCPValues.fromString(typeStr);
 
             if (type == null)
-                throw new InterpreterException.WtfAreYouDoingException(
+                throw new WtfAreYouDoingException(
                         callProperties.scope(), "The input must be a valid constant from the NET library", callProperties.getLineNumber()
                 );
 
@@ -144,7 +146,7 @@ final class CFSockets {
                 closedClosure.handleCallback(props, callProperties);
                 return (o) -> {};
             } catch (IOException i) {
-                throw new InterpreterException.NetException(callProperties.scope(), callProperties.getLineNumber(), i);
+                throw new NetException(callProperties.scope(), callProperties.getLineNumber(), i);
             }
         };
     }
@@ -155,25 +157,25 @@ final class CFSockets {
         return callProperties -> {
             Object typeToRead = callProperties.params().getFirst();
             if (!(typeToRead instanceof String typeStr))
-                throw new InterpreterException.WtfAreYouDoingException(
+                throw new WtfAreYouDoingException(
                         callProperties.scope(), "The input must be a string", callProperties.getLineNumber()
                 );
 
             NetConst.TCPValues type = NetConst.TCPValues.fromString(typeStr);
 
             if (type == null)
-                throw new InterpreterException.WtfAreYouDoingException(
+                throw new WtfAreYouDoingException(
                         callProperties.scope(), "The input must be a valid constant from the NET library", callProperties.getLineNumber()
                 );
 
             int len = -1;
             if (callProperties.params().size() > 1) {
                 if (!(callProperties.params().get(1) instanceof Integer i))
-                    throw new InterpreterException.WtfAreYouDoingException(
+                    throw new WtfAreYouDoingException(
                             callProperties.scope(), "The input length must be an integer", callProperties.getLineNumber()
                     );
                 if (i <= 0)
-                    throw new InterpreterException.WtfAreYouDoingException(
+                    throw new WtfAreYouDoingException(
                             callProperties.scope(), "...I must read " + i + " bytes huh?", callProperties.getLineNumber()
                     );
                 len = i;
@@ -217,7 +219,7 @@ final class CFSockets {
                             }
                             // normal read
                             case BYTES -> {
-                                if (len == -1) throw new InterpreterException.WtfAreYouDoingException(
+                                if (len == -1) throw new WtfAreYouDoingException(
                                         callProperties.scope(), "No input length was given.", callProperties.getLineNumber()
                                 );
                                 byte[] b = new byte[len];
@@ -228,7 +230,7 @@ final class CFSockets {
                             }
                             // readfully variant
                             case U_BYTES -> {
-                                if (len == -1) throw new InterpreterException.WtfAreYouDoingException(
+                                if (len == -1) throw new WtfAreYouDoingException(
                                         callProperties.scope(), "No input length was given.", callProperties.getLineNumber()
                                 );
                                 byte[] b = new byte[len];
@@ -237,7 +239,7 @@ final class CFSockets {
                             }
                             default -> {
                                 if (type == NetConst.TCPValues.UTF8)
-                                    throw new InterpreterException.WtfAreYouDoingException(
+                                    throw new WtfAreYouDoingException(
                                             callProperties.scope(), "You cant read a UTF8 value directly, read bytes instead.",
                                             callProperties.getLineNumber()
                                     );
@@ -255,7 +257,7 @@ final class CFSockets {
                 props.add(DoneStatus.ERR.name());
                 closedClosure.handleCallback(props, callProperties);
             } catch (IOException t) {
-                throw new InterpreterException.NetException(callProperties.scope(), callProperties.getLineNumber(), t);
+                throw new NetException(callProperties.scope(), callProperties.getLineNumber(), t);
             }
 
             return () -> Token.voidValue(callProperties.getLineNumber());
@@ -273,7 +275,7 @@ final class CFSockets {
                     // it has to be a function
                     Object func2 = callProperties.params().getFirst();
                     if (!(func2 instanceof BaseFunction function))
-                        throw new InterpreterException.FunctionParametersException(
+                        throw new FunctionParametersException(
                                 callProperties.scope(), cfClosureClosed, "1", func2, BaseFunction.class,
                                 callProperties.getLineNumber()
                         );
@@ -295,7 +297,7 @@ final class CFSockets {
                     // it has to be a function
                     Object func2 = callProperties.params().getFirst();
                     if (!(func2 instanceof BaseFunction function))
-                        throw new InterpreterException.FunctionParametersException(
+                        throw new FunctionParametersException(
                                 callProperties.scope(), cfClosureEof, "1", func2, BaseFunction.class,
                                 callProperties.getLineNumber()
                         );

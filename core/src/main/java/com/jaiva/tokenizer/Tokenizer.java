@@ -2,11 +2,11 @@ package com.jaiva.tokenizer;
 
 import com.jaiva.Main;
 import com.jaiva.errors.JaivaException;
-import com.jaiva.errors.TokenizerException;
-import com.jaiva.errors.TokenizerException.CatchAllException;
-import com.jaiva.errors.TokenizerException.FileOrDirectoryNotFoundException;
-import com.jaiva.errors.TokenizerException.MalformedSyntaxException;
-import com.jaiva.errors.TokenizerException.TypeMismatchException;
+import com.jaiva.errors.tok.TokenizerException;
+import com.jaiva.errors.tok.CatchAllException;
+import com.jaiva.errors.tok.FileOrDirectoryNotFoundException;
+import com.jaiva.errors.tok.MalformedSyntaxException;
+import com.jaiva.errors.tok.TypeMismatchException;
 import com.jaiva.lang.Chars;
 import com.jaiva.lang.Comments;
 import com.jaiva.lang.EscapeSequence;
@@ -257,7 +257,7 @@ public final class Tokenizer {
                 nestedTokens.add((Token<?>) stuff);
             }
         } catch (Exception e) {
-            throw new TokenizerException.CatchAllException(e.getMessage(), lineNumber);
+            throw new CatchAllException(e.getMessage(), lineNumber);
         }
         CodeRegion codeblock = new CodeRegion(nestedTokens, finalMOutput.lineNumber, lineNumber);
         // Okay cool, we've parsed everything, but what if its different types?
@@ -426,7 +426,7 @@ public final class Tokenizer {
         preLine = preLine.substring(0, preLine.lastIndexOf(Chars.BLOCK_CLOSE));
         String[] parts = preLine.split("\n");
         if (parts.length == 0)
-            throw new TokenizerException.MalformedSyntaxException(
+            throw new MalformedSyntaxException(
                     "Empty block? Whats the point then.", finalMOutput.lineNumber
             );
         if (parts[0].trim().startsWith(String.valueOf(Chars.COMMENT))) isInline = true;

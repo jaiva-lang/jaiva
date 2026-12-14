@@ -1,6 +1,6 @@
 package com.jaiva.md;
 
-import com.jaiva.interpreter.Vfs;
+import com.jaiva.interpreter.scope.Vfs;
 import com.jaiva.interpreter.libs.BaseLibrary;
 
 /**

@@ -1,8 +1,8 @@
 package com.jaiva.tokenizer.jdoc;
 
 import com.jaiva.errors.JaivaException;
-import com.jaiva.errors.TokenizerException;
-import com.jaiva.errors.TokenizerException.MalformedJDocException;
+import com.jaiva.errors.tok.TokenizerException;
+import com.jaiva.errors.tok.MalformedJDocException;
 import com.jaiva.lang.Chars;
 import com.jaiva.tokenizer.NewJson;
 import com.jaiva.tokenizer.jdoc.tags.DGeneric;

@@ -1,6 +1,7 @@
 package com.jaiva.interpreter.libs.net.interfaces;
 
-import com.jaiva.errors.InterpreterException;
+import com.jaiva.errors.interp.InterpreterException;
+import com.jaiva.errors.interp.WtfAreYouDoingException;
 import com.jaiva.interpreter.libBuilders.func.Argument;
 import com.jaiva.interpreter.libBuilders.func.Arguments;
 import com.jaiva.interpreter.libBuilders.func.FunctionBuilder;
@@ -167,7 +168,7 @@ public class NetInterfsQuery extends BaseLibrary {
             try {
                 returned = array.get(value.i);
             } catch (IndexOutOfBoundsException e) {
-                throw new InterpreterException.WtfAreYouDoingException(
+                throw new WtfAreYouDoingException(
                         callProperties.scope(), "The given index was expected to a value... Are you sure this is a network interface array?", callProperties.getLineNumber()
                 );
             }
@@ -176,7 +177,7 @@ public class NetInterfsQuery extends BaseLibrary {
                 return returned;
 
             if (!(returned instanceof ArrayList<?> byteArray))
-                throw new InterpreterException.WtfAreYouDoingException(
+                throw new WtfAreYouDoingException(
                         callProperties.scope(), "The given index was expected to have an array of arrays... Are you sure this is a network interface array?", callProperties.getLineNumber()
                 );
 
@@ -185,7 +186,7 @@ public class NetInterfsQuery extends BaseLibrary {
                     ArrayList<ArrayList<Integer>> c = new ArrayList<>();
                     for (Object con : byteArray) {
                         if (!(con instanceof ArrayList<?> conv1))
-                            throw new InterpreterException.WtfAreYouDoingException(
+                            throw new WtfAreYouDoingException(
                                     callProperties.scope(), "The given input must be an array man", callProperties.getLineNumber()
                             );
 
@@ -193,12 +194,12 @@ public class NetInterfsQuery extends BaseLibrary {
                         try {
                             conv2 = TypeConverter.validate((ArrayList<Object>) conv1);
                         } catch (IllegalArgumentException e) {
-                            throw new InterpreterException.WtfAreYouDoingException(
+                            throw new WtfAreYouDoingException(
                                     callProperties.scope(), e.getMessage(), callProperties.getLineNumber()
                             );
                         }
                         if (conv2.size() != intAmt)
-                            throw new InterpreterException.WtfAreYouDoingException(
+                            throw new WtfAreYouDoingException(
                                     callProperties.scope(), "idk how you got this far, but the length of the given arreay was suppsoed to be " + intAmt, callProperties.getLineNumber()
                             );
                         c.add(conv2);

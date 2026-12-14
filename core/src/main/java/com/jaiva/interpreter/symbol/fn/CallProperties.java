@@ -1,6 +1,6 @@
 package com.jaiva.interpreter.symbol.fn;
 
-import com.jaiva.interpreter.Scope;
+import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.runtime.IConfig;
 import com.jaiva.tokenizer.tokens.Token;
 import com.jaiva.tokenizer.tokens.specific.TFuncCall;

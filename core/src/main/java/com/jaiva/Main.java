@@ -1,13 +1,14 @@
 package com.jaiva;
 
-import com.jaiva.errors.InterpreterException;
+import com.jaiva.errors.interp.InterpreterException;
 import com.jaiva.errors.JaivaException;
 import com.jaiva.errors.JaivaException.UnknownFileException;
-import com.jaiva.errors.LoadException;
-import com.jaiva.errors.TokenizerException;
+import com.jaiva.errors.load.LibraryLikeGetException;
+import com.jaiva.errors.load.LoadException;
+import com.jaiva.errors.tok.TokenizerException;
 import com.jaiva.interpreter.Interpreter;
-import com.jaiva.interpreter.Scope;
-import com.jaiva.interpreter.Vfs;
+import com.jaiva.interpreter.scope.Scope;
+import com.jaiva.interpreter.scope.Vfs;
 import com.jaiva.interpreter.libs.BaseLibrary;
 import com.jaiva.interpreter.libs.Globals;
 import com.jaiva.interpreter.runtime.IConfig;
@@ -286,7 +287,7 @@ public final class Main {
                                         .loadClassLibrary(iconfig, globals);
                                 vfs = baseLibrary.getUniqueVfs();
                                 type = MDInputProps.Type.CLASS;
-                            } catch (LoadException.LibraryLikeGetException e) {
+                            } catch (LibraryLikeGetException e) {
                                 vfs = globals.builtInGlobals.get(lib).load(iconfig, globals);
                             }
                             isLib = true;

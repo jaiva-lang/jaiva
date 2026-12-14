@@ -1,6 +1,6 @@
 package com.jaiva.interpreter.symbol.fn;
 
-import com.jaiva.errors.InterpreterException;
+import com.jaiva.errors.interp.FunctionParametersException;
 import com.jaiva.interpreter.libBuilders.func.Arguments;
 import com.jaiva.interpreter.libBuilders.func.FunctionBuilder;
 import com.jaiva.interpreter.libBuilders.func.arg.AVarArgument;
@@ -53,7 +53,7 @@ public final class LinkedFunction extends DefinedFunction {
         } else {
             try {
                 return deque.getFirst().call(callProperties);
-            } catch (InterpreterException.FunctionParametersException e) {
+            } catch (FunctionParametersException e) {
                 return deque.getLast().call(callProperties);
             }
         }

@@ -1,6 +1,6 @@
 package com.jaiva.interpreter.symbol.fn.interfaces;
 
-import com.jaiva.interpreter.Scope;
+import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.runtime.IConfig;
 import com.jaiva.tokenizer.tokens.specific.TFuncCall;
 import io.github.yetnt.utils.functional.function.ThrowableQuadFunction;

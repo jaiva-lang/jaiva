@@ -1,8 +1,9 @@
 package com.jaiva.interpreter.libs.debug;
 
-import com.jaiva.errors.InterpreterException;
 import com.jaiva.errors.JaivaException.DebugException;
-import com.jaiva.interpreter.MapValue;
+import com.jaiva.errors.interp.UnknownVariableException;
+import com.jaiva.errors.interp.WtfAreYouDoingException;
+import com.jaiva.interpreter.scope.MapValue;
 import com.jaiva.interpreter.Primitives;
 import com.jaiva.interpreter.libBuilders.func.Argument;
 import com.jaiva.interpreter.libBuilders.func.Arguments;
@@ -97,13 +98,13 @@ public class Debug extends BaseLibrary {
             assert refA != null;
             assert refB != null;
             if (!(refA instanceof TVarRef))
-                throw new InterpreterException.WtfAreYouDoingException(callProperties.scope(), "The first parameter has to be a reference or variable.", callProperties.getLineNumber());
+                throw new WtfAreYouDoingException(callProperties.scope(), "The first parameter has to be a reference or variable.", callProperties.getLineNumber());
             if  (!(refB instanceof TVarRef))
-                throw new InterpreterException.WtfAreYouDoingException(callProperties.scope(), "The second parameter has to be a reference or variable.", callProperties.getLineNumber());
+                throw new WtfAreYouDoingException(callProperties.scope(), "The second parameter has to be a reference or variable.", callProperties.getLineNumber());
 
             MapValue mv = callProperties.scope().getVfs().get(((TVarRef) refA).varName.toString());
             if (mv == null || MapValue.isEmpty(mv))
-                throw new InterpreterException.UnknownVariableException(callProperties.scope(), refA.name, callProperties.getLineNumber());
+                throw new UnknownVariableException(callProperties.scope(), refA.name, callProperties.getLineNumber());
 
             callProperties.scope().getVfs().put(((TVarRef) refB).varName.toString(), mv); // This does mean, if the second reference doesnt exist this function woll create it.
             return callProperties.idk();

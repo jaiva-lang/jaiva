@@ -1,8 +1,8 @@
 package com.jaiva.interpreter.libs;
 
 import com.jaiva.errors.JaivaException;
-import com.jaiva.errors.LoadException;
-import com.jaiva.interpreter.Vfs;
+import com.jaiva.errors.load.LibraryLikeGetException;
+import com.jaiva.interpreter.scope.Vfs;
 import com.jaiva.interpreter.runtime.IConfig;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -39,7 +39,7 @@ public final class LibraryLike {
 
     public BaseLibrary loadClassLibrary(IConfig<Object> i, Globals globals) throws JaivaException {
         if (lib instanceof BaseLibrary b) return b;
-        if (!(lib instanceof Class<?> c)) throw new LoadException.LibraryLikeGetException(
+        if (!(lib instanceof Class<?> c)) throw new LibraryLikeGetException(
                 "The object stored by this lazily initializer is not a class."
         );
 

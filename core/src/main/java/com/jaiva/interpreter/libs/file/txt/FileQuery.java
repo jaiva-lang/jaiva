@@ -1,6 +1,6 @@
 package com.jaiva.interpreter.libs.file.txt;
 
-import com.jaiva.errors.InterpreterException;
+import com.jaiva.errors.interp.WtfAreYouDoingException;
 import com.jaiva.interpreter.libBuilders.func.Argument;
 import com.jaiva.interpreter.libBuilders.func.Arguments;
 import com.jaiva.interpreter.libBuilders.func.FunctionBuilder;
@@ -232,7 +232,7 @@ public class FileQuery extends BaseLibrary {
                             case "execute", "x" -> {
                                 return file.canExecute();
                             }
-                            default -> throw new InterpreterException.WtfAreYouDoingException(callProperties.scope(),
+                            default -> throw new WtfAreYouDoingException(callProperties.scope(),
                                     "Invalid permission string. Use 'read'/'r', 'write'/'w', or 'execute'/'x'.", callProperties.getLineNumber());
                         }
                     } else if (permObj instanceof Number permNum) {
@@ -247,11 +247,11 @@ public class FileQuery extends BaseLibrary {
                             case 2 -> {
                                 return file.canExecute();
                             }
-                            default -> throw new InterpreterException.WtfAreYouDoingException(callProperties.scope(),
+                            default -> throw new WtfAreYouDoingException(callProperties.scope(),
                                     "Invalid permission index. Use 0 for read, 1 for write, or 2 for execute.", callProperties.getLineNumber());
                         }
                     } else {
-                        throw new InterpreterException.WtfAreYouDoingException(callProperties.scope(),
+                        throw new WtfAreYouDoingException(callProperties.scope(),
                                 "Permission parameter must be a string or number.", callProperties.getLineNumber());
                     }
                 }

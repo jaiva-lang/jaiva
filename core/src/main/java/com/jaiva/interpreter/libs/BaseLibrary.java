@@ -2,9 +2,9 @@ package com.jaiva.interpreter.libs;
 
 import com.jaiva.Main;
 import com.jaiva.errors.JaivaException;
-import com.jaiva.errors.LoadException;
-import com.jaiva.interpreter.MapValue;
-import com.jaiva.interpreter.Vfs;
+import com.jaiva.errors.load.*;
+import com.jaiva.interpreter.scope.MapValue;
+import com.jaiva.interpreter.scope.Vfs;
 import com.jaiva.interpreter.libs.annotation.*;
 import com.jaiva.interpreter.runtime.IConfig;
 import com.jaiva.interpreter.symbol.Symbol;
@@ -88,7 +88,7 @@ public class BaseLibrary {
             Class<? extends BaseLibrary> toImport = importPromise.classToImportFrom();
             // check this current if the lib is in there
             if (importChain != null && importChain.getClassesInChain().contains(toImport))
-                throw new LoadException.ExportException(
+                throw new ExportException(
                         getClass(), "Circular dependency caught within " + toImport.getSimpleName() + " and " + this.getClass().getSimpleName()
                 );
 
@@ -108,7 +108,7 @@ public class BaseLibrary {
 
             if (alreadyExported != null) {
                 HashSet<Class<? extends BaseLibrary>> interseciton = intersected.get();
-                throw new LoadException.ExportException(getClass(),
+                throw new ExportException(getClass(),
                         toImport.getSimpleName() + " attempted to export " +  interseciton.toString()
                         + " however it has already been exported by " + alreadyExported.getSimpleName()
                 );
@@ -138,7 +138,7 @@ public class BaseLibrary {
                 constructor.setAccessible(true); // In case the constructor is not public
                 libraryInstance = constructor.newInstance(config);
             } catch (IllegalAccessException | InstantiationException | InvocationTargetException e) {
-                throw new LoadException.InvalidLibraryClassException(
+                throw new InvalidLibraryClassException(
                         clazz, e
                 );
             } catch (NoSuchMethodException e) {
@@ -147,9 +147,9 @@ public class BaseLibrary {
                     constructor.setAccessible(true); // In case the constructor is not public
                     libraryInstance = constructor.newInstance();
                 } catch (NoSuchMethodException ex) {
-                    throw new LoadException.InvalidLibraryClassException(clazz, "No constructor with or without IConfig exists to instantiate.");
+                    throw new InvalidLibraryClassException(clazz, "No constructor with or without IConfig exists to instantiate.");
                 } catch (IllegalAccessException | InstantiationException | InvocationTargetException e2) {
-                    throw new LoadException.InvalidLibraryClassException(
+                    throw new InvalidLibraryClassException(
                             clazz, e2
                     );
                 }
@@ -163,7 +163,7 @@ public class BaseLibrary {
             ArrayList<Class<? extends BaseLibrary>> exportList = new ArrayList<>(List.of(exportsAnnot.value()));
 
             if (exportList.contains(clazz)) {
-                throw new LoadException.ExportException(clazz, "Library attempts to export itself");
+                throw new ExportException(clazz, "Library attempts to export itself");
             }
 
             ArrayList<Class<? extends BaseLibrary>> fromExportList = globals
@@ -236,7 +236,7 @@ public class BaseLibrary {
         return Optional.empty();
     }
 
-    public static Optional<String> getFromSymbol(@NotNull Vfs vfs, Metadata metadata) throws LoadException.LibraryMetadataException {
+    public static Optional<String> getFromSymbol(@NotNull Vfs vfs, Metadata metadata) throws LibraryMetadataException {
         String str = metadata == Metadata.DESCRIPTION ? "description" : "path";
         Optional<Map.Entry<String, MapValue>> symEntry = vfs.entrySet()
                 .stream()
@@ -245,13 +245,13 @@ public class BaseLibrary {
         if (symEntry.isPresent()) {
             TokenDefault<?> token = symEntry.get().getValue().getValue().token;
             if (!(token.tooltip instanceof JDoc doc)) {
-                throw new LoadException.LibraryMetadataException(
+                throw new LibraryMetadataException(
                         "\"" + str + "\" symbol does not contain usable documentation",
                         token.lineNumber
                 );
             }
             if (doc.getDescription().isEmpty()) {
-                throw new LoadException.LibraryMetadataException(
+                throw new LibraryMetadataException(
                         "\"" + str + "\" symbol's description is empty.",
                         token.lineNumber
                 );
@@ -275,7 +275,7 @@ public class BaseLibrary {
      * @return the value of the "path" field
      * @throws IllegalStateException if the field is not found, not public static String, or null/blank
      */
-    public static String externalLibraryRequirements(@NotNull Class<?> clazz) throws LoadException.LibraryAnnotationException {
+    public static String externalLibraryRequirements(@NotNull Class<?> clazz) throws LibraryAnnotationException {
         boolean publicLibAnnotFound = false;
         boolean isPublic = false;
         for (Annotation annotation : clazz.getAnnotations()) {
@@ -288,16 +288,16 @@ public class BaseLibrary {
         }
 
         if (!publicLibAnnotFound)
-            throw new LoadException.LibraryAnnotationException(clazz);
+            throw new LibraryAnnotationException(clazz);
         if (!isPublic)
-            throw new LoadException.LibraryAnnotationException("External classes cannot have library annotations which aren't @PublicLibrary!");
+            throw new LibraryAnnotationException("External classes cannot have library annotations which aren't @PublicLibrary!");
 
         PublicLibrary library = clazz.getAnnotation(PublicLibrary.class);
         if (library != null) {
             return library.path();
         }
 
-        throw new LoadException.LibraryAnnotationException(clazz.getName()
+        throw new LibraryAnnotationException(clazz.getName()
                 + " must have the @PublicLibrary annotation!");
     }
 }

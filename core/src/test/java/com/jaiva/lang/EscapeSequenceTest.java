@@ -3,7 +3,7 @@ package com.jaiva.lang;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import com.jaiva.errors.TokenizerException;
+import com.jaiva.errors.tok.TokenizerException;
 
 public class EscapeSequenceTest {
     @Test

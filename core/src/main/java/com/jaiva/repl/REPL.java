@@ -1,9 +1,9 @@
 package com.jaiva.repl;
 
-import com.jaiva.errors.InterpreterException;
+import com.jaiva.errors.interp.InterpreterException;
 import com.jaiva.interpreter.Interpreter;
-import com.jaiva.interpreter.Scope;
-import com.jaiva.interpreter.Vfs;
+import com.jaiva.interpreter.scope.Scope;
+import com.jaiva.interpreter.scope.Vfs;
 import com.jaiva.interpreter.runtime.IConfig;
 import com.jaiva.tokenizer.TConfig;
 import com.jaiva.tokenizer.Tokenizer;

@@ -1,9 +1,9 @@
 package com.jaiva.interpreter.runtime;
 
 import com.jaiva.Debugger;
-import com.jaiva.interpreter.Context;
+import com.jaiva.interpreter.scope.Context;
 import com.jaiva.interpreter.Interpreter;
-import com.jaiva.interpreter.Scope;
+import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.symbol.Symbol;
 import com.jaiva.tokenizer.tokens.Token;
 import io.github.yetnt.utils.tuple.SamePair;

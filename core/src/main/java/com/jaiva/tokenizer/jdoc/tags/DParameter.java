@@ -1,6 +1,6 @@
 package com.jaiva.tokenizer.jdoc.tags;
 
-import com.jaiva.errors.TokenizerException;
+import com.jaiva.errors.tok.MalformedJDocException;
 import com.jaiva.lang.Chars;
 
 public final class DParameter extends Tag {
@@ -9,11 +9,11 @@ public final class DParameter extends Tag {
     public String type;
     public String desc;
 
-    public DParameter(String input, int lineNumber) throws TokenizerException.MalformedJDocException {
+    public DParameter(String input, int lineNumber) throws MalformedJDocException {
         super(TagType.PARAMETER);
         // given an input such as "par <- type docs"
         if (!input.contains("<-")) {
-            throw new TokenizerException.MalformedJDocException(lineNumber,
+            throw new MalformedJDocException(lineNumber,
                     "Parameter tag input must contain '<-' between the parameter name and it's type. Given: " + input);
         }
         String[] parts = input.split(Chars.ASSIGNMENT);

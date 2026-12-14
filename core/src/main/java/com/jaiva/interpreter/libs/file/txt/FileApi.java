@@ -1,10 +1,10 @@
 package com.jaiva.interpreter.libs.file.txt;
 
-import com.jaiva.errors.InterpreterException;
-import com.jaiva.errors.InterpreterException.CatchAllException;
-import com.jaiva.errors.InterpreterException.FunctionParametersException;
-import com.jaiva.errors.InterpreterException.WtfAreYouDoingException;
-import com.jaiva.interpreter.Scope;
+import com.jaiva.errors.interp.InterpreterException;
+import com.jaiva.errors.interp.CatchAllException;
+import com.jaiva.errors.interp.FunctionParametersException;
+import com.jaiva.errors.interp.WtfAreYouDoingException;
+import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.libBuilders.func.Argument;
 import com.jaiva.interpreter.libBuilders.func.Arguments;
 import com.jaiva.interpreter.libBuilders.func.FunctionBuilder;

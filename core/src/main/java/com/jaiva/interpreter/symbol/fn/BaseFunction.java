@@ -1,9 +1,11 @@
 package com.jaiva.interpreter.symbol.fn;
 
-import com.jaiva.errors.InterpreterException;
+import com.jaiva.errors.interp.FunctionParametersException;
+import com.jaiva.errors.interp.InterpreterException;
+import com.jaiva.errors.interp.WtfAreYouDoingException;
 import com.jaiva.interpreter.Interpreter;
 import com.jaiva.interpreter.Primitives;
-import com.jaiva.interpreter.Scope;
+import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.libBuilders.func.FunctionBuilder;
 import com.jaiva.interpreter.runtime.IConfig;
 import com.jaiva.interpreter.symbol.Symbol;
@@ -248,7 +250,7 @@ permits ImplementedFunction, DefinedFunction {
                     string = EscapeSequence.toEscape(string);
                     newTokenArgs.addAll(Arrays.asList(string.split("")));
                 } else {
-                    throw new InterpreterException.WtfAreYouDoingException(scope,
+                    throw new WtfAreYouDoingException(scope,
                             "Spread operator can only be used on arrays or strings.",
                             tFuncCall.lineNumber);
                 }
@@ -299,7 +301,7 @@ permits ImplementedFunction, DefinedFunction {
         if (functionToken.args.stream().allMatch(FunctionArg::isOptional) && funcCallParams.isEmpty())
             return;
         if (funcCallParams.isEmpty()) {
-            throw new InterpreterException.FunctionParametersException(scope, this,
+            throw new FunctionParametersException(scope, this,
                     Integer.toString(1),
                     tFuncCall.lineNumber);
         }
@@ -311,7 +313,7 @@ permits ImplementedFunction, DefinedFunction {
             // optional
             if (funcCallParams.size() != i) {
                 if (funcCallParams.get(i) instanceof TVoidValue && !isOptional)
-                    throw new InterpreterException.FunctionParametersException(scope, this, Integer.toString(i + 1),
+                    throw new FunctionParametersException(scope, this, Integer.toString(i + 1),
                             tFuncCall.lineNumber);
             } else {
                 // the function call has less arguments than required by the function.
@@ -319,7 +321,7 @@ permits ImplementedFunction, DefinedFunction {
 
                     for (int j = i; j < functionToken.args.size(); j++) {
                         if (!functionToken.args.get(j).isOptional()) {
-                            throw new InterpreterException.FunctionParametersException(scope, this,
+                            throw new FunctionParametersException(scope, this,
                                     Integer.toString(j + 1),
                                     tFuncCall.lineNumber);
                         }

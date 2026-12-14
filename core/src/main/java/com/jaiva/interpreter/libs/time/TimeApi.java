@@ -1,6 +1,6 @@
 package com.jaiva.interpreter.libs.time;
 
-import com.jaiva.errors.InterpreterException;
+import com.jaiva.errors.interp.WtfAreYouDoingException;
 import com.jaiva.interpreter.libBuilders.func.Argument;
 import com.jaiva.interpreter.libBuilders.func.Arguments;
 import com.jaiva.interpreter.libBuilders.func.FunctionBuilder;
@@ -131,7 +131,7 @@ public class TimeApi extends BaseLibrary {
                 try {
                     formatter = DateTimeFormatter.ofPattern(format);
                 } catch (IllegalArgumentException e) {
-                    throw new InterpreterException.WtfAreYouDoingException(callProperties.scope(), "Pls put valid format for date gng. "+
+                    throw new WtfAreYouDoingException(callProperties.scope(), "Pls put valid format for date gng. "+
                             "(One day I'll make a format package, and that same day ill make the inverse to this function)", callProperties.getLineNumber());
                 }
             }
@@ -144,7 +144,7 @@ public class TimeApi extends BaseLibrary {
             try {
                 timeZoneId = ZoneId.of(timezone);
             } catch (DateTimeException f) {
-                throw new InterpreterException.WtfAreYouDoingException(callProperties.scope(), "If you parse a zoneID it has to be valid zawlf", callProperties.getLineNumber());
+                throw new WtfAreYouDoingException(callProperties.scope(), "If you parse a zoneID it has to be valid zawlf", callProperties.getLineNumber());
             }
 
             ZonedDateTime zonedDateTime = dateTime.atZone(timeZoneId);

@@ -1,6 +1,7 @@
 package com.jaiva.interpreter.symbol.fn.continuous;
 
-import com.jaiva.errors.InterpreterException;
+import com.jaiva.errors.interp.FunctionParametersException;
+import com.jaiva.errors.interp.WtfAreYouDoingException;
 import com.jaiva.interpreter.Primitives;
 import com.jaiva.interpreter.libBuilders.func.Argument;
 import com.jaiva.interpreter.libBuilders.func.Arguments;
@@ -225,13 +226,13 @@ public final class ContinuousFunction<I extends Closeable, O extends Closeable>
         if (!callProperties.params().isEmpty()) {
             Object prot = Primitives.toPrimitive(callProperties.params().getFirst(), false, callProperties.config(), callProperties.scope());
             if (!(prot instanceof String protocol))
-                throw new InterpreterException.FunctionParametersException(
+                throw new FunctionParametersException(
                         callProperties.scope(), this, "1", prot, String.class, callProperties.getLineNumber()
                 );
 
             protocol = protocol.toLowerCase();
             if (!CFuncInput.isValid(protocol))
-                throw new InterpreterException.WtfAreYouDoingException(
+                throw new WtfAreYouDoingException(
                         callProperties.scope(), "A continuous function can only take string inputs of: " +
                         " \"read\", \"write\", \"flush\", \"done\" or \"close\"!", callProperties.getLineNumber()
                 );

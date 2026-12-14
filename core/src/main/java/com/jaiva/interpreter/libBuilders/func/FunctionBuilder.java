@@ -3,7 +3,7 @@ package com.jaiva.interpreter.libBuilders.func;
 import com.jaiva.errors.JaivaException;
 import com.jaiva.interpreter.libs.annotation.JaivaLibrary;
 import com.jaiva.interpreter.libs.annotation.PublicLibrary;
-import com.jaiva.interpreter.symbol.Symbol;
+import com.jaiva.interpreter.scope.Vfs;
 import com.jaiva.tokenizer.jdoc.JDoc;
 import com.jaiva.tokenizer.jdoc.JDocBuilder;
 import com.jaiva.tokenizer.tokens.specific.TFunction;
@@ -70,7 +70,7 @@ public class FunctionBuilder {
      * @implNote If you are using {@link com.jaiva.interpreter.libs.LibrarySymbol}
      * via {@code BaseLibrary#addWithAliases(Symbol, String...)} this applied name is still
      * the canonical nam eof the function whereas it's aliases are just other names it can be found
-     * other in the {@link com.jaiva.interpreter.Vfs}
+     * other in the {@link Vfs}
      * @param name The name of the function
      * @return This FunctionBuilder instance for chaining.
      */

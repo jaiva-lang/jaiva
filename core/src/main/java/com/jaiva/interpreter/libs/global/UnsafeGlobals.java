@@ -1,10 +1,10 @@
 package com.jaiva.interpreter.libs.global;
 
-import com.jaiva.errors.InterpreterException;
+import com.jaiva.errors.interp.*;
 import com.jaiva.interpreter.Interpreter;
-import com.jaiva.interpreter.MapValue;
+import com.jaiva.interpreter.scope.MapValue;
 import com.jaiva.interpreter.Primitives;
-import com.jaiva.interpreter.Vfs;
+import com.jaiva.interpreter.scope.Vfs;
 import com.jaiva.interpreter.libBuilders.func.Argument;
 import com.jaiva.interpreter.libBuilders.func.Arguments;
 import com.jaiva.interpreter.libBuilders.func.FunctionBuilder;
@@ -96,13 +96,13 @@ public class UnsafeGlobals extends BaseLibrary {
             assert refA != null;
             assert refB != null;
             if (!(refA instanceof TVarRef))
-                throw new InterpreterException.WtfAreYouDoingException(callProperties.scope(), "The first parameter has to be a reference or variable.", callProperties.getLineNumber());
+                throw new WtfAreYouDoingException(callProperties.scope(), "The first parameter has to be a reference or variable.", callProperties.getLineNumber());
             if  (!(refB instanceof TVarRef))
-                throw new InterpreterException.WtfAreYouDoingException(callProperties.scope(), "The second parameter has to be a reference or variable.", callProperties.getLineNumber());
+                throw new WtfAreYouDoingException(callProperties.scope(), "The second parameter has to be a reference or variable.", callProperties.getLineNumber());
 
             MapValue mv = callProperties.scope().getVfs().get(((TVarRef) refA).varName.toString());
             if (mv == null || MapValue.isEmpty(mv))
-                throw new InterpreterException.UnknownVariableException(callProperties.scope(), refA.name, callProperties.getLineNumber());
+                throw new UnknownVariableException(callProperties.scope(), refA.name, callProperties.getLineNumber());
 
             callProperties.scope().getVfs().put(((TVarRef) refB).varName.toString(), mv); // This does mean, if the second reference doesnt exist this function woll create it.
             return callProperties.idk();
@@ -175,23 +175,23 @@ public class UnsafeGlobals extends BaseLibrary {
                         callProperties.params().get(1),
                         false, callProperties.config(), callProperties.scope()
                 );
-            } catch (InterpreterException.UnknownVariableException ignored) {
+            } catch (UnknownVariableException ignored) {
                 Object s = callProperties.tFuncCall().args.get(1);
                 if (s instanceof Token<?>(Object value)) {
                     if (!(value instanceof TVarRef tVarRef))
-                        throw new InterpreterException.WtfAreYouDoingException(
+                        throw new WtfAreYouDoingException(
                                 callProperties.scope(),
                                 "Okay so if you're going to pass a reference which does not exist, it must at least, " +
                                         "at the VERY least. Be a variable reference", callProperties.getLineNumber()
                         );
                     if (!(tVarRef.varName instanceof String n))
-                        throw new InterpreterException.WtfAreYouDoingException(
+                        throw new WtfAreYouDoingException(
                                 callProperties.scope(),
                                 "I dont even know how the fuck you did this.", callProperties.getLineNumber()
                         );
                     symbol = n;
                 } else {
-                    throw new InterpreterException.WtfAreYouDoingException(
+                    throw new WtfAreYouDoingException(
                             callProperties.scope(),
                             "Okay so if you're going to pass a reference which does not exist, it must at least, " +
                                     "at the VERY least. Be a variable reference", callProperties.getLineNumber()
@@ -200,7 +200,7 @@ public class UnsafeGlobals extends BaseLibrary {
             }
 
             if (symbol == null && !(o instanceof String))
-                throw new InterpreterException.FunctionParametersException(
+                throw new FunctionParametersException(
                         callProperties.scope(), this, "2", o, String.class, callProperties.getLineNumber()
                 );
             else if (symbol == null) {
@@ -223,7 +223,7 @@ public class UnsafeGlobals extends BaseLibrary {
             );
 
             if (vfs == null)
-                throw new InterpreterException.TseaException(
+                throw new TseaException(
                         callProperties.scope(),
                         callProperties.getLineNumber(),
                         "The provided file does not expose any symbols."

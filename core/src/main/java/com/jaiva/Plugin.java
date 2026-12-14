@@ -1,8 +1,8 @@
 package com.jaiva;
 
 import com.jaiva.errors.JaivaException;
-import com.jaiva.errors.LoadException;
-import com.jaiva.interpreter.Vfs;
+import com.jaiva.errors.load.LibraryAnnotationException;
+import com.jaiva.interpreter.scope.Vfs;
 import com.jaiva.interpreter.libs.BaseLibrary;
 import com.jaiva.interpreter.libs.LibraryLike;
 import com.jaiva.interpreter.libs.Globals;
@@ -39,7 +39,7 @@ public final class Plugin {
                     rawClass.asSubclass(BaseLibrary.class);
             try {
                 BaseLibrary.externalLibraryRequirements(libraryClass);
-            } catch (LoadException.LibraryAnnotationException e) {
+            } catch (LibraryAnnotationException e) {
                 throw new RuntimeException(e);
             }
 
@@ -85,7 +85,7 @@ public final class Plugin {
                     rawClass.asSubclass(BaseLibrary.class);
             try {
                 BaseLibrary.externalLibraryRequirements(libraryClass);
-            } catch (LoadException.LibraryAnnotationException e) {
+            } catch (LibraryAnnotationException e) {
                 throw new RuntimeException(e);
             }
 

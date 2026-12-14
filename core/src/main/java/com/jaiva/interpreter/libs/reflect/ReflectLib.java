@@ -1,7 +1,10 @@
 package com.jaiva.interpreter.libs.reflect;
 
-import com.jaiva.errors.InterpreterException;
-import com.jaiva.interpreter.MapValue;
+import com.jaiva.errors.interp.FunctionParametersException;
+import com.jaiva.errors.interp.InterpreterException;
+import com.jaiva.errors.interp.UnknownVariableException;
+import com.jaiva.errors.interp.WtfAreYouDoingException;
+import com.jaiva.interpreter.scope.MapValue;
 import com.jaiva.interpreter.libBuilders.func.Argument;
 import com.jaiva.interpreter.libBuilders.func.Arguments;
 import com.jaiva.interpreter.libBuilders.func.FunctionBuilder;
@@ -40,14 +43,14 @@ public class ReflectLib extends BaseLibrary {
         TVarRef tokenDefault = switch (obj) {
             case TokenDefault<?> tok -> getTokenDefault(callProperties, func, obj, tok);
             case Token<?>(Object value) -> getTokenDefault(callProperties, func, obj, (TokenDefault<?>) value);
-            case null, default -> throw new InterpreterException.FunctionParametersException(
+            case null, default -> throw new FunctionParametersException(
                     callProperties.scope(), func, "1", obj, TVarRef.class,
                     callProperties.getLineNumber()
             );
         };
 
         if (!(tokenDefault.varName instanceof String label))
-            throw new InterpreterException.WtfAreYouDoingException(
+            throw new WtfAreYouDoingException(
                     callProperties.scope(), "Brother use a simple identifier",
                     callProperties.getLineNumber()
             );
@@ -55,7 +58,7 @@ public class ReflectLib extends BaseLibrary {
         MapValue mv = callProperties.scope().getVfs().get(label);
 
         if (mv == null)
-            throw new InterpreterException.UnknownVariableException(
+            throw new UnknownVariableException(
                     callProperties.scope(), tokenDefault
             );
 
@@ -65,7 +68,7 @@ public class ReflectLib extends BaseLibrary {
     private static BaseFunction getAsFunction(CallProperties callProperties, BaseFunction original, Object obj) throws InterpreterException {
         Symbol symbol = getSymbol(callProperties, original, obj);
         if (!(symbol instanceof BaseFunction ret))
-            throw new InterpreterException.WtfAreYouDoingException(
+            throw new WtfAreYouDoingException(
                     callProperties.scope(), "Lowkey expected the input to be a function from the scope.",
                     callProperties.getLineNumber()
             );
@@ -75,17 +78,17 @@ public class ReflectLib extends BaseLibrary {
     private static BaseVariable getAsVariable(CallProperties callProperties, BaseFunction original, Object obj) throws InterpreterException {
         Symbol symbol = getSymbol(callProperties, original, obj);
         if (!(symbol instanceof BaseVariable ret))
-            throw new InterpreterException.WtfAreYouDoingException(
+            throw new WtfAreYouDoingException(
                     callProperties.scope(), "Lowkey expected the input to be a variable from the scope.",
                     callProperties.getLineNumber()
             );
         return ret;
     }
 
-    private static TVarRef getTokenDefault(CallProperties callProperties, BaseFunction func, Object obj, TokenDefault<?> tok) throws InterpreterException.FunctionParametersException {
+    private static TVarRef getTokenDefault(CallProperties callProperties, BaseFunction func, Object obj, TokenDefault<?> tok) throws FunctionParametersException {
         if (tok instanceof TVarRef tokVarRef)return  tokVarRef;
         else {
-            throw new InterpreterException.FunctionParametersException(
+            throw new FunctionParametersException(
                     callProperties.scope(), func, "1", obj, TVarRef.class,
                     callProperties.getLineNumber()
             );

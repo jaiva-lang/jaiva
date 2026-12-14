@@ -1,17 +1,12 @@
 package com.jaiva.interpreter.libs.threads;
 
-import com.jaiva.errors.InterpreterException;
 import com.jaiva.errors.JaivaException;
 import com.jaiva.errors.Warnings;
-import com.jaiva.interpreter.Scope;
+import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.runtime.IConfig;
 import com.jaiva.interpreter.runtime.Resources;
 import io.github.yetnt.utils.functional.consumer.ThrowableBiConsumer;
 import io.github.yetnt.utils.functional.generic.ThrowableRunnable;
-
-import java.io.IOException;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
 
 public class ThreadedInterp extends Thread {
 

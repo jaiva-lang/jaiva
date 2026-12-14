@@ -1,6 +1,5 @@
 package com.jaiva.interpreter.libs.types;
 
-import com.jaiva.errors.InterpreterException;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 

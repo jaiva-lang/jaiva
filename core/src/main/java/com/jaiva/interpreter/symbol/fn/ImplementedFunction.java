@@ -1,7 +1,10 @@
 package com.jaiva.interpreter.symbol.fn;
 
-import com.jaiva.errors.InterpreterException;
+import com.jaiva.errors.interp.FunctionParametersException;
+import com.jaiva.errors.interp.ImplementationException;
+import com.jaiva.errors.interp.InterpreterException;
 import com.jaiva.errors.JaivaException;
+import com.jaiva.errors.interp.WtfAreYouDoingException;
 import com.jaiva.interpreter.Primitives;
 import com.jaiva.interpreter.libBuilders.func.Arguments;
 import com.jaiva.interpreter.libBuilders.func.FunctionBuilder;
@@ -28,7 +31,7 @@ import org.jetbrains.annotations.Nullable;
  * need to override {@link BaseFunction#call(CallProperties)} with your own custom logic. It is also worth
  * noting to avoid throwing custom exceptions. Rather throw any exceptions under {@link JaivaException}
  * but preferably an {@link InterpreterException} subclass. if there is not a subclass with the correct
- * reason or you just want to throw a generic exception use {@link InterpreterException.WtfAreYouDoingException}
+ * reason or you just want to throw a generic exception use {@link WtfAreYouDoingException}
  * @see BaseFunction
  * @see CallProperties
  * @see FunctionBuilder
@@ -78,7 +81,7 @@ public non-sealed class ImplementedFunction extends BaseFunction {
     @Contract(pure = true)
     protected final <T> T validate(Object val, @NotNull Class<T> clazz, @NotNull CallProperties callProperties, ArgumentChecker<T>... argsCheckers) throws InterpreterException {
         if (!(clazz.isInstance(val)))
-            throw new InterpreterException.WtfAreYouDoingException(callProperties.scope(), val, clazz, callProperties.getLineNumber());
+            throw new WtfAreYouDoingException(callProperties.scope(), val, clazz, callProperties.getLineNumber());
         T arg = clazz.cast(val);
         for (ArgumentChecker<T> argumentChecker : argsCheckers) {
             argumentChecker.apply(arg, callProperties);
@@ -108,7 +111,7 @@ public non-sealed class ImplementedFunction extends BaseFunction {
     protected final <T> T fetch(int index, @NotNull Class<T> clazz, @NotNull CallProperties callProperties, ArgumentChecker<T>... argsCheckers) throws InterpreterException {
         Object val = callProperties.params().get(index);
         if (!(clazz.isInstance(val)))
-            throw new InterpreterException.FunctionParametersException(callProperties.scope(), this, String.valueOf(index+1), val, clazz,
+            throw new FunctionParametersException(callProperties.scope(), this, String.valueOf(index+1), val, clazz,
                     callProperties.getLineNumber());
         T arg = clazz.cast(val);
         for (ArgumentChecker<T> argumentChecker : argsCheckers) {
@@ -142,7 +145,7 @@ public non-sealed class ImplementedFunction extends BaseFunction {
 
     /**
      * Fetches a singular argument by parameter name. Where if the parameter name does not exist
-     * within {@link #builtArguments}, an {@link InterpreterException.ImplementationException} is thrown.
+     * within {@link #builtArguments}, an {@link ImplementationException} is thrown.
      * @param parameterName The name of the parameter as defined in {@link Arguments}
      * @param clazz The class it's expected to be.
      * @param callProperties The function's call properties
@@ -162,7 +165,7 @@ public non-sealed class ImplementedFunction extends BaseFunction {
     protected final <T> T fetch(String parameterName, @NotNull Class<T> clazz, @NotNull CallProperties callProperties, ArgumentChecker<T>... argsCheckers) throws InterpreterException {
         int i = builtArguments != null ? builtArguments.getIndexFromName(parameterName) : -1;
         if (i == -1)
-            throw new InterpreterException.ImplementationException(
+            throw new ImplementationException(
                     callProperties.scope(), callProperties.getLineNumber(),
                     "No parameter with the name \""+parameterName+"\" exists."
             );

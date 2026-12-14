@@ -1,6 +1,7 @@
 package com.jaiva.errors;
 
-import com.jaiva.interpreter.Scope;
+import com.jaiva.errors.interp.NoWarningsException;
+import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.runtime.IConfig;
 import io.github.yetnt.utils.builders.AnsiColour;
 
@@ -34,10 +35,10 @@ public final class Warnings {
 
     }
 
-    public static void println(int ln, String message, Scope scope, IConfig<Object> config) throws InterpreterException.NoWarningsException {
+    public static void println(int ln, String message, Scope scope, IConfig<Object> config) throws NoWarningsException {
         if (scope.getConfig().suppressWarnings()) return;
         if (scope.getConfig().elevateWarnings())
-            throw new InterpreterException.NoWarningsException(scope, ln, message);
+            throw new NoWarningsException(scope, ln, message);
         else {
             if (!config.isStreamer()) {
                 System.out.println(AnsiColour.print("[WARNING: line " + ln + "]", AnsiColour.FONT.BOLD, AnsiColour.BACK.BRIGHT_WHITE, AnsiColour.FORE.YELLOW) + " " + AnsiColour.print(message, AnsiColour.FORE.BRIGHT_YELLOW));

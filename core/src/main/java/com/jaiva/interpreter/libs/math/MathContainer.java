@@ -1,7 +1,8 @@
 package com.jaiva.interpreter.libs.math;
 
-import com.jaiva.errors.InterpreterException;
-import com.jaiva.interpreter.Scope;
+import com.jaiva.errors.interp.FunctionParametersException;
+import com.jaiva.errors.interp.WtfAreYouDoingException;
+import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.libBuilders.func.Arguments;
 import com.jaiva.interpreter.libBuilders.func.FunctionBuilder;
 import com.jaiva.interpreter.libBuilders.func.arg.AVarArgument;
@@ -28,14 +29,14 @@ public class MathContainer extends BaseLibrary {
             Object p = params.get(i);
             if (p instanceof Integer inte) {
                 if (inte < 0)
-                    throw new InterpreterException.WtfAreYouDoingException(scope, funcName + " is only defined for non-negative integers", lineNumber);
+                    throw new WtfAreYouDoingException(scope, funcName + " is only defined for non-negative integers", lineNumber);
                 nums.add(inte);
             } else if (p instanceof Long l) {
                 if (l < 0)
-                    throw new InterpreterException.WtfAreYouDoingException(scope, funcName + " is only defined for non-negative longs", lineNumber);
+                    throw new WtfAreYouDoingException(scope, funcName + " is only defined for non-negative longs", lineNumber);
                 nums.add(l);
             } else {
-                throw new InterpreterException.FunctionParametersException(scope, func, i + "", p, Integer.class, lineNumber);
+                throw new FunctionParametersException(scope, func, i + "", p, Integer.class, lineNumber);
             }
         }
         return nums;
@@ -86,7 +87,7 @@ public class MathContainer extends BaseLibrary {
         public Object call(CallProperties callProperties) throws Exception {
             checkParams(callProperties.toCheckParams());
             if (callProperties.params().size() < 2)
-                throw new InterpreterException.FunctionParametersException(callProperties.scope(), this, callProperties.params().size(), 2, callProperties.getLineNumber());
+                throw new FunctionParametersException(callProperties.scope(), this, callProperties.params().size(), 2, callProperties.getLineNumber());
 
             ArrayList<Number> nums = toIntegerList(callProperties.params(), "gcd", this, callProperties.scope(), callProperties.getLineNumber());
 
@@ -129,7 +130,7 @@ public class MathContainer extends BaseLibrary {
         public Object call(CallProperties callProperties) throws Exception {
             checkParams(callProperties.toCheckParams());
             if (callProperties.params().size() < 2)
-                throw new InterpreterException.FunctionParametersException(callProperties.scope(), this, callProperties.params().size(), 2, callProperties.getLineNumber());
+                throw new FunctionParametersException(callProperties.scope(), this, callProperties.params().size(), 2, callProperties.getLineNumber());
 
             ArrayList<Number> nums = toIntegerList(callProperties.params(), "lcm", this, callProperties.scope(), callProperties.getLineNumber());
 

@@ -1,6 +1,6 @@
 package com.jaiva.interpreter.libs.net.interfaces;
 
-import com.jaiva.errors.InterpreterException;
+import com.jaiva.errors.interp.NetException;
 import com.jaiva.interpreter.libBuilders.func.FunctionBuilder;
 import com.jaiva.interpreter.libs.BaseLibrary;
 import com.jaiva.interpreter.libs.annotation.Exports;
@@ -111,7 +111,7 @@ public class NetInterfaces extends BaseLibrary {
                     s.add(stuff);
                 }
             } catch (SocketException e) {
-                throw new InterpreterException.NetException(callProperties.scope(), callProperties.getLineNumber(), e);
+                throw new NetException(callProperties.scope(), callProperties.getLineNumber(), e);
             }
             return s;
         }

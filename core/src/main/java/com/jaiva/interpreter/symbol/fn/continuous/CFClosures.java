@@ -1,6 +1,7 @@
 package com.jaiva.interpreter.symbol.fn.continuous;
 
-import com.jaiva.errors.InterpreterException;
+import com.jaiva.errors.interp.InterpreterException;
+import com.jaiva.errors.interp.WtfAreYouDoingException;
 import com.jaiva.interpreter.Primitives;
 import com.jaiva.interpreter.libBuilders.func.FunctionBuilder;
 import com.jaiva.interpreter.libs.types.TypeConverter;
@@ -195,7 +196,7 @@ public final class CFClosures {
                         // naturally, the user wont have the UUID
                         // so they can pass the CFuncInput type
                         if (!CFuncInput.isValid(str))
-                            throw new InterpreterException.WtfAreYouDoingException(
+                            throw new WtfAreYouDoingException(
                                     callProperties.scope(),
                                     "When specifying a resource to close, you can only put \"read\" or \"write\"",
                                     callProperties.getLineNumber()
@@ -214,7 +215,7 @@ public final class CFClosures {
                                         socket.shutdownOutput();
                                         yield secondResource;
                                     }
-                                    default -> throw new InterpreterException.WtfAreYouDoingException(
+                                    default -> throw new WtfAreYouDoingException(
                                             callProperties.scope(),
                                             "Input \"read\" or \"write\" not something else",
                                             callProperties.getLineNumber()

@@ -4,10 +4,11 @@ package com.jaiva.interpreter.libs;
 
 import com.jaiva.JBundler;
 import com.jaiva.Plugin;
-import com.jaiva.errors.InterpreterException;
+import com.jaiva.errors.interp.InterpreterException;
 import com.jaiva.errors.JaivaException;
-import com.jaiva.interpreter.Scope;
-import com.jaiva.interpreter.Vfs;
+import com.jaiva.errors.load.LibraryMetadataException;
+import com.jaiva.interpreter.scope.Scope;
+import com.jaiva.interpreter.scope.Vfs;
 import com.jaiva.interpreter.libs.annotation.Exports;
 import com.jaiva.interpreter.libs.annotation.GlobalsLib;
 import com.jaiva.interpreter.libs.annotation.JaivaLibrary;
@@ -20,11 +21,14 @@ import com.jaiva.interpreter.symbol.Symbol;
 import io.github.classgraph.ClassGraph;
 import io.github.classgraph.ClassInfoList;
 import io.github.classgraph.ScanResult;
+import io.github.yetnt.utils.tuple.Pair;
+import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 
 /**
@@ -101,9 +105,17 @@ public final class Globals extends BaseLibrary {
      */
     public Globals(IConfig<Object> config, ClassLoader classLoader, @NotNull List<Class<? extends BaseLibrary>> external) throws JaivaException {
         super();
-        allClassLibraries.addAll(putGlobals(config, classLoader == null ? Globals.class.getClassLoader() : classLoader));
+        Pair<ArrayList<LibraryLike>, HashSet<String>> listHashSetPair = putGlobals(config, classLoader == null ? Globals.class.getClassLoader() : classLoader);
+        allClassLibraries.addAll(listHashSetPair.getFirst());
+
         for (Class<? extends BaseLibrary> ext : external) {
             String path = BaseLibrary.externalLibraryRequirements(ext);
+            if (listHashSetPair.getSecond().contains(path))
+                throw new LibraryMetadataException(
+                        "The path \"" + path + "\" has already been specified by another library. (name collision)",
+                        -1
+                );
+            listHashSetPair.getSecond().add(path);
             LibraryLike lk = LibraryLike.of(ext);
             builtInGlobals.put(path, lk);
             allClassLibraries.add(lk);
@@ -111,7 +123,8 @@ public final class Globals extends BaseLibrary {
         }
     }
 
-    public ArrayList<LibraryLike> putGlobals(IConfig<Object> config, ClassLoader cl) throws JaivaException {
+    @NotNull
+    private Pair<ArrayList<LibraryLike>, HashSet<String>> putGlobals(IConfig<Object> config, ClassLoader cl) throws JaivaException {
 
         // add the actual global stuff to this current isntance of globals
         add(new GlobalFunctions(config));
@@ -122,9 +135,10 @@ public final class Globals extends BaseLibrary {
         // we could also add a class def LibraryLike accepts it and eworks normally
         // builtInGlobals.put("path", LibraryLike.of(Something.class));
         // but nowadays classes are found reflectively in com.jaiva.interpreter.libs
-        return putJaivaLibraries(
-                findInternalLibraries(cl)
-        );
+        Pair<List<Class<? extends BaseLibrary>>, HashSet<String>> internalLibraries = findInternalLibraries(cl);
+        return new Pair<>(putJaivaLibraries(
+                internalLibraries.getFirst()
+        ), internalLibraries.getSecond());
     }
 
     /**
@@ -147,10 +161,14 @@ public final class Globals extends BaseLibrary {
         return libraries;
     }
 
+    @NotNull
+    @Contract(value = " -> new", pure = true)
     public ArrayList<LibraryLike> getAllClassLibraries() {
         return new ArrayList<>(allClassLibraries);
     }
 
+    @NotNull
+    @Contract(value = " -> new", pure = true)
     public ArrayList<LibraryLike> getExternalLibraries() {
         return new ArrayList<>(externalLibraries);
     }
@@ -176,7 +194,7 @@ public final class Globals extends BaseLibrary {
     }
 
     @NotNull
-    public static List<Class<? extends BaseLibrary>> findInternalLibraries(
+    private static Pair<List<Class<? extends BaseLibrary>>, HashSet<String>> findInternalLibraries(
             ClassLoader cl
     ) {
         try (ScanResult scan = new ClassGraph()
@@ -190,13 +208,15 @@ public final class Globals extends BaseLibrary {
                     .filter(ci -> !ci.isInterface() && !ci.isAbstract());
 
             List<Class<? extends BaseLibrary>> result = new ArrayList<>();
+            HashSet<String> paths = new HashSet<>();
             for (var ci : candidates) {
                 @SuppressWarnings("unchecked")
                 Class<? extends BaseLibrary> cls = (Class<? extends BaseLibrary>) ci.loadClass();
                 if (cls == Globals.class) continue;
+                BaseLibrary.getFromAnnotation(cls, Metadata.PATH).ifPresent(paths::add);
                 result.add(cls);
             }
-            return result;
+            return new Pair<>(result, paths);
         }
     }
 

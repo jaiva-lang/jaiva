@@ -1,6 +1,6 @@
 package com.jaiva.interpreter.libs.file.bytes;
 
-import com.jaiva.errors.InterpreterException;
+import com.jaiva.errors.interp.WtfAreYouDoingException;
 import com.jaiva.interpreter.libBuilders.func.Argument;
 import com.jaiva.interpreter.libBuilders.func.Arguments;
 import com.jaiva.interpreter.libBuilders.func.FunctionBuilder;
@@ -203,7 +203,7 @@ public class FileBytes extends BaseLibrary {
             File f = new File(path);
 
             if (!f.exists())
-                throw new InterpreterException.WtfAreYouDoingException(
+                throw new WtfAreYouDoingException(
                         callProperties.scope(),  "File no existy", callProperties.getLineNumber()
                 );
 

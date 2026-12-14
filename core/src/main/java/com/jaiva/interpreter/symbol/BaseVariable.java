@@ -1,8 +1,10 @@
 package com.jaiva.interpreter.symbol;
 
-import com.jaiva.errors.InterpreterException;
+import com.jaiva.errors.interp.FrozenSymbolException;
+import com.jaiva.errors.interp.InterpreterException;
 import com.jaiva.errors.JaivaException;
-import com.jaiva.interpreter.Scope;
+import com.jaiva.errors.interp.WtfAreYouDoingException;
+import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.libBuilders.var.VariableBuilder;
 import com.jaiva.interpreter.symbol.mod.DefaultModifiers;
 import com.jaiva.tokenizer.tokens.specific.TArrayVar;
@@ -138,11 +140,11 @@ public class BaseVariable extends Symbol {
      * 
      * @param t The array to set this variable to.
      * @param scope Context Trace
-     * @throws InterpreterException.FrozenSymbolException When trying to modify the variable while it's frozen.
+     * @throws FrozenSymbolException When trying to modify the variable while it's frozen.
      */
-    public void a_set(ArrayList<Object> t, Scope scope) throws InterpreterException.FrozenSymbolException {
+    public void a_set(ArrayList<Object> t, Scope scope) throws FrozenSymbolException {
         if (isFrozen)
-            throw new InterpreterException.FrozenSymbolException(scope, this);
+            throw new FrozenSymbolException(scope, this);
         array = t;
         if (containsModifier(DefaultModifiers.ALTERNATE)) {
             variableType = VariableType.ARRAY;
@@ -152,7 +154,7 @@ public class BaseVariable extends Symbol {
 
     public void a_objSet(Object o, Scope scope) throws InterpreterException {
         if (!(o instanceof ArrayList<?> t))
-            throw new InterpreterException.WtfAreYouDoingException(
+            throw new WtfAreYouDoingException(
                     scope, "idk how you got this error bro" +
                     ". Essentially, you managed to make the interpreter pass" +
                     " some random object instead of an array because it thought" +
@@ -209,11 +211,11 @@ public class BaseVariable extends Symbol {
      * Set scalar value
      * 
      * @param value The new scalar value
-     * @throws InterpreterException.FrozenSymbolException When trying to modify the variable while it's frozen.
+     * @throws FrozenSymbolException When trying to modify the variable while it's frozen.
      */
-    public void s_set(Object value, Scope scope) throws InterpreterException.FrozenSymbolException {
+    public void s_set(Object value, Scope scope) throws FrozenSymbolException {
         if (isFrozen)
-            throw new InterpreterException.FrozenSymbolException(scope, this);
+            throw new FrozenSymbolException(scope, this);
         this.scalar = value;
         if (containsModifier(DefaultModifiers.ALTERNATE)) {
             variableType = VariableType.SCALAR;

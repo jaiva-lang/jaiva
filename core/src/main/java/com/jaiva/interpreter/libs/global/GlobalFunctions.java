@@ -1,8 +1,9 @@
 package com.jaiva.interpreter.libs.global;
 
 import com.jaiva.Main;
-import com.jaiva.errors.InterpreterException;
-import com.jaiva.interpreter.MapValue;
+import com.jaiva.errors.interp.UnknownVariableException;
+import com.jaiva.errors.interp.WtfAreYouDoingException;
+import com.jaiva.interpreter.scope.MapValue;
 import com.jaiva.interpreter.libBuilders.func.Argument;
 import com.jaiva.interpreter.libBuilders.func.Arguments;
 import com.jaiva.interpreter.libBuilders.func.FunctionBuilder;
@@ -142,16 +143,16 @@ public final class GlobalFunctions extends BaseLibrary {
             } else if (args.getFirst() instanceof Token && ((Token<?>) args.getFirst()).value() instanceof TVarRef) {
                 name = ((TVarRef) ((Token<?>) args.getFirst()).value()).varName.toString();
             } else {
-                throw new InterpreterException.WtfAreYouDoingException(callProperties.scope(),
+                throw new WtfAreYouDoingException(callProperties.scope(),
                         "getVarClass() only accepts a variable reference or a string, whatever you sent is disgusting.",
                         callProperties.getLineNumber());
             }
             MapValue var = callProperties.scope().getVfs().get(name);
             if (var == null) {
-                throw new InterpreterException.UnknownVariableException(callProperties.scope(), name, callProperties.getLineNumber());
+                throw new UnknownVariableException(callProperties.scope(), name, callProperties.getLineNumber());
             }
             if (!(var.getValue() instanceof Symbol symbol)) {
-                throw new InterpreterException.WtfAreYouDoingException(callProperties.scope(),
+                throw new WtfAreYouDoingException(callProperties.scope(),
                         name + " is not a variable nor a function, wtf. this error shouldn't happen.",
                         callProperties.getLineNumber());
             }
@@ -304,7 +305,7 @@ public final class GlobalFunctions extends BaseLibrary {
      * <p>
      * The function expects a single integer parameter representing the duration to
      * sleep in milliseconds.
-     * If the parameter is not an integer, a {@link InterpreterException.WtfAreYouDoingException} is
+     * If the parameter is not an integer, a {@link WtfAreYouDoingException} is
      * thrown.
      * </p>
      *

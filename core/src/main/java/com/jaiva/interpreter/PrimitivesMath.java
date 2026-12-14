@@ -1,8 +1,9 @@
 package com.jaiva.interpreter;
 
-import com.jaiva.errors.InterpreterException;
+import com.jaiva.errors.interp.*;
 import com.jaiva.errors.JaivaException;
 import com.jaiva.interpreter.runtime.IConfig;
+import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.symbol.fn.BaseFunction;
 import com.jaiva.interpreter.symbol.fn.LinkedFunction;
 import com.jaiva.lang.EscapeSequence;
@@ -20,8 +21,9 @@ import java.util.stream.Collectors;
 
 // class whre i put the long depressing code for number pair operations
 // cuz java doesnt FUCKING allow you to just FUCKING compare generic FUCKING number.
-// is there a better way? probably. i couldnt care less tho
+// is there a better way? probably. i couldn't care less tho
 
+@SuppressWarnings("ALL") // trust me i definitely know what im doing.
 final class PrimitivesMath {
 
     @NotNull
@@ -77,7 +79,7 @@ final class PrimitivesMath {
                         case ">x" -> // hexshift right
                                 iLhs >> (iRhs * 4);
                         case "#" -> iLhs ^ iRhs;
-                        default -> throw new InterpreterException.CatchAllException(scope, "Invalid operator given. " + err(op, lhs, rhs), lineNumber);
+                        default -> throw new CatchAllException(scope, "Invalid operator given. " + err(op, lhs, rhs), lineNumber);
                     };
             case Double iLhs when rhs instanceof Double iRhs -> switch (op) {
                 case "+" -> iLhs + iRhs;
@@ -86,7 +88,7 @@ final class PrimitivesMath {
                 case "/" -> iLhs / iRhs;
                 case "%" -> iLhs % iRhs;
                 case "^" -> Math.pow(iLhs, iRhs);
-                default -> throw new InterpreterException.WtfAreYouDoingException(scope, "Invalid operator given. " + err(op, lhs, rhs), lineNumber);
+                default -> throw new WtfAreYouDoingException(scope, "Invalid operator given. " + err(op, lhs, rhs), lineNumber);
             };
             case Double iLhs when rhs instanceof Integer iRhs -> switch (op) {
                 case "+" -> iLhs + iRhs;
@@ -95,7 +97,7 @@ final class PrimitivesMath {
                 case "/" -> iLhs / iRhs;
                 case "%" -> iLhs % iRhs;
                 case "^" -> Math.pow(iLhs, iRhs);
-                default -> throw new InterpreterException.WtfAreYouDoingException(scope, "Invalid operator given. " + err(op, lhs, rhs), lineNumber);
+                default -> throw new WtfAreYouDoingException(scope, "Invalid operator given. " + err(op, lhs, rhs), lineNumber);
             };
             case Integer iLhs when rhs instanceof Double iRhs -> switch (op) {
                 case "+" -> iLhs + iRhs;
@@ -104,7 +106,7 @@ final class PrimitivesMath {
                 case "/" -> iLhs / iRhs;
                 case "%" -> iLhs % iRhs;
                 case "^" -> Math.pow(iLhs, iRhs);
-                default -> throw new InterpreterException.WtfAreYouDoingException(scope, "Invalid operator given. " + err(op, lhs, rhs), lineNumber);
+                default -> throw new WtfAreYouDoingException(scope, "Invalid operator given. " + err(op, lhs, rhs), lineNumber);
             };
             case Long nLhs when rhs instanceof Integer nRhs ->  switch (op) {
                 case "+" -> nLhs + nRhs;
@@ -122,7 +124,7 @@ final class PrimitivesMath {
                 case ">x" -> // hexshift right
                         nLhs >> (nRhs * 4);
                 case "#" -> nLhs ^ nRhs;
-                default -> throw new InterpreterException.WtfAreYouDoingException(scope, "Invalid operator given. " + err(op, lhs, rhs), lineNumber);
+                default -> throw new WtfAreYouDoingException(scope, "Invalid operator given. " + err(op, lhs, rhs), lineNumber);
             };
             case Integer nLhs when rhs instanceof Long nRhs ->  switch (op) {
                 case "+" -> nLhs + nRhs;
@@ -140,7 +142,7 @@ final class PrimitivesMath {
                 case ">x" -> // hexshift right
                         nLhs >> (nRhs * 4);
                 case "#" -> nLhs ^ nRhs;
-                default -> throw new InterpreterException.WtfAreYouDoingException(scope, "Invalid operator given. " + err(op, lhs, rhs), lineNumber);
+                default -> throw new WtfAreYouDoingException(scope, "Invalid operator given. " + err(op, lhs, rhs), lineNumber);
             };
             case Long nLhs when rhs instanceof Double nRhs ->  switch (op) {
                 case "+" -> nLhs + nRhs;
@@ -149,7 +151,7 @@ final class PrimitivesMath {
                 case "/" -> nLhs / nRhs;
                 case "%" -> nLhs % nRhs;
                 case "^" -> Math.pow(nLhs, nRhs);
-                default -> throw new InterpreterException.WtfAreYouDoingException(scope, "Invalid operator given. " + err(op, lhs, rhs), lineNumber);
+                default -> throw new WtfAreYouDoingException(scope, "Invalid operator given. " + err(op, lhs, rhs), lineNumber);
             };
             case Double nLhs when rhs instanceof Long nRhs ->  switch (op) {
                 case "+" -> nLhs + nRhs;
@@ -158,7 +160,7 @@ final class PrimitivesMath {
                 case "/" -> nLhs / nRhs;
                 case "%" -> nLhs % nRhs;
                 case "^" -> Math.pow(nLhs, nRhs);
-                default -> throw new InterpreterException.WtfAreYouDoingException(scope, "Invalid operator given. " + err(op, lhs, rhs), lineNumber);
+                default -> throw new WtfAreYouDoingException(scope, "Invalid operator given. " + err(op, lhs, rhs), lineNumber);
             };
             case Long nLhs when rhs instanceof Long nRhs ->  switch (op) {
                 case "+" -> nLhs + nRhs;
@@ -178,7 +180,7 @@ final class PrimitivesMath {
                 case ">x" -> // hexshift right
                         nLhs >> (nRhs * 4);
                 case "#" -> nLhs ^ nRhs;
-                default -> throw new InterpreterException.WtfAreYouDoingException(scope, "Invalid operator given. " + err(op, lhs, rhs), lineNumber);
+                default -> throw new WtfAreYouDoingException(scope, "Invalid operator given. " + err(op, lhs, rhs), lineNumber);
             };
             case null, default -> Token.voidValue(lineNumber);
         };
@@ -275,7 +277,7 @@ final class PrimitivesMath {
             switch (switchTing) {
                 case "FF" -> {
                     if (!FF.contains(op))
-                        throw new InterpreterException.OverloadedCalcException(scope, ts);
+                        throw new OverloadedCalcException(scope, ts);
                     return op.equals("||") || op.equals("&&") ?
                             new LinkedFunction("f", (BaseFunction)lhs, (BaseFunction) rhs,
                                     op.equals("||") ? LinkedFunction.LinkedFuncType.OR : LinkedFunction.LinkedFuncType.AND
@@ -283,7 +285,7 @@ final class PrimitivesMath {
                 }
                 case "AI" -> {
                     if (!ArrI.contains(op))
-                        throw new InterpreterException.OverloadedCalcException(scope, ts);
+                        throw new OverloadedCalcException(scope, ts);
                     return op.equals("+") ? isAddAll((ArrayList) lhs, (Integer) rhs, ts, false)
                             : op.equals("-") ? new ArrayList<>(
                                     ((ArrayList) lhs).subList(0, ((ArrayList) lhs).size()-((Integer) rhs))
@@ -293,7 +295,7 @@ final class PrimitivesMath {
                 }
                 case "IA" -> {
                     if (!ArrI.contains(op))
-                        throw new InterpreterException.OverloadedCalcException(scope, ts);
+                        throw new OverloadedCalcException(scope, ts);
                     return op.equals("+") ? isAddAll((ArrayList) rhs, (Integer) lhs, ts, true)
                             : op.equals("-") ? new ArrayList<>(((ArrayList) rhs).subList(
                             ((Integer) lhs), ((ArrayList) rhs).size()))
@@ -302,7 +304,7 @@ final class PrimitivesMath {
                 }
                 case "AA" -> {
                     if (!AA.contains(op))
-                        throw new InterpreterException.OverloadedCalcException(scope, ts);
+                        throw new OverloadedCalcException(scope, ts);
                     return op.equals("&&") ?
                             retainAll((ArrayList)lhs, (ArrayList)rhs) :
                             op.equals("=") ? lhs.equals(rhs) :
@@ -310,17 +312,17 @@ final class PrimitivesMath {
                 }
                 case "idkS" -> {
                     if (!idk.contains(op))
-                        throw new InterpreterException.OverloadedCalcException(scope, ts);
+                        throw new OverloadedCalcException(scope, ts);
                     return op.equals("=") ? false : op.equals("!=") ? true : "idk" + rhs;
                 }
                 case "Sidk" -> {
                     if (!idk.contains(op))
-                        throw new InterpreterException.OverloadedCalcException(scope, ts);
+                        throw new OverloadedCalcException(scope, ts);
                     return op.equals("=") ? false : op.equals("!=") ? true : lhs + "idk";
                 }
                 case "IS" -> {
                     if (!IS.contains(op))
-                        throw new InterpreterException.OverloadedCalcException(scope, ts);
+                        throw new OverloadedCalcException(scope, ts);
                     return op.equals("+") ? ((Integer) lhs) + ((String) rhs)
                             : op.equals("-") ? ((String) rhs).substring(
                             ((Integer) lhs))
@@ -332,7 +334,7 @@ final class PrimitivesMath {
                 }
                 case "SI" -> {
                     if (!IS.contains(op))
-                        throw new InterpreterException.OverloadedCalcException(scope, ts);
+                        throw new OverloadedCalcException(scope, ts);
                     return op.equals("+") ? ((String) lhs) + ((Integer) rhs)
                             : op.equals("-") ? ((String) lhs).substring(0, ((String) lhs).length() - ((Integer) rhs))
                             : op.equals("*") ? ((String) lhs).repeat((Integer) rhs)
@@ -343,7 +345,7 @@ final class PrimitivesMath {
                 }
                 case "SS" -> {
                     if (!SS.contains(op))
-                        throw new InterpreterException.OverloadedCalcException(scope, ts);
+                        throw new OverloadedCalcException(scope, ts);
                     return op.equals("+") ? (String) lhs + (String) rhs
                             : op.equals("-")
                             ? ((String) lhs).replaceFirst(Pattern.quote((String) rhs),
@@ -359,10 +361,10 @@ final class PrimitivesMath {
             }
         } catch (StringIndexOutOfBoundsException e) {
             // too big or too small of a number
-            throw new InterpreterException.OverloadedCalcException(scope, ts, e);
+            throw new OverloadedCalcException(scope, ts, e);
         } catch (IllegalArgumentException e) {
             // something received a negative number, when it shouldn't have.
-            throw new InterpreterException.OverloadedCalcException(scope, ts, e);
+            throw new OverloadedCalcException(scope, ts, e);
         }
         return void.class;
     }
@@ -411,21 +413,21 @@ final class PrimitivesMath {
     }
 
     @NotNull
-    @Contract("_, _, null, _, _ -> fail")
-    static Object compareStuff(Scope scope, TExpression tExpression, Object lhs, Object rhs, String op) throws InterpreterException.TExpressionResolutionException, InterpreterException.CatchAllException {
+    @Contract("_, _, null, null, _ -> fail")
+    static Object compareStuff(Scope scope, TExpression tExpression, @NotNull Object lhs, @NotNull Object rhs, String op) throws TExpressionResolutionException, CatchAllException {
         // however if its these the input is a number or a double
         // check input first of all
         if (!(lhs instanceof Integer) && !(lhs instanceof Double) && !(lhs instanceof Long))
-            throw new InterpreterException.TExpressionResolutionException(scope,
+            throw new TExpressionResolutionException(scope,
                     tExpression, "left hand side",
                     lhs.toString());
         if (!(rhs instanceof Integer) && !(rhs instanceof Double) && !(rhs instanceof Long))
-            throw new InterpreterException.TExpressionResolutionException(scope,
+            throw new TExpressionResolutionException(scope,
                     tExpression, "right hand side",
                     rhs.toString());
 
-        InterpreterException.CatchAllException catchAllException =
-                new InterpreterException.CatchAllException(scope,"Uhm something soff bout da line", tExpression.lineNumber);
+        CatchAllException catchAllException =
+                new CatchAllException(scope,"Uhm something soff bout da line", tExpression.lineNumber);
 
         return switch (lhs) {
             case Integer v when rhs instanceof Integer v1 ->
