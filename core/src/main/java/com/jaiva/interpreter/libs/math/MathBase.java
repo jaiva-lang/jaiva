@@ -35,7 +35,7 @@ public class MathBase extends BaseLibrary {
     }
 
     public static Object ifNan(@NotNull TFuncCall tFuncCall, @NotNull Number doubleValue) {
-        int lineNumber = tFuncCall.lineNumber;
+        int lineNumber = tFuncCall.getLineNumber();
         return Double.isNaN(doubleValue.doubleValue()) ? Token.voidValue(lineNumber) : doubleValue;
     }
 

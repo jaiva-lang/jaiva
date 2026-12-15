@@ -4,6 +4,8 @@ import com.jaiva.errors.JaivaException;
 import com.jaiva.tokenizer.tokens.TParamsExtendable;
 import com.jaiva.tokenizer.tokens.TStatement;
 import com.jaiva.tokenizer.tokens.Token;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Represents a throw error statement such as {@code cima "Error message!"}
@@ -12,7 +14,7 @@ public final class TThrowError extends TokenDefault<TThrowError> implements TSta
     /**
      * The error message to be thrown.
      */
-    public Object errorMessage;
+    private final Object errorMessage;
 
     /**
      * Constructor for TThrowError
@@ -35,6 +37,8 @@ public final class TThrowError extends TokenDefault<TThrowError> implements TSta
      *
      * @return {@link Token} with a T value of {@link TThrowError}
      */
+    @NotNull
+    @Contract("->new")
     public Token<TThrowError> toToken() {
         return new Token<>(this);
     }
@@ -42,5 +46,9 @@ public final class TThrowError extends TokenDefault<TThrowError> implements TSta
     @Override
     public TFuncCall get() {
         return checkObject(errorMessage);
+    }
+
+    public Object getErrorMessage() {
+        return errorMessage;
     }
 }

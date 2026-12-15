@@ -26,6 +26,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * BaseFunction class is, the function. It is what Jaiva classifies as a callable entity.
@@ -153,7 +154,7 @@ permits ImplementedFunction, DefinedFunction {
                 new CallProperties(new TFuncCall(
                         this.name,
                         tokens,
-                        originalCall.lineNumber, false, false
+                        originalCall.getLineNumber(), false, false
                 ), params, config, scope));
     }
 
@@ -219,7 +220,7 @@ permits ImplementedFunction, DefinedFunction {
         // Go through each arg.
 
         // fast path, filter out non spread args, if new size 0, then return.
-        boolean hasSpread = tFuncCall.args.stream().map(
+        boolean hasSpread = tFuncCall.getArgs().stream().map(
                 arg -> {
                     if (arg instanceof Token<?>(Object value)) {
                         arg = value;
@@ -230,15 +231,16 @@ permits ImplementedFunction, DefinedFunction {
                 arg -> arg instanceof TReference referenceToken && referenceToken.getSpreadArr()
         );
         if (!hasSpread)
-            return tFuncCall.args;
-        for (Object arg : tFuncCall.args) {
+            return tFuncCall.getArgs();
+        for (Object arg : tFuncCall.getArgs()) {
             if (arg instanceof Token<?>(Object value)) {
                 arg = value;
             }
-            if (!((TFunction)f.token).varArgs && newTokenArgs.size() > ((TFunction)f.token).isArgOptional.size())  {
+            List<Boolean> isArgOptional = FunctionArg.toIsArgOptionalArr(((TFunction) f.token).getArgs());
+            if (!((TFunction) f.token).isVarArgs() && newTokenArgs.size() > isArgOptional.size())  {
                 // We could hard fail, or be funnier and just cut off the rest of the data.
                 // Cut off the rest of the data.
-                while (newTokenArgs.size() > ((TFunction)f.token).isArgOptional.size())
+                while (newTokenArgs.size() > isArgOptional.size())
                     newTokenArgs.removeLast();
                 break;
             }
@@ -252,7 +254,7 @@ permits ImplementedFunction, DefinedFunction {
                 } else {
                     throw new WtfAreYouDoingException(scope,
                             "Spread operator can only be used on arrays or strings.",
-                            tFuncCall.lineNumber);
+                            tFuncCall.getLineNumber());
                 }
             } else {
                 newTokenArgs.add(arg);
@@ -285,8 +287,8 @@ permits ImplementedFunction, DefinedFunction {
 
         // this if sanitizes tFuncCall, as if it has 1 singular entry and that entry is
         // null, we remove it so we have clear args.
-        if (tFuncCall.args.size() == 1 && tFuncCall.args.getFirst() == null) {
-            tFuncCall.args.clear();
+        if (tFuncCall.getArgs().size() == 1 && tFuncCall.getArgs().getFirst() == null) {
+            tFuncCall.getArgs().clear();
             // if it happened to funcCallParams too, clear it.
             if (funcCallParams.size() == 1 && funcCallParams.getFirst() == null)
                 funcCallParams.clear();
@@ -298,15 +300,15 @@ permits ImplementedFunction, DefinedFunction {
 //        }
 
         // first check if we jsut dont have args.
-        if (functionToken.args.stream().allMatch(FunctionArg::isOptional) && funcCallParams.isEmpty())
+        if (functionToken.getArgs().stream().allMatch(FunctionArg::isOptional) && funcCallParams.isEmpty())
             return;
         if (funcCallParams.isEmpty()) {
             throw new FunctionParametersException(scope, this,
                     Integer.toString(1),
-                    tFuncCall.lineNumber);
+                    tFuncCall.getLineNumber());
         }
-        for (int i = 0; i < functionToken.args.size(); i++) {
-            FunctionArg arg = functionToken.args.get(i);
+        for (int i = 0; i < functionToken.getArgs().size(); i++) {
+            FunctionArg arg = functionToken.getArgs().get(i);
             boolean isOptional = arg.isOptional();
             // check if the current param was given an input of TVoidValue
             // if so, error as we dont want them to pass in idk to a paramter thats not
@@ -314,16 +316,16 @@ permits ImplementedFunction, DefinedFunction {
             if (funcCallParams.size() != i) {
                 if (funcCallParams.get(i) instanceof TVoidValue && !isOptional)
                     throw new FunctionParametersException(scope, this, Integer.toString(i + 1),
-                            tFuncCall.lineNumber);
+                            tFuncCall.getLineNumber());
             } else {
                 // the function call has less arguments than required by the function.
                 // check if all the remaining arguments are defined as optional.
 
-                    for (int j = i; j < functionToken.args.size(); j++) {
-                        if (!functionToken.args.get(j).isOptional()) {
+                    for (int j = i; j < functionToken.getArgs().size(); j++) {
+                        if (!functionToken.getArgs().get(j).isOptional()) {
                             throw new FunctionParametersException(scope, this,
                                     Integer.toString(j + 1),
-                                    tFuncCall.lineNumber);
+                                    tFuncCall.getLineNumber());
                         }
                     }
 

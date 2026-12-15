@@ -3,6 +3,8 @@ package com.jaiva.tokenizer.tokens.specific;
 import com.jaiva.errors.JaivaException;
 import com.jaiva.tokenizer.jdoc.JDoc;
 import com.jaiva.tokenizer.tokens.Token;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 
@@ -46,6 +48,8 @@ public final class TNumberVar extends TUnknownScalar<Object, TNumberVar> {
      *
      * @return {@link Token} with a T value of {@link TNumberVar}
      */
+    @NotNull
+    @Contract("->new")
     @Override
     public Token<TNumberVar> toToken() {
         return new Token<>(this);

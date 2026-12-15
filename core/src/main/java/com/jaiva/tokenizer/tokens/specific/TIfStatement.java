@@ -3,6 +3,8 @@ package com.jaiva.tokenizer.tokens.specific;
 import com.jaiva.errors.JaivaException;
 import com.jaiva.tokenizer.tokens.*;
 import com.jaiva.tokenizer.tokens.metadata.CodeRegion;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 
@@ -19,19 +21,19 @@ public final class TIfStatement extends TokenDefault<TIfStatement> implements TC
     /**
      * The condition of the if statement.
      */
-    public Object condition;
+    private final Object condition;
     /**
      * The body of the if statement.
      */
-    public CodeRegion body;
+    private final CodeRegion body;
     /**
      * The else body of the if statement.
      */
-    public CodeRegion elseBody = null;
+    private CodeRegion elseBody = null;
     /**
      * The chain of else if statements.
      */
-    public ArrayList<TIfStatement> elseIfs = new ArrayList<>();
+    private ArrayList<TIfStatement> elseIfs = new ArrayList<>();
 
     private boolean shorthand = false;
 
@@ -85,6 +87,8 @@ public final class TIfStatement extends TokenDefault<TIfStatement> implements TC
      *
      * @return {@link Token} with a T value of {@link TIfStatement}
      */
+    @NotNull
+    @Contract("->new")
     public Token<TIfStatement> toToken() {
         return new Token<>(this);
     }
@@ -121,4 +125,21 @@ public final class TIfStatement extends TokenDefault<TIfStatement> implements TC
     public boolean isShorthand() {
         return shorthand;
     }
+
+    public Object getCondition() {
+        return condition;
+    }
+
+    public CodeRegion getBody() {
+        return body;
+    }
+
+    public CodeRegion getElseBody() {
+        return elseBody;
+    }
+
+    public ArrayList<TIfStatement> getElseIfs() {
+        return elseIfs;
+    }
+
 }

@@ -247,10 +247,10 @@ final class PrimitivesMath {
                 rhs instanceof ArrayList<?> ? "A" :
                         rhs instanceof BaseFunction ? "F" : "idk";
         if (rhs instanceof String) {
-            rhs = EscapeSequence.fromEscape((String) rhs, ts.lineNumber);
+            rhs = EscapeSequence.fromEscape((String) rhs, ts.getLineNumber());
         }
         if (lhs instanceof String) {
-            lhs = EscapeSequence.fromEscape((String) lhs, ts.lineNumber);
+            lhs = EscapeSequence.fromEscape((String) lhs, ts.getLineNumber());
         }
         String switchTing = leftHandSide + rightHandSide;
 
@@ -382,7 +382,7 @@ final class PrimitivesMath {
 
         if (!left) arr.addAll(arrO);
         for (int i = 0; i < amount; i++) {
-            arr.add(Token.voidValue(ts.lineNumber));
+            arr.add(Token.voidValue(ts.getLineNumber()));
         }
         if (left) arr.addAll(arrO);
 
@@ -427,7 +427,7 @@ final class PrimitivesMath {
                     rhs.toString());
 
         CatchAllException catchAllException =
-                new CatchAllException(scope,"Uhm something soff bout da line", tExpression.lineNumber);
+                new CatchAllException(scope,"Uhm something soff bout da line", tExpression.getLineNumber());
 
         return switch (lhs) {
             case Integer v when rhs instanceof Integer v1 ->

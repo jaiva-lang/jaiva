@@ -1,7 +1,10 @@
 package com.jaiva.tokenizer.tokens.specific;
 
+import com.jaiva.errors.JaivaException;
 import com.jaiva.tokenizer.tokens.TTransitional;
 import com.jaiva.tokenizer.tokens.Token;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * This represents a token which it's purpose is only for documentating specific
@@ -37,7 +40,13 @@ public final class TDocsComment extends TokenDefault<TDocsComment> implements TT
      *
      * @return {@link Token} with a T value of {@link TDocsComment}
      */
+    @NotNull
+    @Contract("->new")
     public Token<TDocsComment> toToken() {
         return new Token<>(this);
+    }
+
+    @Override
+    public void json() throws JaivaException {
     }
 }

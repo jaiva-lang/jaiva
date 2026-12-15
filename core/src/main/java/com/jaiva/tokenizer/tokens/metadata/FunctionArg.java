@@ -10,6 +10,7 @@ import io.github.yetnt.utils.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 public final class FunctionArg implements ToJSON<SimpleJSON, Exception>, THasModifiers {
@@ -93,5 +94,10 @@ public final class FunctionArg implements ToJSON<SimpleJSON, Exception>, THasMod
 
     public static boolean isVarArgs(@NotNull ArrayList<FunctionArg> args) {
         return args.size() == 1 && args.getFirst().isVarArgs();
+    }
+
+    @NotNull
+    public static List<Boolean> toIsArgOptionalArr(@NotNull ArrayList<FunctionArg> args) {
+        return args.stream().map(FunctionArg::isOptional).toList();
     }
 }

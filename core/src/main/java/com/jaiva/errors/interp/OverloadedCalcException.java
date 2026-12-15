@@ -19,8 +19,8 @@ public final class OverloadedCalcException extends InterpreterException {
      * @param st The TStatement.
      */
     public OverloadedCalcException(Scope ct, TExpression st) {
-        super(ct, st.lineNumber,
-                st.statement + "A statement contains invalid operations bruv. Not telling u what tho lolol.");
+        super(ct, st.getLineNumber(),
+                st.getStatement() + "A statement contains invalid operations bruv. Not telling u what tho lolol.");
     }
 
     /**
@@ -31,7 +31,7 @@ public final class OverloadedCalcException extends InterpreterException {
      * @param e The Exception that got caught.
      */
     public OverloadedCalcException(Scope ct, TExpression s, Exception e) {
-        super(ct, s.lineNumber,
+        super(ct, s.getLineNumber(),
                 e instanceof StringIndexOutOfBoundsException
                         ? "Bro, whatever you did, it's out of the string/array's bounbds. fix it pls 🙏"
                         : "So something parsed to a negative number or you indexed too far? idk man I'm too lazy to finish writing this error.");

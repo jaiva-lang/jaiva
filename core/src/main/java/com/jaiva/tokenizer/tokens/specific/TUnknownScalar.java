@@ -4,6 +4,8 @@ import com.jaiva.errors.JaivaException;
 import com.jaiva.lang.Chars;
 import com.jaiva.tokenizer.jdoc.JDoc;
 import com.jaiva.tokenizer.tokens.*;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.regex.Matcher;
@@ -27,6 +29,7 @@ import java.util.regex.Pattern;
  * </p>
  *
  * @param <Type> The type of the variable.
+ * @param <K> The type of the TUnknownScalar subclass
  */
 public sealed class TUnknownScalar<Type, K extends TokenDefault<K>> extends TokenDefault<K>
         implements TVariable, TParamsExtendable
@@ -34,8 +37,8 @@ public sealed class TUnknownScalar<Type, K extends TokenDefault<K>> extends Toke
     /**
      * The value of the variable.
      */
-    public Type value;
-    public ArrayList<String> modifiers;
+    protected Type value;
+    protected ArrayList<String> modifiers;
 
     /**
      * Constructor for basic.
@@ -44,7 +47,7 @@ public sealed class TUnknownScalar<Type, K extends TokenDefault<K>> extends Toke
      * @param value The value of the variable.
      * @param ln    The line number.
      */
-    public TUnknownScalar(String name, Type value, ArrayList<String> mods, int ln) throws JaivaException {
+    public TUnknownScalar(@NotNull String name, Type value, ArrayList<String> mods, int ln) throws JaivaException {
         super(name.startsWith(Character.toString(Chars.EXPORT_SYMBOL)),
                 (name.startsWith(Character.toString(Chars.EXPORT_SYMBOL))
                         ? name.replaceFirst(Pattern.quote(Character.toString(Chars.EXPORT_SYMBOL)),
@@ -92,14 +95,27 @@ public sealed class TUnknownScalar<Type, K extends TokenDefault<K>> extends Toke
      *
      * @return {@link Token} with a T value of {@link TUnknownScalar}
      */
+    @NotNull
+    @Contract("->new")
     @Override
     public Token<K> toToken() {
         //noinspection unchecked
-        return new Token<K>((K) this);
+        return new Token<>((K) this);
     }
 
     @Override
     public TFuncCall get() {
         return checkObject(value);
+    }
+
+    /**
+     * The value of the variable.
+     */
+    public Type getValue() {
+        return value;
+    }
+
+    public void setValue(Type value) {
+        this.value = value;
     }
 }

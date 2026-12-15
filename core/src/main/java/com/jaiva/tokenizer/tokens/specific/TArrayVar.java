@@ -4,6 +4,7 @@ import com.jaiva.lang.Chars;
 import com.jaiva.tokenizer.jdoc.JDoc;
 import com.jaiva.tokenizer.tokens.TVariable;
 import com.jaiva.tokenizer.tokens.Token;
+import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -17,8 +18,8 @@ public final class TArrayVar extends TokenDefault<TArrayVar> implements TVariabl
     /**
      * The contents of the array variable.
      */
-    public ArrayList<Object> contents;
-    public ArrayList<String> modifiers = new ArrayList<>();
+    private ArrayList<Object> contents;
+    private ArrayList<String> modifiers = new ArrayList<>();
 
     /**
      * Constructor for TArrayVar
@@ -72,7 +73,20 @@ public final class TArrayVar extends TokenDefault<TArrayVar> implements TVariabl
      *
      * @return {@link Token} with a T value of {@link TArrayVar}
      */
+    @NotNull
+    @Contract(" -> new")
     public Token<TArrayVar> toToken() {
         return new Token<>(this);
+    }
+
+    /**
+     * The contents of the array variable.
+     */
+    public ArrayList<Object> getContents() {
+        return contents;
+    }
+
+    public void setContents(ArrayList<Object> contents) {
+        this.contents = contents;
     }
 }

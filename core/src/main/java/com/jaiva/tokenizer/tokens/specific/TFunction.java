@@ -6,6 +6,7 @@ import com.jaiva.tokenizer.jdoc.JDoc;
 import com.jaiva.tokenizer.tokens.*;
 import com.jaiva.tokenizer.tokens.metadata.CodeRegion;
 import com.jaiva.tokenizer.tokens.metadata.FunctionArg;
+import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -21,25 +22,23 @@ import java.util.regex.Pattern;
 public sealed class TFunction extends TokenDefault<TFunction>
         implements TSymbol, TConstruct permits TLambda {
     /**
-     * The arguments of the function.
+     * The body.
      */
-//    public String[] args;
+    private final CodeRegion body;
     /**
-     * The body of the function.
+     * The function arguments.
      */
-    public CodeRegion body;
-    public ArrayList<FunctionArg> args;
-    public ArrayList<String> modifiers = new ArrayList<>();
+    private final ArrayList<FunctionArg> args;
 
     /**
-     * An arraylist of booleans that specify which arguments are optional.
+     * Any modifiers this symbol was defined with
      */
-    public ArrayList<Boolean> isArgOptional = new ArrayList<>();
+    private ArrayList<String> modifiers = new ArrayList<>();
 
     /**
      * Indicates whether the function accepts variable arguments (varargs).
      */
-    public boolean varArgs = false;
+    private final boolean varArgs;
 
     /**
      * Constructor for TFunction
@@ -102,6 +101,8 @@ public sealed class TFunction extends TokenDefault<TFunction>
      *
      * @return {@link Token} with a T value of {@link TFunction}
      */
+    @NotNull
+    @Contract("->new")
     public Token<TFunction> toToken() {
         return new Token<>(this);
     }
@@ -114,7 +115,7 @@ public sealed class TFunction extends TokenDefault<TFunction>
      */
     public String toDefinitionString() {
         StringBuilder out = new StringBuilder();
-        out.append(name).append("(");
+        out.append(getName()).append("(");
         for (int i = 0; i < this.args.size();i++) {
             FunctionArg arg = this.args.get(i);
             out.append(arg).append(
@@ -128,4 +129,20 @@ public sealed class TFunction extends TokenDefault<TFunction>
     public ArrayList<CodeRegion> getCodeBlocks() {
         return new ArrayList<>(List.of(body));
     }
+
+    /**
+     * The body of the function.
+     */
+    public CodeRegion getBody() {
+        return body;
+    }
+
+    public ArrayList<FunctionArg> getArgs() {
+        return args;
+    }
+
+    public boolean isVarArgs() {
+        return varArgs;
+    }
+
 }

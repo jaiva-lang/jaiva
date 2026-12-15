@@ -3,6 +3,8 @@ package com.jaiva.tokenizer.tokens.specific;
 import com.jaiva.errors.JaivaException;
 import com.jaiva.tokenizer.tokens.*;
 import com.jaiva.tokenizer.tokens.metadata.CodeRegion;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,11 +16,11 @@ public final class TWhileLoop extends TokenDefault<TWhileLoop> implements TConst
     /**
      * The condition of the while loop.
      */
-    public Object condition;
+    private Object condition;
     /**
      * The body of the while loop.
      */
-    public CodeRegion body;
+    private CodeRegion body;
 
     /**
      * Constructor for TWhileLoop
@@ -44,6 +46,8 @@ public final class TWhileLoop extends TokenDefault<TWhileLoop> implements TConst
      *
      * @return {@link Token} with a T value of {@link TWhileLoop}
      */
+    @NotNull
+    @Contract("->new")
     public Token<TWhileLoop> toToken() {
         return new Token<>(this);
     }
@@ -53,8 +57,19 @@ public final class TWhileLoop extends TokenDefault<TWhileLoop> implements TConst
         return condition;
     }
 
+    @NotNull
+    @Contract(" -> new")
     @Override
     public ArrayList<CodeRegion> getCodeBlocks() {
         return new ArrayList<>(List.of(body));
     }
+
+    public Object getCondition() {
+        return condition;
+    }
+
+    public CodeRegion getBody() {
+        return body;
+    }
+
 }

@@ -5,6 +5,8 @@ import com.jaiva.errors.tok.TokenizerException;
 import com.jaiva.lang.Keywords;
 import com.jaiva.tokenizer.tokens.TStatement;
 import com.jaiva.tokenizer.tokens.Token;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Represents a loop control statement such as {@code voetsek!} or
@@ -14,7 +16,7 @@ public final class TLoopControl extends TokenDefault<TLoopControl> implements TS
     /**
      * The type of the loop control statement.
      */
-    public Keywords.LoopControl type;
+    private final Keywords.LoopControl type;
 
     /**
      * Constructor for TLoopControl
@@ -22,7 +24,7 @@ public final class TLoopControl extends TokenDefault<TLoopControl> implements TS
      * @param type The type of the loop control statement.
      * @param ln   The line number.
      */
-    public TLoopControl(String type, int ln) throws TokenizerException {
+    public TLoopControl(@NotNull String type, int ln) throws TokenizerException {
         super("TLoopControl", ln);
         if (type.equals(Keywords.LC_CONTINUE)) {
             this.type = Keywords.LoopControl.CONTINUE;
@@ -43,7 +45,13 @@ public final class TLoopControl extends TokenDefault<TLoopControl> implements TS
      *
      * @return {@link Token} with a T value of {@link TLoopControl}
      */
+    @NotNull
+    @Contract("->new")
     public Token<TLoopControl> toToken() {
         return new Token<>(this);
+    }
+
+    public Keywords.LoopControl getType() {
+        return type;
     }
 }

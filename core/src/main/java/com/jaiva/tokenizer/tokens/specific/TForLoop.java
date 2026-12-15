@@ -3,6 +3,9 @@ package com.jaiva.tokenizer.tokens.specific;
 import com.jaiva.errors.JaivaException;
 import com.jaiva.tokenizer.tokens.*;
 import com.jaiva.tokenizer.tokens.metadata.CodeRegion;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,23 +19,25 @@ public final class TForLoop extends TokenDefault<TForLoop> implements TConstruct
     /**
      * The variable used in the for loop.
      */
-    public TokenDefault variable;
+    private TokenDefault variable;
     /**
      * The array variable used in the for loop.
      */
-    public TVarRef array;
+    @Nullable
+    private TVarRef array;
     /**
      * The condition of the for loop.
      */
-    public Object condition;
+    private Object condition;
     /**
      * The increment of the for loop.
      */
-    public Object increment;
+    @Nullable
+    private Object increment;
     /**
      * The body of the for loop.
      */
-    public CodeRegion body;
+    private CodeRegion body;
 
     /**
      * Constructor for TForLoop (for iterators)
@@ -43,7 +48,7 @@ public final class TForLoop extends TokenDefault<TForLoop> implements TConstruct
      * @param body      The body of the for loop.
      * @param ln        The line number.
      */
-    public TForLoop(TokenDefault variable, Object condition, Object increment, CodeRegion body, int ln) throws JaivaException {
+    public TForLoop(TokenDefault variable, Object condition, @NotNull Object increment, CodeRegion body, int ln) throws JaivaException {
         super("TForLoop", ln);
         this.variable = variable;
         this.condition = condition;
@@ -60,7 +65,7 @@ public final class TForLoop extends TokenDefault<TForLoop> implements TConstruct
      * @param body     The body of the for loop.
      * @param ln       The line number.
      */
-    public TForLoop(TokenDefault variable, TVarRef array, CodeRegion body, int ln) throws JaivaException {
+    public TForLoop(TokenDefault variable, @NotNull TVarRef array, CodeRegion body, int ln) throws JaivaException {
         super("TForLoop", ln);
         this.variable = variable;
         this.array = array;
@@ -81,6 +86,8 @@ public final class TForLoop extends TokenDefault<TForLoop> implements TConstruct
      *
      * @return {@link Token} with a T value of {@link TForLoop}
      */
+    @NotNull
+    @Contract("->new")
     public Token<TForLoop> toToken() {
         return new Token<>(this);
     }
@@ -94,4 +101,31 @@ public final class TForLoop extends TokenDefault<TForLoop> implements TConstruct
     public ArrayList<CodeRegion> getCodeBlocks() {
         return new ArrayList<>(List.of(body));
     }
+
+    public TokenDefault getVariable() {
+        return variable;
+    }
+
+    public void setVariable(TokenDefault variable) {
+        this.variable = variable;
+    }
+
+    @Nullable
+    public TVarRef getArray() {
+        return array;
+    }
+
+    public Object getCondition() {
+        return condition;
+    }
+
+    @Nullable
+    public Object getIncrement() {
+        return increment;
+    }
+
+    public CodeRegion getBody() {
+        return body;
+    }
+
 }

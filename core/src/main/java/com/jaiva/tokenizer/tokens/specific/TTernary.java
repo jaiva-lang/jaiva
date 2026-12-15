@@ -4,6 +4,8 @@ import com.jaiva.errors.JaivaException;
 import com.jaiva.tokenizer.tokens.TAtomicValue;
 import com.jaiva.tokenizer.tokens.TConditional;
 import com.jaiva.tokenizer.tokens.Token;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Represents a ternary expression such as
@@ -13,15 +15,15 @@ public final class TTernary extends TokenDefault<TTernary> implements TAtomicVal
     /**
      * The condition of the ternary expression.
      */
-    public Object condition;
+    private final Object condition;
     /**
      * The expression if the condition is true.
      */
-    public Object trueExpr;
+    private final Object trueExpr;
     /**
      * The expression if the condition is false.
      */
-    public Object falseExpr;
+    private final Object falseExpr;
 
     /**
      * Constructor for TTernary
@@ -50,6 +52,8 @@ public final class TTernary extends TokenDefault<TTernary> implements TAtomicVal
      *
      * @return {@link Token} with a T value of {@link TTernary}
      */
+    @NotNull
+    @Contract("->new")
     public Token<TTernary> toToken() {
         return new Token<>(this);
     }
@@ -58,4 +62,17 @@ public final class TTernary extends TokenDefault<TTernary> implements TAtomicVal
     public Object getConditionToken() {
         return condition;
     }
+
+    public Object getCondition() {
+        return condition;
+    }
+
+    public Object getTrueExpr() {
+        return trueExpr;
+    }
+
+    public Object getFalseExpr() {
+        return falseExpr;
+    }
+
 }

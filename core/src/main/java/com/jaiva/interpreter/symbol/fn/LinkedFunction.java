@@ -36,10 +36,10 @@ public final class LinkedFunction extends DefinedFunction {
         deque.add(this.second);
 
         if (
-                ((TFunction)this.second.token).args.size() == callProperties.params().size()
+                ((TFunction) this.second.token).getArgs().size() == callProperties.params().size()
                 || (
-                        (((TFunction)this.first.token).args.size() < callProperties.params().size())
-                        && !(((TFunction)this.first.token).varArgs)
+                        (((TFunction) this.first.token).getArgs().size() < callProperties.params().size())
+                        && !(((TFunction) this.first.token).isVarArgs())
                 )
         ) deque.addFirst(this.second);
 

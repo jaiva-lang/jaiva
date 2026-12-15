@@ -83,7 +83,7 @@ public final class Interpreter {
 
         } else if (lc instanceof TThrowError) {
 //            if (scope.current == Context.GLOBAL)
-            Object message = Primitives.toPrimitive(((TThrowError) lc).errorMessage, false, null, scope);
+            Object message = Primitives.toPrimitive(((TThrowError) lc).getErrorMessage(), false, null, scope);
                 throw new CimaException(scope, message.toString(), lineNumber);
         }
         return new ThrowIfGlobalContext(lc, lineNumber);
@@ -141,70 +141,70 @@ public final class Interpreter {
     public static Object handleSymbols(Object t, IConfig<Object> config, Scope scope)
             throws Exception {
         // fast path
-        if (t instanceof TSymbol && config.getImportVfs().active && !config.getImportVfs().shouldImport(((TokenDefault<?>)t).name.replace("F~", ""))) {
+        if (t instanceof TSymbol && config.getImportVfs().active && !config.getImportVfs().shouldImport(((TokenDefault<?>) t).getName().replace("F~", ""))) {
             return null;
         }
         if (t instanceof TSymbol symbol)
-            ModifierValidator.validateModifiers(config, scope, ((TokenDefault<?>)symbol).lineNumber, symbol);
+            ModifierValidator.validateModifiers(config, scope, ((TokenDefault<?>) symbol).getLineNumber(), symbol);
 
         switch (t) {
             case TNumberVar tNumberVar -> {
-                Object number = Primitives.toPrimitive(tNumberVar.value, false, config, scope);
+                Object number = Primitives.toPrimitive(tNumberVar.getValue(), false, config, scope);
                 if (number instanceof TThrowError) {
-                    throwIfGlobalContext(scope, number, tNumberVar.lineNumber);
+                    throwIfGlobalContext(scope, number, tNumberVar.getLineNumber());
                 }
-                BaseVariable var = BaseVariable.create(((TokenDefault<?>) t).name, (TokenDefault<?>) t,
+                BaseVariable var = BaseVariable.create(((TokenDefault<?>) t).getName(), (TokenDefault<?>) t,
                         new ArrayList<>(Collections.singletonList(number)), false);
                 freezeIfScopeConfig(var, scope);
-                scope.getVfs().put(tNumberVar.name, var);
+                scope.getVfs().put(tNumberVar.getName(), var);
             }
             case TBooleanVar tBooleanVar -> {
-                Object bool = Primitives.toPrimitive(tBooleanVar.value, false, config, scope);
+                Object bool = Primitives.toPrimitive(tBooleanVar.getValue(), false, config, scope);
 
                 if (bool instanceof TThrowError) {
-                    throwIfGlobalContext(scope, bool, tBooleanVar.lineNumber);
+                    throwIfGlobalContext(scope, bool, tBooleanVar.getLineNumber());
                 }
-                BaseVariable var = BaseVariable.create(((TokenDefault<?>) t).name, (TokenDefault<?>) t,
+                BaseVariable var = BaseVariable.create(((TokenDefault<?>) t).getName(), (TokenDefault<?>) t,
                         new ArrayList<>(Collections.singletonList(bool)), false);
                 freezeIfScopeConfig(var, scope);
-                scope.getVfs().put(tBooleanVar.name, var);
+                scope.getVfs().put(tBooleanVar.getName(), var);
             }
             case TStringVar tStringVar -> {
-                Object string = Primitives.toPrimitive(tStringVar.value, false, config, scope);
+                Object string = Primitives.toPrimitive(tStringVar.getValue(), false, config, scope);
                 if (string instanceof TThrowError) {
-                    throwIfGlobalContext(scope, string, tStringVar.lineNumber);
+                    throwIfGlobalContext(scope, string, tStringVar.getLineNumber());
                 }
-                    BaseVariable var = BaseVariable.create(((TokenDefault<?>) t).name, (TokenDefault<?>) t,
+                    BaseVariable var = BaseVariable.create(((TokenDefault<?>) t).getName(), (TokenDefault<?>) t,
                         new ArrayList<>(Collections.singletonList(string)), false);
                 freezeIfScopeConfig(var, scope);
-                scope.getVfs().put(tStringVar.name, var);
+                scope.getVfs().put(tStringVar.getName(), var);
             }
             case TUnknownScalar<?, ?> tUnknownScalar -> {
-                Object something = Primitives.toPrimitive(tUnknownScalar.value, false, config, scope);
+                Object something = Primitives.toPrimitive(tUnknownScalar.getValue(), false, config, scope);
                 Symbol var;
                 if (something instanceof TThrowError) {
-                    throwIfGlobalContext(scope, something, tUnknownScalar.lineNumber);
+                    throwIfGlobalContext(scope, something, tUnknownScalar.getLineNumber());
                 }
                 if (something instanceof BaseFunction function) {
                     // this assigns
-                    function.token.tooltip = tUnknownScalar.tooltip;
+                    function.token.setTooltip(tUnknownScalar.getTooltip());
                     function.token.json();
                     var = function;
                 }
                 else
-                    var = BaseVariable.create(((TokenDefault<?>) t).name, (TokenDefault<?>) t,
+                    var = BaseVariable.create(((TokenDefault<?>) t).getName(), (TokenDefault<?>) t,
                             something instanceof ArrayList ? (ArrayList) something
                                     : new ArrayList<>(Collections.singletonList(something)),
                             something instanceof ArrayList);
                 freezeIfScopeConfig(var, scope);
-                scope.getVfs().put(tUnknownScalar.name, var);
+                scope.getVfs().put(tUnknownScalar.getName(), var);
             }
             case TArrayVar tArrayVar -> {
                 ArrayList<Object> arr = new ArrayList<>();
-                tArrayVar.contents.forEach(obj -> {
+                tArrayVar.getContents().forEach(obj -> {
                     try {
                         if (obj instanceof TThrowError) {
-                            throwIfGlobalContext(scope, obj, tArrayVar.lineNumber);
+                            throwIfGlobalContext(scope, obj, tArrayVar.getLineNumber());
                         }
                         if (obj instanceof ArrayList) {
                             arr.add(obj);
@@ -215,20 +215,20 @@ public final class Interpreter {
                         throw new RuntimeException(e);
                     }
                 });
-                BaseVariable var = BaseVariable.create(((TokenDefault<?>) t).name, (TokenDefault<?>) t, arr, true);
+                BaseVariable var = BaseVariable.create(((TokenDefault<?>) t).getName(), (TokenDefault<?>) t, arr, true);
                 freezeIfScopeConfig(var, scope);
-                scope.getVfs().put(tArrayVar.name, var);
+                scope.getVfs().put(tArrayVar.getName(), var);
             }
             case TFunction function -> {
                 if (function instanceof TLambda)
                     return Primitives.toPrimitive(t, false, config, scope);
-                String name = function.name.replace("F~", "");
+                String name = function.getName().replace("F~", "");
                 BaseFunction func = BaseFunction.createFunction(name, function);
                 freezeIfScopeConfig(func, scope);
                 scope.getVfs().put(name, func);
             }
             case TVarReassign tVarReassign -> {
-                MapValue mapValue = scope.getVfs().get(tVarReassign.name);
+                MapValue mapValue = scope.getVfs().get(tVarReassign.getName());
                 if (mapValue == null)
                     throw new UnknownVariableException(
                             scope, tVarReassign
@@ -241,13 +241,13 @@ public final class Interpreter {
                 Symbol var = mapValue.getValue();
                 if (var.isFrozen)
                     throw new FrozenSymbolException(
-                            scope, var, tVarReassign.lineNumber);
+                            scope, var, tVarReassign.getLineNumber());
 
-                Object o = Primitives.toPrimitive(tVarReassign.newValue, false,
+                Object o = Primitives.toPrimitive(tVarReassign.getNewValue(), false,
                         config, scope);
 
                 if (o instanceof TThrowError)
-                    throwIfGlobalContext(scope, o, tVarReassign.lineNumber);
+                    throwIfGlobalContext(scope, o, tVarReassign.getLineNumber());
 
                 if (o instanceof BaseFunction func) {
                     mapValue.setValue(cloneAndLink(tVarReassign, func, mapValue.getValue()));
@@ -258,8 +258,8 @@ public final class Interpreter {
                     else newV.s_set(o, scope);
                 } else {
                     // create BaseVariable instead
-                    Warnings.println(tVarReassign.lineNumber, "Reassigning what once was a function to a variable can cause token errors and confusion. Avoid doing this.", scope, config);
-                    mapValue.setValue(cloneAndLink(tVarReassign, BaseVariable.create(tVarReassign.name, tVarReassign,
+                    Warnings.println(tVarReassign.getLineNumber(), "Reassigning what once was a function to a variable can cause token errors and confusion. Avoid doing this.", scope, config);
+                    mapValue.setValue(cloneAndLink(tVarReassign, BaseVariable.create(tVarReassign.getName(), tVarReassign,
                             o instanceof ArrayList<?> a ? (ArrayList<Object>) a : new ArrayList<>(List.of(o)), false
                     ), mapValue.getValue()));
                 }
@@ -270,7 +270,7 @@ public final class Interpreter {
                     mods.addAll(tVarReassign.getNewModifiers());
                     mapValue.getValue().getModifiers().clear();
                     mapValue.getValue().getModifiers().addAll(mods);
-                    ModifierValidator.validateModifiers(config, scope, tVarReassign.lineNumber, (TSymbol) mapValue.getValue().token);
+                    ModifierValidator.validateModifiers(config, scope, tVarReassign.getLineNumber(), (TSymbol) mapValue.getValue().token);
 
                     if (mapValue.getValue().containsModifier(DefaultModifiers.CONSTANT))
                         mapValue.getValue().freeze();
@@ -333,15 +333,15 @@ public final class Interpreter {
             TokenDefault<?> token = t.value();
             // first check if we're in a debug environment
             if (config.dc.active) {
-                if (config.dc.getBreakpoints().contains(token.lineNumber)) {
+                if (config.dc.getBreakpoints().contains(token.getLineNumber())) {
                     // if we are, then we pause the execution and wait for the user to continue.
-                    config.dc.print(token.lineNumber, null, t,  scope);
+                    config.dc.print(token.getLineNumber(), null, t,  scope);
                 }
                 if (config.dc.stepOver.equals(new Pair<>(true, false))) {
-                    config.dc.print(token.lineNumber, null, t, scope);
+                    config.dc.print(token.getLineNumber(), null, t, scope);
                     continue;
                 } else if (config.dc.stepOver.equals(new Pair<>(false, true))) {
-                    config.dc.print(token.lineNumber, null, t, scope);
+                    config.dc.print(token.getLineNumber(), null, t, scope);
                 }
             }
             if (token instanceof TVoidValue) {
@@ -349,12 +349,12 @@ public final class Interpreter {
                 continue;
             } else if (token instanceof TImport tImport) {
 //                Globals g = new Globals(config);
-                Path importPath = Path.of(tImport.filePath);
+                Path importPath = Path.of(tImport.getFilePath());
 
-                boolean isLib = tImport.isLib;
-                String fileName = tImport.fileName;
-                int lineNumber = tImport.lineNumber;
-                ArrayList<String> symbols = tImport.symbols;
+                boolean isLib = tImport.isLib();
+                String fileName = tImport.getFileName();
+                int lineNumber = tImport.getLineNumber();
+                ArrayList<String> symbols = tImport.getSymbols();
 
                 Vfs vfsFromFile
                         = importHandle(scope, config, fileName, isLib, importPath, lineNumber, symbols, token);
@@ -368,13 +368,13 @@ public final class Interpreter {
                 // If it returns a meaningful value, then oh well, because in this case they
                 // basically called a function that returned soemthing but dont use that value.
             } else if (token instanceof TFuncReturn tFuncReturn && !config.getImportVfs().active) {
-                Object c = handleSymbols(tFuncReturn.value, config, scope);
-                return throwIfGlobalContext(scope, c, token.lineNumber);
+                Object c = handleSymbols(tFuncReturn.getValue(), config, scope);
+                return throwIfGlobalContext(scope, c, token.getLineNumber());
             } else if (token instanceof TLoopControl loopControl && !config.getImportVfs().active) {
-                Object lc = loopControl.type;
-                return throwIfGlobalContext(scope, lc, loopControl.lineNumber);
+                Object lc = loopControl.getType();
+                return throwIfGlobalContext(scope, lc, loopControl.getLineNumber());
             } else if (token instanceof TThrowError lc && !config.getImportVfs().active) {
-                return throwIfGlobalContext(scope, lc, lc.lineNumber);
+                return throwIfGlobalContext(scope, lc, lc.getLineNumber());
             } else if (token instanceof TWhileLoop whileLoop && !config.getImportVfs().active) {
                 // while loop
                 Object cond = Primitives.setCondition(whileLoop, config, scope);
@@ -382,7 +382,7 @@ public final class Interpreter {
                 boolean terminate = false;
 
                 while ((Boolean) cond && !terminate) {
-                    Object out = Interpreter.interpret(whileLoop.body.lines,
+                    Object out = Interpreter.interpret(whileLoop.getBody().lines,
                             new Scope(Context.WHILE, token, scope), config);
                     if (out instanceof ThrowIfGlobalContext old) {
                         if (old.c == Keywords.LoopControl.BREAK)
@@ -406,16 +406,16 @@ public final class Interpreter {
                 // while loop
             } else if (token instanceof TIfStatement ifStatement && !config.getImportVfs().active) {
                 // if statement handling below
-                if (!(ifStatement.condition instanceof TExpression))
+                if (!(ifStatement.getCondition() instanceof TExpression))
                     throw new WtfAreYouDoingException(scope,
                             "Okay well idk how i will check for true in " + ifStatement,
-                            token.lineNumber);
+                            token.getLineNumber());
                 Object cond = Primitives.setCondition(ifStatement, config, scope);
 
                 // if if, lol i love coding
                 if ((Boolean) cond) {
                     // run if code.
-                    Object out = Interpreter.interpret(ifStatement.body.lines,
+                    Object out = Interpreter.interpret(ifStatement.getBody().lines,
                             new Scope(Context.IF, token, scope), config);
                     if (out instanceof ThrowIfGlobalContext g) {
                         return throwIfGlobalContext(scope, out, g.lineNumber);
@@ -423,14 +423,14 @@ public final class Interpreter {
                 } else {
                     // check for else branches first
                     boolean runElseBlock = true;
-                    for (TIfStatement elseIf : ifStatement.elseIfs) {
-                        if (!(elseIf.condition instanceof TExpression))
+                    for (TIfStatement elseIf : ifStatement.getElseIfs()) {
+                        if (!(elseIf.getCondition() instanceof TExpression))
                             throw new WtfAreYouDoingException(scope,
-                                    "Okay well idk how i will check for true in " + elseIf, token.lineNumber);
+                                    "Okay well idk how i will check for true in " + elseIf, token.getLineNumber());
                         Object cond2 = Primitives.setCondition(elseIf, config, scope);
                         if ((Boolean) cond2) {
                             // run else if code.
-                            Object out = Interpreter.interpret(elseIf.body.lines,
+                            Object out = Interpreter.interpret(elseIf.getBody().lines,
                                     new Scope(Context.ELSE, token, scope), config);
                             if (out instanceof ThrowIfGlobalContext g) {
                                 return throwIfGlobalContext(scope, out, g.lineNumber);
@@ -439,9 +439,9 @@ public final class Interpreter {
                             break;
                         }
                     }
-                    if (runElseBlock && ifStatement.elseBody != null) {
+                    if (runElseBlock && ifStatement.getElseBody() != null) {
                         // run else block.
-                        Object out = Interpreter.interpret(ifStatement.elseBody.lines,
+                        Object out = Interpreter.interpret(ifStatement.getElseBody().lines,
                                 new Scope(Context.ELSE, token, scope), config);
                         if (out instanceof ThrowIfGlobalContext g) {
                             return throwIfGlobalContext(scope, out, g.lineNumber);
@@ -451,24 +451,24 @@ public final class Interpreter {
                 // if statement handling above
             } else if (token instanceof TForLoop tForLoop && !config.getImportVfs().active) {
                 // for loop
-                handleSymbols(tForLoop.variable, config, scope);
-                Object vObject = scope.getVfs().get(tForLoop.variable.name).getValue();
+                handleSymbols(tForLoop.getVariable(), config, scope);
+                Object vObject = scope.getVfs().get(tForLoop.getVariable().getName()).getValue();
                 if (!(vObject instanceof BaseVariable v))
                     throw new WtfAreYouDoingException(scope, vObject, BaseVariable.class,
-                            tForLoop.lineNumber);
-                if (tForLoop.array != null && tForLoop.increment == null && tForLoop.condition == null) {
+                            tForLoop.getLineNumber());
+                if (tForLoop.getArray() != null && tForLoop.getIncrement() == null && tForLoop.getCondition() == null) {
                     // for each
-                    MapValue mapValue = scope.getVfs().get(tForLoop.array.varName);
+                    MapValue mapValue = scope.getVfs().get(tForLoop.getArray().getVarName());
                     if (mapValue == null || !((mapValue.getValue()) instanceof BaseVariable))
-                        throw new UnknownVariableException(scope, tForLoop.array);
+                        throw new UnknownVariableException(scope, tForLoop.getArray());
                     BaseVariable arr = (BaseVariable) mapValue.getValue();
 
                     if (arr.variableType != VariableType.ARRAY
                             && arr.variableType != VariableType.A_FUCKING_AMALGAMATION
                             && !(arr.s_get() instanceof String))
                         throw new WtfAreYouDoingException(scope,
-                                "Ayo that variable argument on " + tForLoop.lineNumber + " gotta be an array.",
-                                token.lineNumber);
+                                "Ayo that variable argument on " + tForLoop.getLineNumber() + " gotta be an array.",
+                                token.getLineNumber());
 
                     List<Object> list = (arr.s_get() instanceof String)
                             // Type String[] of the last argument to method asList(Object...) doesn't
@@ -480,7 +480,7 @@ public final class Interpreter {
 
                     for (Object o : list) {
                         v.s_set(o, scope);
-                        Object out = Interpreter.interpret(tForLoop.body.lines,
+                        Object out = Interpreter.interpret(tForLoop.getBody().lines,
                                 new Scope(Context.FOR, token, scope), config);
                         if (out instanceof ThrowIfGlobalContext g) {
                             if (g.c == Keywords.LoopControl.BREAK)
@@ -492,11 +492,11 @@ public final class Interpreter {
                     }
                 } else {
                     // normal for loop.
-                    assert tForLoop.increment != null;
+                    assert tForLoop.getIncrement() != null;
                     Object increment =
-                            tForLoop.increment instanceof String tF
+                            tForLoop.getIncrement() instanceof String tF
                                     ? tF.charAt(0)
-                                    : tForLoop.increment;
+                                    : tForLoop.getIncrement();
                     ThrowableBiConsumer<
                             Object, Scope, InterpreterException
                             > consumer = v.variableType == VariableType.ARRAY ?  v::a_objSet : v::s_set;
@@ -504,7 +504,7 @@ public final class Interpreter {
                     Object cond = Primitives.setCondition(tForLoop, config, scope);
                     while ((Boolean) cond) {
 
-                        Object out = Interpreter.interpret(tForLoop.body.lines,
+                        Object out = Interpreter.interpret(tForLoop.getBody().lines,
                                 new Scope(Context.FOR, token, scope), config);
                         if (out instanceof ThrowIfGlobalContext g) {
                             if (g.c == Keywords.LoopControl.BREAK)
@@ -535,7 +535,7 @@ public final class Interpreter {
                 String varName = "error" + (!errorVfs.isEmpty() ? errorVfs.size() : "");
 
                 try {
-                    Object out = Interpreter.interpret(throwError.tryBlock.lines,
+                    Object out = Interpreter.interpret(throwError.getTryBlock().lines,
                             new Scope(Context.TRY, token, scope), config);
                     if (out instanceof ThrowIfGlobalContext g) {
                         if (g.c instanceof Keywords
@@ -546,13 +546,13 @@ public final class Interpreter {
                                     BaseVariable.create(
                                             varName,
                                             new TStringVar(
-                                                    varName, err.errorMessage.toString(),
+                                                    varName, err.getErrorMessage().toString(),
                                                     new ArrayList<>(List.of("const")),
-                                                    err.lineNumber),
+                                                    err.getLineNumber()),
                                             new ArrayList<>(Collections.singletonList(
-                                                    err.errorMessage)),
+                                                    err.getErrorMessage())),
                                             false));
-                            Object out2 = Interpreter.interpret(throwError.catchBlock.lines,
+                            Object out2 = Interpreter.interpret(throwError.getCatchBlock().lines,
                                     new Scope(Context.CATCH, token, scope),
                                     config);
                             scope.getVfs().remove(varName);
@@ -573,11 +573,11 @@ public final class Interpreter {
                                     new TStringVar(
                                             varName, string,
                                             new ArrayList<>(List.of("const")),
-                                            throwError.catchBlock.lineNumber),
+                                            throwError.getCatchBlock().lineNumber),
                                     new ArrayList<>(Collections.singletonList(
                                             string)),
                                     false));
-                    Object out2 = Interpreter.interpret(throwError.catchBlock.lines,
+                    Object out2 = Interpreter.interpret(throwError.getCatchBlock().lines,
                             new Scope(Context.CATCH, token, scope), config); // line
                     // 542
                     scope.getVfs().remove(varName);
@@ -667,7 +667,7 @@ public final class Interpreter {
                 case Double i -> i + (c == '+' ? 1 : -1);
                 case null, default -> throw new WtfAreYouDoingException(
                         scope, "did you just try to increment " + v.name + " when it's not even a" +
-                        " number?", v.token.lineNumber
+                        " number?", v.token.getLineNumber()
                 );
             };
         } else {

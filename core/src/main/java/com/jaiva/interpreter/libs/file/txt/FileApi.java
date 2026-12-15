@@ -180,7 +180,7 @@ public class FileApi extends BaseLibrary {
                 fl = FileType.of(
                         new FileCreator()
                 );
-                ((TArrayVar) this.token).contents.addAll(fl);
+                ((TArrayVar) this.token).getContents().addAll(fl);
 
                 this.a_unsafeSet(fl);
 
@@ -193,7 +193,7 @@ public class FileApi extends BaseLibrary {
             try {
                 fs = new Scanner(f);
             } catch (FileNotFoundException e) {
-                ((TArrayVar) this.token).contents = new ArrayList<>();
+                ((TArrayVar) this.token).setContents(new ArrayList<>());
                 return;
             }
             ArrayList<String> contents = new ArrayList<>();
@@ -206,7 +206,7 @@ public class FileApi extends BaseLibrary {
             file.add(contents);
             file.add(new ArrayList<>(Arrays.asList(f.canRead(), f.canWrite(), f.canExecute())));
 
-            ((TArrayVar) this.token).contents = file; // set the token.
+            ((TArrayVar) this.token).setContents(file); // set the token.
             a_unsafeSet(file); // set the interpreter variable.
 
             freeze(); // freeze this variable.

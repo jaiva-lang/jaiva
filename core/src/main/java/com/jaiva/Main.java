@@ -436,7 +436,7 @@ public final class Main {
                     if (tks.size() == 1) {
                         for (Token<?> t : ((ArrayList<Token<?>>) something)) {
                             TokenDefault<?> l = t.value();
-                            if (returnVfs && !l.exportSymbol) {
+                            if (returnVfs && !l.isExportSymbol()) {
                                 // clean.
                                 tks.remove(t);
                                 continue;
@@ -454,7 +454,7 @@ public final class Main {
                     comment = null;
                     b = blockChain;
                 }
-                case Token<?> token1 when token1.value().name.equals("TDocsComment") -> {
+                case Token<?> token1 when token1.value().getName().equals("TDocsComment") -> {
                     b = null;
                     m = null;
                     comment = (comment == null ? "" : comment)
@@ -469,7 +469,7 @@ public final class Main {
                 case Token<?> token -> {
                     TokenDefault<?> t = token.value();
                     //noinspection StatementWithEmptyBody
-                    if (returnVfs && !t.exportSymbol) {
+                    if (returnVfs && !t.isExportSymbol()) {
                         // dont do anythin.
                     } else if (comment != null
                             && t instanceof TSymbol) {

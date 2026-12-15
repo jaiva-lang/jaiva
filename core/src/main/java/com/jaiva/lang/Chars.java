@@ -134,6 +134,20 @@ public final class Chars {
      * Represents the symbol used to reference the original instance of a cloned symbol.
      */
     public static final char SYMBOL_LINEAGE = '\\';
+    /**
+     * Represents the operator used right before {@link #STRING} to indicate a snippet string.
+     */
+    public static final String SNIPPET_STRING = ">-";
+    /**
+     * Represents the string sequence used inside a snippet string to actually
+     * start a parsable snippet.
+     */
+    public static final String SNIPPET_STRING_START = "%<";
+    /**
+     * Represents the string sequence used inside a snippet string to actually
+     * end the parsable sequence
+     */
+    public static final String SNIPPET_STRING_END = ">%";
 
 
     /**

@@ -84,13 +84,13 @@ public class UnsafeGlobals extends BaseLibrary {
             TokenDefault<?> refA = null;
             TokenDefault<?> refB = null;
 
-            if (callProperties.tFuncCall().args.getFirst() instanceof Token<?>(Object value))
+            if (callProperties.tFuncCall().getArgs().getFirst() instanceof Token<?>(Object value))
                 refA = (TokenDefault<?>) value;
-            else if (callProperties.tFuncCall().args.getFirst() instanceof TokenDefault<?> t)
+            else if (callProperties.tFuncCall().getArgs().getFirst() instanceof TokenDefault<?> t)
                 refA = t;
-            if (callProperties.tFuncCall().args.get(1) instanceof Token<?>(Object value))
+            if (callProperties.tFuncCall().getArgs().get(1) instanceof Token<?>(Object value))
                 refB = (TokenDefault<?>) value;
-            else  if (callProperties.tFuncCall().args.get(1) instanceof TokenDefault<?> t)
+            else  if (callProperties.tFuncCall().getArgs().get(1) instanceof TokenDefault<?> t)
                 refB = t;
 
             assert refA != null;
@@ -100,11 +100,11 @@ public class UnsafeGlobals extends BaseLibrary {
             if  (!(refB instanceof TVarRef))
                 throw new WtfAreYouDoingException(callProperties.scope(), "The second parameter has to be a reference or variable.", callProperties.getLineNumber());
 
-            MapValue mv = callProperties.scope().getVfs().get(((TVarRef) refA).varName.toString());
+            MapValue mv = callProperties.scope().getVfs().get(((TVarRef) refA).getVarName().toString());
             if (mv == null || MapValue.isEmpty(mv))
-                throw new UnknownVariableException(callProperties.scope(), refA.name, callProperties.getLineNumber());
+                throw new UnknownVariableException(callProperties.scope(), refA.getName(), callProperties.getLineNumber());
 
-            callProperties.scope().getVfs().put(((TVarRef) refB).varName.toString(), mv); // This does mean, if the second reference doesnt exist this function woll create it.
+            callProperties.scope().getVfs().put(((TVarRef) refB).getVarName().toString(), mv); // This does mean, if the second reference doesnt exist this function woll create it.
             return callProperties.idk();
         }
     }
@@ -176,7 +176,7 @@ public class UnsafeGlobals extends BaseLibrary {
                         false, callProperties.config(), callProperties.scope()
                 );
             } catch (UnknownVariableException ignored) {
-                Object s = callProperties.tFuncCall().args.get(1);
+                Object s = callProperties.tFuncCall().getArgs().get(1);
                 if (s instanceof Token<?>(Object value)) {
                     if (!(value instanceof TVarRef tVarRef))
                         throw new WtfAreYouDoingException(
@@ -184,7 +184,7 @@ public class UnsafeGlobals extends BaseLibrary {
                                 "Okay so if you're going to pass a reference which does not exist, it must at least, " +
                                         "at the VERY least. Be a variable reference", callProperties.getLineNumber()
                         );
-                    if (!(tVarRef.varName instanceof String n))
+                    if (!(tVarRef.getVarName() instanceof String n))
                         throw new WtfAreYouDoingException(
                                 callProperties.scope(),
                                 "I dont even know how the fuck you did this.", callProperties.getLineNumber()

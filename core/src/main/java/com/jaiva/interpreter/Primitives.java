@@ -52,7 +52,7 @@ public final class Primitives {
         Class<?> actual = s.getClass();
         SymbolConfig c = actual.getAnnotation(SymbolConfig.class);
         TokenDefault<?> token = s.token;
-        JDoc doc = JDoc.from(token.tooltip);
+        JDoc doc = JDoc.from(token.getTooltip());
         if (!Objects.isNull(c) || !Objects.isNull(doc)) {
             String depStr = Objects.isNull(doc) ? "" : doc.getDeprecatedString();
             boolean probablyHasAnnotation = !Objects.isNull(c);
@@ -126,20 +126,20 @@ public final class Primitives {
         Object parsed = token instanceof Token<?> ? ((Token<?>) token).value() : token;
         switch (parsed) {
             case TLambda lambda -> {
-                return BaseFunction.createLambda(lambda.name, lambda, scope);
+                return BaseFunction.createLambda(lambda.getName(), lambda, scope);
             }
             case TExpression tExpression -> {
                 // If the input is a TStatement, resolve the lhs and rhs.
-                Object lhs = toPrimitive(tExpression.lHandSide, false, config, scope);
-                String op = tExpression.op;
-                Object rhs = toPrimitive(tExpression.rHandSide, false, config, scope);
+                Object lhs = toPrimitive(tExpression.getlHandSide(), false, config, scope);
+                String op = tExpression.getOp();
+                Object rhs = toPrimitive(tExpression.getrHandSide(), false, config, scope);
 
                 Object sTuff = PrimitivesMath.resolveOverloadedOperators(lhs, rhs, op, tExpression, scope, config);
                 if (sTuff != void.class)
                     return sTuff; // it did yipeeeeeeeeeee
 
                 // Check the input type, where input 1 is arithmetic, and 0 is boolean.
-                if (tExpression.statementType == 1 || (op.equals("|") || op.equals("&"))) {
+                if (tExpression.getStatementType() == 1 || (op.equals("|") || op.equals("&"))) {
                     // check input first of all
                     if (!(lhs instanceof Integer) && !(lhs instanceof Double) && !(lhs instanceof Long))
                         throw new TExpressionResolutionException(scope,
@@ -152,7 +152,7 @@ public final class Primitives {
 
                     // For the following if, thanks to the above condition
                     // if one is an integer then the other is an integer too
-                    Object v = PrimitivesMath.handleNumOperations(op, lhs, rhs, tExpression.lineNumber, scope);
+                    Object v = PrimitivesMath.handleNumOperations(op, lhs, rhs, tExpression.getLineNumber(), scope);
                     if (!(v instanceof TVoidValue))
                         return v;
                 } else {
@@ -218,19 +218,19 @@ public final class Primitives {
             case TVarRef tVarRef -> {
                 // just find the reference in the table and return whatever it is
                 if (returnName) {
-                    Object t = toPrimitive(tVarRef.varName, returnName, config, scope);
+                    Object t = toPrimitive(tVarRef.getVarName(), returnName, config, scope);
                     if (t instanceof String)
                         return t;
                 }
-                MapValue v = scope.getVfs().get(tVarRef.varName instanceof Token<?>
-                        ? toPrimitive(tVarRef.varName, true, config,
+                MapValue v = scope.getVfs().get(tVarRef.getVarName() instanceof Token<?>
+                        ? toPrimitive(tVarRef.getVarName(), true, config,
                         scope)
-                        : (tVarRef).varName);
-                Object index = (tVarRef).index == null ? null : toPrimitive(tVarRef.index, false, config, scope);
+                        : (tVarRef).getVarName());
+                Object index = (tVarRef).getIndex() == null ? null : toPrimitive(tVarRef.getIndex(), false, config, scope);
                 if (index != null && (Integer) index <= -1)
                     throw new WtfAreYouDoingException(scope,
                             "Now tell me, how do you access negative data in ana array?",
-                            tVarRef.lineNumber);
+                            tVarRef.getLineNumber());
                 if (v == null)
                     throw new UnknownVariableException(scope, tVarRef);
                 Symbol s = symbolLineage(scope, config, v.getValue(), tVarRef);
@@ -242,35 +242,35 @@ public final class Primitives {
                         // SHOULD return an array.
                         // therefore, we want to call toPrimitive on it again
                         // If we got BaseFunction, that means tVarRef.varName is a TFuncCall.
-                        Object ret = toPrimitive(tVarRef.varName, false, config, scope);
+                        Object ret = toPrimitive(tVarRef.getVarName(), false, config, scope);
                         if (!(ret instanceof ArrayList))
                             throw new WtfAreYouDoingException(scope,
                                     "The function you used there did not return an array, and you expect to be able to index into that?",
-                                    tVarRef.lineNumber);
+                                    tVarRef.getLineNumber());
                         return ((ArrayList<?>) ret).get((Integer) index) instanceof ArrayList && tVarRef.getLength()
                                 ? ((ArrayList<?>) ((ArrayList<?>) ret).get((Integer) index)).size()
                                 : ((ArrayList<?>) ret)
                                 .get((Integer) index);
                     } else {
                         throw new WtfAreYouDoingException(scope, s, BaseVariable.class,
-                                tVarRef.lineNumber);
+                                tVarRef.getLineNumber());
                     }
                 }
-                checkSymbolAnnotation(variable, tVarRef.lineNumber, scope, config);
+                checkSymbolAnnotation(variable, tVarRef.getLineNumber(), scope, config);
                 if (index != null && (variable.variableType == VariableType.ARRAY
                         || variable.variableType == VariableType.A_FUCKING_AMALGAMATION
-                        || tVarRef.varName instanceof TVarRef)) {
+                        || tVarRef.getVarName() instanceof TVarRef)) {
                     // it's an array ref, where we have an index
                     ArrayList<Object> arr = variable.a_getAll();
-                    if (tVarRef.varName instanceof Token) {
-                        Object t = Primitives.toPrimitive(tVarRef.varName, returnName,
+                    if (tVarRef.getVarName() instanceof Token) {
+                        Object t = Primitives.toPrimitive(tVarRef.getVarName(), returnName,
                                 config, scope);
                         if (t instanceof ArrayList) arr = (ArrayList) (t);
                         else if (t instanceof String) return t;
                     }
                     if (arr.size() <= (Integer) index)
                         throw new WtfAreYouDoingException(scope,
-                                "Bro you're tryna access more data than there is in " + variable.name, tVarRef.lineNumber);
+                                "Bro you're tryna access more data than there is in " + variable.name, tVarRef.getLineNumber());
                     return arr.get((Integer) index) instanceof ArrayList && tVarRef.getLength()
                             ? ((ArrayList<?>) arr.get((Integer) index)).size()
                             : arr
@@ -297,21 +297,21 @@ public final class Primitives {
                         // user gave an invalid index.
                         throw new WtfAreYouDoingException(scope,
                                 "I don't think " + variable.name + " has a position " + index,
-                                tVarRef.lineNumber);
+                                tVarRef.getLineNumber());
                     }
                 }
 
             }
             case TFuncCall tFuncCall -> {
                 if (returnName) {
-                    Object t = toPrimitive(tFuncCall.functionName, true, config, scope);
+                    Object t = toPrimitive(tFuncCall.getFunctionName(), true, config, scope);
                     if (t instanceof String)
                         return t;
                 }
-                Object funcName = toPrimitive(tFuncCall.functionName instanceof Token
-                        ? toPrimitive(tFuncCall.functionName, true, config,
+                Object funcName = toPrimitive(tFuncCall.getFunctionName() instanceof Token
+                        ? toPrimitive(tFuncCall.getFunctionName(), true, config,
                         scope)
-                        : tFuncCall.functionName, false, config, scope);
+                        : tFuncCall.getFunctionName(), false, config, scope);
 
                 BaseFunction function = null;
                 MapValue v = null;
@@ -321,8 +321,8 @@ public final class Primitives {
                 } else {
                     if (!(funcName instanceof String name))
                         throw new WeirdAhhFunctionException(scope, tFuncCall);
-                    if (!(tFuncCall.functionName instanceof String)) {
-                        Object j = toPrimitive(tFuncCall.functionName, false, config, scope);
+                    if (!(tFuncCall.getFunctionName() instanceof String)) {
+                        Object j = toPrimitive(tFuncCall.getFunctionName(), false, config, scope);
                         if (j instanceof BaseFunction) function = (BaseFunction) j;
                         else return j;
                     }
@@ -330,8 +330,8 @@ public final class Primitives {
                     if (v == null)
                         throw new UnknownVariableException(scope, tFuncCall);
 
-                    if (tFuncCall.functionName instanceof Token) {
-                        Object t = toPrimitive(tFuncCall.functionName,
+                    if (tFuncCall.getFunctionName() instanceof Token) {
+                        Object t = toPrimitive(tFuncCall.getFunctionName(),
                                 returnName, config, scope);
                         if (t instanceof BaseFunction) function = (BaseFunction) (t);
                         else if (t instanceof String) return t;
@@ -350,16 +350,16 @@ public final class Primitives {
                         } else
                             throw new WtfAreYouDoingException(scope,
                                     "You are trying to use the variable " + bn.name + " as a function.",
-                                    tFuncCall.lineNumber);
+                                    tFuncCall.getLineNumber());
                     } else
                     throw new WtfAreYouDoingException(scope,
                             "You are trying to use the variable " + bn.name + " as a function.",
-                            tFuncCall.lineNumber);
+                            tFuncCall.getLineNumber());
                 }
 
                 function = function != null ? function : (BaseFunction) v.getValue();
                 if (!checkedLineage) function = (BaseFunction) symbolLineage(scope, config, function, tFuncCall);
-                checkSymbolAnnotation(function, tFuncCall.lineNumber, scope, config);
+                checkSymbolAnnotation(function, tFuncCall.getLineNumber(), scope, config);
 
                 ArrayList<Object> args = BaseFunction.resolveSpreadOperator(function, tFuncCall, config, scope);
                 ArrayList<Object> newArgs = new ArrayList<>();
@@ -368,7 +368,7 @@ public final class Primitives {
                     if (args.size() != 1 || args.getFirst() != null) {
                         for (Object arg : args) {
                             if (arg == null)
-                                newArgs.add(Token.voidValue(tFuncCall.lineNumber));
+                                newArgs.add(Token.voidValue(tFuncCall.getLineNumber()));
                             else
                                 newArgs.add(toPrimitive(arg, false, config, scope));
                         }
@@ -380,7 +380,7 @@ public final class Primitives {
                 Object returnValue = function.call(
                         new CallProperties(tFuncCall, newArgs, config, scope));
                 return returnValue instanceof String && tFuncCall.getLength()
-                        ? EscapeSequence.fromEscape((String) returnValue, tFuncCall.lineNumber).length()
+                        ? EscapeSequence.fromEscape((String) returnValue, tFuncCall.getLineNumber()).length()
                         : returnValue instanceof ArrayList && tFuncCall.getLength() ? ((ArrayList<?>) returnValue).size()
                         : returnValue;
             }
@@ -389,9 +389,9 @@ public final class Primitives {
                 Object condition = setCondition(ternary, config, scope);
 
                 if ((Boolean) condition)
-                    return toPrimitive(ternary.trueExpr, false, config, scope);
+                    return toPrimitive(ternary.getTrueExpr(), false, config, scope);
                 else
-                    return toPrimitive(ternary.falseExpr, false, config, scope);
+                    return toPrimitive(ternary.getFalseExpr(), false, config, scope);
             }
             default -> {
 //        else if (isPrimitive(token)) {
@@ -431,13 +431,13 @@ public final class Primitives {
         if (amount == 0) return symbol;
         if (symbol.getParentSymbol() == null)
             throw new SymbolLineageExplorerException(
-                    scope, ((TokenDefault)ref).lineNumber, symbol
+                    scope, ((TokenDefault) ref).getLineNumber(), symbol
             );
         while (amount > 0) {
             if (symbol.getParentSymbol() == null)
                 throw new SymbolLineageExplorerException(
                         scope,
-                        ((TokenDefault)ref).lineNumber,
+                        ((TokenDefault) ref).getLineNumber(),
                         amount, amount-1, symbol
                 );
             symbol = symbol.getParentSymbol();

@@ -15,6 +15,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.stream.Stream;
@@ -387,7 +388,7 @@ public final class Find {
      * Finds and returns all pairs of indices representing the positions of matching
      * closing and opening parenthesis and brackets in the given string. Each pair
      * consists of the starting index
-     * of an opening opening brace and the ending index of the corresponding
+     * of an opening brace and the ending index of the corresponding
      * closing brace.
      * <p>
      * Both [] and ()
@@ -400,27 +401,107 @@ public final class Find {
      * - The second ArrayList contains pairs of indices representing
      * unmatched
      * braces.
+     * @implSpec This identical to {@snippet :
+     *     bracePairs(line, new SamePair<>("(", ")"), new SamePair<>("[", "]"))
+     * }
      */
     @NotNull
     @Contract("_ -> new")
     public static BracePairs bracePairs(
             @NotNull String line) {
+        return bracePairs(line, new SamePair<>("(", ")"), new SamePair<>("[", "]"));
+    }
+
+    /**
+     * Finds and returns all pairs of indices representing the positions of matching
+     * opening and closing braces in the given string, using the specified {@code allBraces}
+     * pairs. Each pair consists of the starting index of an opening brace and the
+     * starting index of its corresponding closing brace (ignoring braces inside quotes).
+     *
+     * @param line      The input string to search for brace pairs.
+     * @param allBraces Varargs of {@link SamePair} instances where the first element is the
+     *                  opening brace and the second element is the closing brace.
+     * @return A {@link BracePairs} object containing:
+     * <ul>
+     *     <li>{@code closedPairs} — pairs of indices representing the start of matching opening and closing braces.</li>
+     *     <li>{@code unclosedBraces} — pairs of index and opening brace string for unmatched opening braces.</li>
+     *     <li>{@code danglingClose} — pairs of index and closing brace string for unmatched closing braces.</li>
+     * </ul>
+     * @throws IllegalArgumentException If the brace lengths violate the supported length constraints.
+     * @implSpec <ul>
+     *     <li>Only handles braces that are at most 2 characters long (non-blank).</li>
+     *     <li>The opening and closing strings in each {@link SamePair} must have the exact same length.</li>
+     *     <li>Combination brace lengths are not supported: if any pair in {@code allBraces} is 2 characters
+     *     long, any 1-character brace pairs supplied alongside it will not work (as the lookahead window
+     *     uses the global {@code maxLength}).</li>
+     * </ul>
+     */
+    @SafeVarargs
+    @NotNull
+    @Contract("_, _ -> new")
+    public static BracePairs bracePairs(
+            @NotNull String line,
+            @NotNull SamePair<String>... allBraces
+    ) {
+
+        for (SamePair<String> braces : allBraces) {
+            if (
+                    (braces.getFirst().length() != braces.getSecond().length())
+                            && (braces.getFirst().isBlank() || braces.getFirst().length() > 2)
+            ) throw new IllegalArgumentException("Only accepts lengths of 2.");
+        }
+
+        int maxLength = Arrays.stream(allBraces)
+                .mapToInt(s -> s.getFirst().length())
+                .max()
+                .orElse(1);
+
         ArrayList<SamePair<Integer>> finalArr = new ArrayList<>();
-        ArrayList<Pair<Integer, Character>> stack = new ArrayList<>();
-        ArrayList<Pair<Integer, Character>> danglingclose = new ArrayList<>();
+        ArrayList<Pair<Integer, String>> stack = new ArrayList<>();
+        ArrayList<Pair<Integer, String>> danglingclose = new ArrayList<>();
+
+        // just to make it easier
+        // it cannot handle "Combination" braces
+        // if one of the braces are 2 length, then 1 length braces cannot be handled.
 
         for (int i = 0; i < line.length(); i++) {
             char c = line.charAt(i);
-            if ((c == '[' || c == '(') && Validate.isOpInQuotePair(line, i) == -1)
-                stack.add(new Pair<>(i, c));
+            char next = maxLength > 1 && i < line.length() - 1? line.charAt(i + 1) : Character.MIN_VALUE;
 
-            if ((c == ']' || c == ')') && Validate.isOpInQuotePair(line, i) == -1) {
+            String brace = Character.toString(c) + (next == Character.MIN_VALUE ? "" : next);
+
+            if (
+                    Arrays.stream(allBraces).reduce(
+                            false,
+                            (s1, s2) ->
+                                s1 || brace.equals(s2.getFirst()),
+                            (s1, s2) -> s1 || s2
+                    ) && Validate.isOpInQuotePair(line, i) == -1
+            )
+                stack.add(new Pair<>(i, brace));
+
+            if (
+                    Arrays.stream(allBraces).reduce(
+                            false,
+                            (b, s2) ->
+                                    b || brace.equals(s2.getSecond()),
+                            (s1, s2) -> s1 || s2
+                    ) && Validate.isOpInQuotePair(line, i) == -1
+            ) {
                 if (stack.isEmpty()) {
-                    danglingclose.add(new Pair<>(i, c));
+                    danglingclose.add(new Pair<>(i, brace));
                     continue;
                 }
-                Pair<Integer, Character> t = stack.getLast();
-                if ((t.getSecond() == '[' && c == ']') || (t.getSecond() == '(' && c == ')')) {
+                Pair<Integer, String> t = stack.getLast();
+
+                if (
+                        Arrays.stream(allBraces).reduce(
+                                false,
+                                (b, s2) ->
+                                        b || ( t.getSecond().equals(s2.getFirst()) && brace.equals(s2.getSecond()) ),
+                                (s1, s2) -> s1 || s2
+                        )
+                ) {
                     finalArr.add(new SamePair<>(t.getFirst(), i));
                     stack.removeLast();
                 }
@@ -429,7 +510,6 @@ public final class Find {
 
         return new BracePairs(finalArr, stack, danglingclose);
     }
-
 
 
     /**

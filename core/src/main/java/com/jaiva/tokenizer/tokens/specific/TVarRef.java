@@ -6,6 +6,8 @@ import com.jaiva.tokenizer.tokens.TReference;
 import com.jaiva.tokenizer.tokens.Token;
 import com.jaiva.utils.Find;
 import io.github.yetnt.utils.tuple.Pair;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Represents a variable reference such as {@code name} or {@code age} or
@@ -19,7 +21,7 @@ public final class TVarRef extends TokenDefault<TVarRef> implements TReference {
      * retrns a function, or another function that returns a function or any other
      * case like that.
      */
-    public Object varName;
+    private Object varName;
     /**
      * The index of the variable reference.
      * <p>
@@ -27,16 +29,16 @@ public final class TVarRef extends TokenDefault<TVarRef> implements TReference {
      * retrns a function, or another function that returns a function or any other
      * case like that.
      */
-    public Object index = null;
+    private final Object index;
     /**
      * Indicates whether the variable reference is a length call.
      */
-    private boolean getLength = false;
+    private final boolean getLength;
     /**
      * Indicates whether the function call spreads an array as arguments.
      */
-    private boolean spreadArr = false;
-    private int lineageIndexAmount = 0;
+    private final boolean spreadArr;
+    private final int lineageIndexAmount;
 
     /**
      * Constructor for TVarRef
@@ -45,19 +47,23 @@ public final class TVarRef extends TokenDefault<TVarRef> implements TReference {
      * @param ln   The line number.
      */
     public TVarRef(Object name, int ln, boolean getLength, boolean spreadArr) throws JaivaException {
+        int lineageIndexAmount1;
         super("TVarRef", ln);
+        lineageIndexAmount1 = 0;
         if (name instanceof String n) {
             n = n.endsWith(Chars.LENGTH_CHAR + "") ? n.substring(0, n.length() - 1) : n;
             if (n.endsWith(Chars.SPREAD))
                 n = n.substring(0, n.length() - Chars.SPREAD.length());
             if (n.startsWith(String.valueOf(Chars.SYMBOL_LINEAGE))) {
                 Pair<String, Integer> nam = Find.countAndTruncateStart(n, String.valueOf(Chars.SYMBOL_LINEAGE));
-                this.lineageIndexAmount = nam.getSecond();
+                lineageIndexAmount1 = nam.getSecond();
                 n = nam.getFirst();
             }
             this.varName = n;
         } else
             this.varName = name;
+        this.lineageIndexAmount = lineageIndexAmount1;
+        index = null;
         this.getLength = getLength;
         this.spreadArr = spreadArr;
         json();
@@ -79,6 +85,8 @@ public final class TVarRef extends TokenDefault<TVarRef> implements TReference {
         else
             this.varName = name;
         this.getLength = getLength;
+        this.spreadArr = false;
+        this.lineageIndexAmount = 0;
         json();
     }
 
@@ -94,6 +102,7 @@ public final class TVarRef extends TokenDefault<TVarRef> implements TReference {
             this.varName = name;
         this.getLength = getLength;
         this.spreadArr = spreadArr;
+        this.lineageIndexAmount = 0;
         json();
     }
 
@@ -110,6 +119,8 @@ public final class TVarRef extends TokenDefault<TVarRef> implements TReference {
      *
      * @return {@link Token} with a T value of {@link TVarRef}
      */
+    @NotNull
+    @Contract("->new")
     public Token<TVarRef> toToken() {
         return new Token<>(this);
     }
@@ -127,5 +138,13 @@ public final class TVarRef extends TokenDefault<TVarRef> implements TReference {
     @Override
     public int getLineageIndexAmount() {
         return lineageIndexAmount;
+    }
+
+    public Object getVarName() {
+        return varName;
+    }
+
+    public Object getIndex() {
+        return index;
     }
 }

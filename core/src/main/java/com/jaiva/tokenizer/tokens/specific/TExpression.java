@@ -9,6 +9,9 @@ import com.jaiva.tokenizer.tokens.Token;
 import com.jaiva.utils.Find;
 import com.jaiva.utils.cd.ContextDispatcher;
 import com.jaiva.utils.generic.LeastImportantOperator;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Represents a statement such as {@code 10 + 1} or {@code true && false}
@@ -23,11 +26,11 @@ public final class TExpression extends TokenDefault<TExpression> implements TAto
      * retrns a function, or another function that returns a function or any other
      * case like that.
      */
-    public Object lHandSide = "null";
+    private Object lHandSide = "null";
     /**
      * The operator of the statement.
      */
-    public String op;
+    private String op;
     /**
      * The right hand side of the statement.
      * <p>
@@ -35,16 +38,16 @@ public final class TExpression extends TokenDefault<TExpression> implements TAto
      * retrns a function, or another function that returns a function or any other
      * case like that.
      */
-    public Object rHandSide = "null";
+    private Object rHandSide = "null";
     /**
      * The statement as a string.
      */
-    public String statement;
+    private String statement;
     /**
      * 0 = boolean logic |
      * 1 = int arithmetic
      */
-    public int statementType;
+    private int statementType;
 
     /**
      * Constructor for TExpression
@@ -69,11 +72,11 @@ public final class TExpression extends TokenDefault<TExpression> implements TAto
                             && statement.op.equals("?")
             ){
                 if (expr.lHandSide == null && expr.op.equals("=")) {
-                    statement.rHandSide = Token.voidValue(statement.lineNumber);
+                    statement.rHandSide = Token.voidValue(statement.getLineNumber());
                     statement.op = "!=";
                 }
             } else if (statement.rHandSide == null && statement.op.equals("?")) {
-                statement.rHandSide = Token.voidValue(statement.lineNumber);
+                statement.rHandSide = Token.voidValue(statement.getLineNumber());
                 statement.op = "=";
             } else if (statement.lHandSide == null && statement.op.equals("-")) {
                 // turns a statement like [-rhs] into [-1 * rhs] (since rhs can be anything even if its a number already)
@@ -84,7 +87,7 @@ public final class TExpression extends TokenDefault<TExpression> implements TAto
                 if (statement.rHandSide != null)
                     throw new MalformedSyntaxException(
                             "So like brother. ' means logical NOT. its not supposed to have a right hand side brother.",
-                            statement.lineNumber);
+                            statement.getLineNumber());
                 statement.rHandSide = false;
                 statement.op = "=";
             } else if (statement.op.equals(";")) {
@@ -93,7 +96,7 @@ public final class TExpression extends TokenDefault<TExpression> implements TAto
                     throw new MalformedSyntaxException(
                             "Okay so. ; is actually the opposite of logical NOT. It's an operator. Not a line terminator. "
                             + "How could you possibly think that??",
-                            statement.lineNumber
+                            statement.getLineNumber()
                     );
                 statement.rHandSide = true;
                 statement.op = "=";
@@ -120,6 +123,7 @@ public final class TExpression extends TokenDefault<TExpression> implements TAto
      *
      * @param statement The statement to parse.
      */
+    @Nullable
     public Object parse(String statement, TConfig config) throws JaivaException {
         statement = statement.trim();
 
@@ -128,7 +132,7 @@ public final class TExpression extends TokenDefault<TExpression> implements TAto
         }
         ContextDispatcher d = new ContextDispatcher(statement);
         if (d.getDeligation() == ContextDispatcher.To.PROCESS_CONTENT) {
-            return Token.processContext(statement, lineNumber, config);
+            return Token.processContext(statement, getLineNumber(), config);
         }
         this.statement = statement;
 
@@ -140,7 +144,7 @@ public final class TExpression extends TokenDefault<TExpression> implements TAto
         LeastImportantOperator info = Find.leastImportantOperator(statement);
         if (info.index == -1) {
             // no operator found, so its a single value
-            return Token.processContext(statement, lineNumber, config);
+            return Token.processContext(statement, getLineNumber(), config);
         }
         if (info.op.equals("=") && statement.charAt(info.index - 1) == '!') {
             info.index--;
@@ -155,10 +159,10 @@ public final class TExpression extends TokenDefault<TExpression> implements TAto
             info.op = ">=";
         }
 
-        lHandSide = syntaxSugar(new TExpression(lineNumber).parse(statement.substring(0, info.index).trim(), config));
+        lHandSide = syntaxSugar(new TExpression(getLineNumber()).parse(statement.substring(0, info.index).trim(), config));
         this.op = info.op.trim();
         rHandSide = syntaxSugar(
-                new TExpression(lineNumber).parse(statement.substring(info.index + info.op.length()).trim(), config));
+                new TExpression(getLineNumber()).parse(statement.substring(info.index + info.op.length()).trim(), config));
         statementType = info.tStatementType;
         TExpression expression = ((TExpression) syntaxSugar(this));
         expression.json();
@@ -170,6 +174,8 @@ public final class TExpression extends TokenDefault<TExpression> implements TAto
      *
      * @return {@link Token} with a T value of {@link TExpression}
      */
+    @NotNull
+    @Contract("->new")
     public Token<TExpression> toToken() {
         return new Token<>(this);
     }
@@ -177,5 +183,49 @@ public final class TExpression extends TokenDefault<TExpression> implements TAto
     @Override
     public TFuncCall get() {
         return checkObject(rHandSide);
+    }
+
+    /**
+     * The left hand side of the statement.
+     * <p>
+     * This is an object due to the fact that it might itself be a TVarRef which
+     * retrns a function, or another function that returns a function or any other
+     * case like that.
+     */
+    public Object getlHandSide() {
+        return lHandSide;
+    }
+
+    /**
+     * The operator of the statement.
+     */
+    public String getOp() {
+        return op;
+    }
+
+    /**
+     * The right hand side of the statement.
+     * <p>
+     * This is an object due to the fact that it might itself be a TVarRef which
+     * retrns a function, or another function that returns a function or any other
+     * case like that.
+     */
+    public Object getrHandSide() {
+        return rHandSide;
+    }
+
+    /**
+     * The statement as a string.
+     */
+    public String getStatement() {
+        return statement;
+    }
+
+    /**
+     * 0 = boolean logic |
+     * 1 = int arithmetic
+     */
+    public int getStatementType() {
+        return statementType;
     }
 }

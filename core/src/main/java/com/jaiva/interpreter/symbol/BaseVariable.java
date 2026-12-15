@@ -160,7 +160,7 @@ public class BaseVariable extends Symbol {
                     " some random object instead of an array because it thought" +
                     " that the nonsense you were doing in the colonize loop" +
                     " was array related. But it wasn't. And now we are at a stand" +
-                    " still.", this.token.lineNumber
+                    " still.", this.token.getLineNumber()
             );
         a_set(new ArrayList<>(t), scope);
     }
@@ -248,11 +248,11 @@ public class BaseVariable extends Symbol {
         DefinedVariable var;
         if (arr.size() == 1 && !setArray) {
             if (t instanceof TVarReassign)
-                t = new TUnknownScalar<>(t.name, arr.getFirst(), new ArrayList<>(), t.lineNumber);
+                t = new TUnknownScalar<>(t.getName(), arr.getFirst(), new ArrayList<>(), t.getLineNumber());
             var = new DefinedVariable(name, t, arr.getFirst());
         } else {
             if (t instanceof TVarReassign)
-                t = new TArrayVar(t.name, arr, new ArrayList<>(), t.lineNumber);
+                t = new TArrayVar(t.getName(), arr, new ArrayList<>(), t.getLineNumber());
             var = new DefinedVariable(name, t, arr);
         }
         if (var.containsModifier(DefaultModifiers.CONSTANT)) var.freeze();

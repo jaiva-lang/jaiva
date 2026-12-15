@@ -31,7 +31,7 @@ public class TokTest {
             // and it's first parameter, should contain the exact same stirng.
             // Check if the tokenizer has the string.
             Assertions.assertEquals("Hello World$!",
-                    ((TFuncCall) ((Token) tokens.getLast()).value()).args.get(0),
+                    ((TFuncCall) ((Token) tokens.getLast()).value()).getArgs().get(0),
                     "d_emit did not receive the exact stirng hello world (Token)");
         } catch (Exception e) {
             // catch any other exception that we realistically don't want to catch
@@ -63,14 +63,14 @@ public class TokTest {
                 TImport i = (TImport) tokens.getFirst().value();
 
                 // Line number check
-                Assertions.assertEquals(4, i.lineNumber, "Import is not on line 4");
+                Assertions.assertEquals(4, i.getLineNumber(), "Import is not on line 4");
 
                 // check that it's path contains "debug.jiv"
-                Assertions.assertTrue(i.filePath.contains("debug.jiv"),
+                Assertions.assertTrue(i.getFilePath().contains("debug.jiv"),
                         "Path in TImprot doesn't contain \"debug.jiv\"");
 
                 // No symbols where defined (wildcard import)
-                Assertions.assertTrue(i.symbols.isEmpty(),
+                Assertions.assertTrue(i.getSymbols().isEmpty(),
                         "TImport contains specific symbols when it shouldn't");
             }
 
@@ -81,39 +81,39 @@ public class TokTest {
                         "The second token is not of the TFunction class");
                 TFunction f = (TFunction) tokens.get(1).value();
 
-                Assertions.assertEquals(7, f.lineNumber);
+                Assertions.assertEquals(7, f.getLineNumber());
 
                 // The name should be "F~infinity" with no args.
-                Assertions.assertEquals("F~infinity", f.name, "ImplementedFunction is not \"F~infinity\"");
-                Assertions.assertTrue(f.args.size() == 0 || f.args.getFirst().equals(""),
+                Assertions.assertEquals("F~infinity", f.getName(), "ImplementedFunction is not \"F~infinity\"");
+                Assertions.assertTrue(f.getArgs().size() == 0 || f.getArgs().getFirst().equals(""),
                         "ImplementedFunction was defined with arguments??");
 
                 // function body starts a line 7 and ends at line 9
-                Assertions.assertEquals(7, f.body.lineNumber,
+                Assertions.assertEquals(7, f.getBody().lineNumber,
                         "ImplementedFunction body starts on a different line number other than 7");
-                Assertions.assertEquals(9, f.body.lineNumberEnd,
+                Assertions.assertEquals(9, f.getBody().lineNumberEnd,
                         "ImplementedFunction body ends on a different line number other than 9");
 
                 // It's body should contain 1 token.
-                Assertions.assertEquals(1, f.body.lines.size(),
+                Assertions.assertEquals(1, f.getBody().lines.size(),
                         "ImplementedFunction body contains more or less than 1 token.");
                 // That token should be a TFuncReturn
                 Assertions.assertInstanceOf(TFuncReturn.class,
-                        ((Token) f.body.lines.getFirst()).value(),
+                        ((Token) f.getBody().lines.getFirst()).value(),
                         "First line of function body is not a return statement.");
-                TFuncReturn return1 = (TFuncReturn) ((Token) f.body.lines.getFirst()).value();
+                TFuncReturn return1 = (TFuncReturn) ((Token) f.getBody().lines.getFirst()).value();
                 // This TFuncReturn shold be on line number 8.
-                Assertions.assertEquals(8, return1.lineNumber, "Return statement is not on line 8.");
+                Assertions.assertEquals(8, return1.getLineNumber(), "Return statement is not on line 8.");
 
                 // the return should hold a TVarRef
-                Assertions.assertInstanceOf(TVarRef.class, ((Token) return1.value).value(),
+                Assertions.assertInstanceOf(TVarRef.class, ((Token) return1.getValue()).value(),
                         "Return value is not a variable reference.");
 
-                TVarRef varRef = (TVarRef) ((Token) return1.value).value();
+                TVarRef varRef = (TVarRef) ((Token) return1.getValue()).value();
                 // both the TVarRef and TFuncReturn should be on the same line. Line 8.
-                Assertions.assertEquals(8, varRef.lineNumber, "Variable reference is not on line 8.");
+                Assertions.assertEquals(8, varRef.getLineNumber(), "Variable reference is not on line 8.");
                 // the TVarRef should hold the string in it's varName "infinity"
-                Assertions.assertEquals("infinity", varRef.varName,
+                Assertions.assertEquals("infinity", varRef.getVarName(),
                         "Variable reference does not reference a symbol with the name \"infinity\"");
 
             }
@@ -135,15 +135,15 @@ public class TokTest {
                  * d_emit(infinity(idk - 1, -10 + 3)(true && aowa)(1 / 10)("string things" !=
                  * 10e4))
                  */
-                Assertions.assertEquals(LINE_NUMBER, f.lineNumber,
+                Assertions.assertEquals(LINE_NUMBER, f.getLineNumber(),
                         "d_emit function call is not on line number 14");
-                Assertions.assertEquals("d_emit", f.functionName,
+                Assertions.assertEquals("d_emit", f.getFunctionName(),
                         "d_emit function call is not \"d_emit\"");
-                Assertions.assertEquals(1, f.args.size(),
+                Assertions.assertEquals(1, f.getArgs().size(),
                         "d_emit was given more or less args than expected.");
-                Assertions.assertInstanceOf(TFuncCall.class, ((Token) f.args.getFirst()).value());
+                Assertions.assertInstanceOf(TFuncCall.class, ((Token) f.getArgs().getFirst()).value());
 
-                TFuncCall call4 = (TFuncCall) ((Token) f.args.getFirst()).value();
+                TFuncCall call4 = (TFuncCall) ((Token) f.getArgs().getFirst()).value();
                 // Currently looking at:
                 /*
                  * infinity(idk - 1, -10 + 3)(true && aowa)(1 / 10)("string things" != 10e4)
@@ -151,25 +151,25 @@ public class TokTest {
                  * which means a function who's name is inner TFuncCall,
                  * who's args is a TStatement ("string things" != 10e4)
                  */
-                Assertions.assertEquals(LINE_NUMBER, call4.lineNumber, "Last call, is not on line 14");
-                Assertions.assertEquals(1, call4.args.size(),
+                Assertions.assertEquals(LINE_NUMBER, call4.getLineNumber(), "Last call, is not on line 14");
+                Assertions.assertEquals(1, call4.getArgs().size(),
                         "Last call, has more or less args than 1");
                 Assertions.assertInstanceOf(TExpression.class,
-                        (TExpression) ((Token) call4.args.getFirst()).value(),
+                        (TExpression) ((Token) call4.getArgs().getFirst()).value(),
                         "Last call's arguments is not a TStatement.");
-                TExpression lastCallStatement = (TExpression) ((Token) call4.args.getFirst()).value();
-                Assertions.assertEquals(LINE_NUMBER, lastCallStatement.lineNumber,
+                TExpression lastCallStatement = (TExpression) ((Token) call4.getArgs().getFirst()).value();
+                Assertions.assertEquals(LINE_NUMBER, lastCallStatement.getLineNumber(),
                         "Last call's TStatement is not on line 14");
-                Assertions.assertEquals("!=", lastCallStatement.op,
+                Assertions.assertEquals("!=", lastCallStatement.getOp(),
                         "Last call's TStatement's operator is not !=");
-                Assertions.assertEquals("string things", lastCallStatement.lHandSide,
+                Assertions.assertEquals("string things", lastCallStatement.getlHandSide(),
                         "Last call's TStatement's left hand side is incorrect.");
-                Assertions.assertEquals(10e4, lastCallStatement.rHandSide,
+                Assertions.assertEquals(10e4, lastCallStatement.getrHandSide(),
                         "Last call's TStatement's right hand side is incorrect.");
-                Assertions.assertInstanceOf(TFuncCall.class, ((Token) call4.functionName).value(),
+                Assertions.assertInstanceOf(TFuncCall.class, ((Token) call4.getFunctionName()).value(),
                         "Last call's function name is not a function call.");
 
-                TFuncCall call3 = (TFuncCall) ((Token) call4.functionName).value();
+                TFuncCall call3 = (TFuncCall) ((Token) call4.getFunctionName()).value();
                 // Currently looking at:
                 /*
                  * infinity(idk - 1, -10 + 3)(true && aowa)(1 / 10)
@@ -177,28 +177,28 @@ public class TokTest {
                  * which means a function who's name is inner TFuncCall,
                  * who's args is a TStatement (1 / 10)
                  */
-                Assertions.assertEquals(LINE_NUMBER, call3.lineNumber, "3rd call, is not on line 14");
-                Assertions.assertEquals(1, call3.args.size(), "3rd call, has more or less args than 1");
+                Assertions.assertEquals(LINE_NUMBER, call3.getLineNumber(), "3rd call, is not on line 14");
+                Assertions.assertEquals(1, call3.getArgs().size(), "3rd call, has more or less args than 1");
                 Assertions.assertInstanceOf(TExpression.class,
-                        (TExpression) ((Token) call3.args.getFirst()).value(),
+                        (TExpression) ((Token) call3.getArgs().getFirst()).value(),
                         "3rd call's arguments is not a TStatement.");
-                TExpression call3Statement = (TExpression) ((Token) call3.args.getFirst()).value();
+                TExpression call3Statement = (TExpression) ((Token) call3.getArgs().getFirst()).value();
                 Assertions.assertEquals(LINE_NUMBER,
-                        call3Statement.lineNumber,
+                        call3Statement.getLineNumber(),
                         "3rd call's TStatement is not on line 14");
                 Assertions.assertEquals("/",
-                        call3Statement.op,
+                        call3Statement.getOp(),
                         "3rd call's TStatement's operator is not /");
                 Assertions.assertEquals(1,
-                        call3Statement.lHandSide,
+                        call3Statement.getlHandSide(),
                         "3rd call's TStatement's left hand side is incorrect.");
                 Assertions.assertEquals(10,
-                        call3Statement.rHandSide,
+                        call3Statement.getrHandSide(),
                         "3rd call's TStatement's right hand side is incorrect.");
-                Assertions.assertInstanceOf(TFuncCall.class, ((Token) call3.functionName).value(),
+                Assertions.assertInstanceOf(TFuncCall.class, ((Token) call3.getFunctionName()).value(),
                         "3rd call's function name is not a function call.");
 
-                TFuncCall call2 = (TFuncCall) ((Token) call3.functionName).value();
+                TFuncCall call2 = (TFuncCall) ((Token) call3.getFunctionName()).value();
                 // Currently looking at:
                 /*
                  * infinity(idk - 1, -10 + 3)(true && aowa)
@@ -206,28 +206,28 @@ public class TokTest {
                  * which means a function who's name is inner TFuncCall,
                  * who's args is a TStatement (true && aowa)
                  */
-                Assertions.assertEquals(LINE_NUMBER, call2.lineNumber, "2nd call, is not on line 14");
-                Assertions.assertEquals(1, call2.args.size(), "2nd call, has more or less args than 1");
+                Assertions.assertEquals(LINE_NUMBER, call2.getLineNumber(), "2nd call, is not on line 14");
+                Assertions.assertEquals(1, call2.getArgs().size(), "2nd call, has more or less args than 1");
                 Assertions.assertInstanceOf(TExpression.class,
-                        (TExpression) ((Token) call2.args.getFirst()).value(),
+                        (TExpression) ((Token) call2.getArgs().getFirst()).value(),
                         "2nd call's arguments is not a TStatement.");
-                TExpression call2Statement = (TExpression) ((Token) call2.args.getFirst()).value();
+                TExpression call2Statement = (TExpression) ((Token) call2.getArgs().getFirst()).value();
                 Assertions.assertEquals(LINE_NUMBER,
-                        call2Statement.lineNumber,
+                        call2Statement.getLineNumber(),
                         "2nd call's TStatement is not on line 14");
                 Assertions.assertEquals("&&",
-                        call2Statement.op,
+                        call2Statement.getOp(),
                         "2nd call's TStatement's operator is not &&");
                 Assertions.assertEquals(true,
-                        call2Statement.lHandSide,
+                        call2Statement.getlHandSide(),
                         "2nd call's TStatement's left hand side is incorrect.");
                 Assertions.assertEquals(false,
-                        call2Statement.rHandSide,
+                        call2Statement.getrHandSide(),
                         "2nd call's TStatement's right hand side is incorrect.");
-                Assertions.assertInstanceOf(TFuncCall.class, ((Token) call2.functionName).value(),
+                Assertions.assertInstanceOf(TFuncCall.class, ((Token) call2.getFunctionName()).value(),
                         "2nd call's function name is not a function call.");
 
-                TFuncCall call1 = (TFuncCall) ((Token) call2.functionName).value();
+                TFuncCall call1 = (TFuncCall) ((Token) call2.getFunctionName()).value();
                 // Currently looking at:
                 /*
                  * infinity(idk - 1, -10 + 3)
@@ -237,61 +237,61 @@ public class TokTest {
                  * arg1: idk - 1
                  * arg2: -10 + 3 (Where -10 is itself a TStatement, being 10 * -1)
                  */
-                Assertions.assertEquals(LINE_NUMBER, call1.lineNumber, "First call, is not on line 14");
-                Assertions.assertEquals(2, call1.args.size(),
+                Assertions.assertEquals(LINE_NUMBER, call1.getLineNumber(), "First call, is not on line 14");
+                Assertions.assertEquals(2, call1.getArgs().size(),
                         "First call, has more or less args than 1");
                 Assertions.assertInstanceOf(TExpression.class,
-                        (TExpression) ((Token) call1.args.getFirst()).value(),
+                        (TExpression) ((Token) call1.getArgs().getFirst()).value(),
                         "First call's 1st arg is not a TStatement.");
                 Assertions.assertInstanceOf(TExpression.class,
-                        (TExpression) ((Token) call1.args.getLast()).value(),
+                        (TExpression) ((Token) call1.getArgs().getLast()).value(),
                         "First call's 2nd arg is not a TStatement.");
-                TExpression call1Statement1 = (TExpression) ((Token) call1.args.getFirst()).value();
-                TExpression call1Statement2 = (TExpression) ((Token) call1.args.getLast()).value();
+                TExpression call1Statement1 = (TExpression) ((Token) call1.getArgs().getFirst()).value();
+                TExpression call1Statement2 = (TExpression) ((Token) call1.getArgs().getLast()).value();
 
                 Assertions.assertEquals(LINE_NUMBER,
-                        call1Statement1.lineNumber,
+                        call1Statement1.getLineNumber(),
                         "First call's TStatement (arg1) is not on line 14");
                 Assertions.assertEquals(LINE_NUMBER,
-                        call1Statement2.lineNumber,
+                        call1Statement2.getLineNumber(),
                         "First call's TStatement (arg2) is not on line 14");
                 // ARG 1 CHECKING
                 Assertions.assertEquals("-",
-                        call1Statement1.op,
+                        call1Statement1.getOp(),
                         "First call's TStatement's (arg1) operator is not -");
                 Assertions.assertInstanceOf(TVoidValue.class,
-                        call1Statement1.lHandSide,
+                        call1Statement1.getlHandSide(),
                         "First call's TStatement's (arg1) left hand side is incorrect.");
                 Assertions.assertEquals(1,
-                        call1Statement1.rHandSide,
+                        call1Statement1.getrHandSide(),
                         "First call's TStatement's (arg1) right hand side is incorrect.");
                 // ARG 2 CHECKING
                 Assertions.assertEquals("+",
-                        call1Statement2.op,
+                        call1Statement2.getOp(),
                         "First call's TStatement's (arg2) operator is not -");
                 Assertions.assertInstanceOf(TExpression.class,
-                        ((Token) call1Statement2.lHandSide).value(),
+                        ((Token) call1Statement2.getlHandSide()).value(),
                         "First call's TStatement's (arg2) left hand side is incorrect.");
-                TExpression st2lhs = (TExpression) ((Token) call1Statement2.lHandSide).value();
+                TExpression st2lhs = (TExpression) ((Token) call1Statement2.getlHandSide()).value();
 
                 Assertions.assertEquals(LINE_NUMBER,
-                        st2lhs.lineNumber,
+                        st2lhs.getLineNumber(),
                         "First call's TStatement (arg2) is not on line 14");
                 Assertions.assertEquals("*",
-                        st2lhs.op,
+                        st2lhs.getOp(),
                         "First call's TStatement's (arg2) left hand side's inner operator is not *");
                 Assertions.assertEquals(-1,
-                        st2lhs.lHandSide,
+                        st2lhs.getlHandSide(),
                         "First call's TStatement's (arg2) left hand side's lhs is incorrect.");
                 Assertions.assertEquals(10,
-                        st2lhs.rHandSide,
+                        st2lhs.getrHandSide(),
                         "First call's TStatement's (arg2) right hand side's rhs is incorrect.");
 
                 Assertions.assertEquals(3,
-                        call1Statement2.rHandSide,
+                        call1Statement2.getrHandSide(),
                         "First call's TStatement's (arg2) right hand side is incorrect.");
 
-                Assertions.assertEquals("infinity", call1.functionName,
+                Assertions.assertEquals("infinity", call1.getFunctionName(),
                         "First call's function name is not a function call.");
             }
 
@@ -320,16 +320,16 @@ public class TokTest {
             TImport import1 = (TImport) tokens.getFirst().value();
             TImport import2 = (TImport) tokens.get(1).value();
 
-            Assertions.assertEquals(1, import1.lineNumber, "First import is on the wrong line.");
-            Assertions.assertTrue(import1.filePath.contains("math.jiv"),
+            Assertions.assertEquals(1, import1.getLineNumber(), "First import is on the wrong line.");
+            Assertions.assertTrue(import1.getFilePath().contains("math.jiv"),
                     "Second import doesnt contain math.jiv in its path");
-            Assertions.assertEquals(new ArrayList<>(Arrays.asList("m_pi", "m_sqrt")), import1.symbols,
+            Assertions.assertEquals(new ArrayList<>(Arrays.asList("m_pi", "m_sqrt")), import1.getSymbols(),
                     "Second import does not import the correct symbols");
 
-            Assertions.assertEquals(2, import2.lineNumber, "Last import is on the wrong line.");
-            Assertions.assertTrue(import2.filePath.contains("debug.jiv"),
+            Assertions.assertEquals(2, import2.getLineNumber(), "Last import is on the wrong line.");
+            Assertions.assertTrue(import2.getFilePath().contains("debug.jiv"),
                     "Third import doesnt contain debug.jiv");
-            Assertions.assertEquals(new ArrayList<>(), import2.symbols,
+            Assertions.assertEquals(new ArrayList<>(), import2.getSymbols(),
                     "Third import imports symbols when it should be a wildcard import.");
 
             // Last token should be a TFuncCall
@@ -337,12 +337,12 @@ public class TokTest {
                     "Last toke is not a TFuncCall");
             // on line 7
             TFuncCall tFuncCall = (TFuncCall) tokens.getLast().value();
-            Assertions.assertEquals(4, tFuncCall.lineNumber, "TFuncCall is not on line 4");
-            Assertions.assertEquals("d_emit", tFuncCall.functionName, "ImplementedFunction call is not d_emit");
+            Assertions.assertEquals(4, tFuncCall.getLineNumber(), "TFuncCall is not on line 4");
+            Assertions.assertEquals("d_emit", tFuncCall.getFunctionName(), "ImplementedFunction call is not d_emit");
 
             ArrayList<String> values = new ArrayList<>(
                     Arrays.asList("m_pi", "m_sqrt"));
-            ArrayList<Object> arr = tFuncCall.args;
+            ArrayList<Object> arr = tFuncCall.getArgs();
 
 
             // Check against each value in the array.
@@ -352,17 +352,17 @@ public class TokTest {
                 Assertions.assertInstanceOf(TVarRef.class, ((Token<?>) v).value(),
                         v + " is not a TVarRef");
                 TVarRef varRef = (TVarRef) ((Token<?>) v).value();
-                Assertions.assertEquals(4, varRef.lineNumber,
-                        "TVarRef in arr array (" + varRef.varName + ") is not on line 4.");
-                Assertions.assertEquals(values.get(i), varRef.varName,
-                        "TVarRef in arr array (" + varRef.varName
+                Assertions.assertEquals(4, varRef.getLineNumber(),
+                        "TVarRef in arr array (" + varRef.getVarName() + ") is not on line 4.");
+                Assertions.assertEquals(values.get(i), varRef.getVarName(),
+                        "TVarRef in arr array (" + varRef.getVarName()
                                 + ") does not refer to it's expected value "
                                 + values.get(i));
-                Assertions.assertNull(varRef.index,
-                        "TVarRef in arr array (" + varRef.varName
+                Assertions.assertNull(varRef.getIndex(),
+                        "TVarRef in arr array (" + varRef.getVarName()
                                 + ") contains an index when it shouldnt");
                 Assertions.assertFalse(varRef.getLength(),
-                        "TVarRef in arr array (" + varRef.varName
+                        "TVarRef in arr array (" + varRef.getVarName()
                                 + ") has a length boolea when it shouldnt");
             }
 
@@ -389,13 +389,13 @@ public class TokTest {
             TIfStatement ifStatement = (TIfStatement) tokens.getFirst().value();
 
             // Assert only 2 lines within the TStatement
-            Assertions.assertEquals(2, ifStatement.body.lines.size(), "If statement contains too many or too little tokens.");
+            Assertions.assertEquals(2, ifStatement.getBody().lines.size(), "If statement contains too many or too little tokens.");
 
-            ArrayList<Token<?>> ifStatementBody = ifStatement.body.lines;
+            ArrayList<Token<?>> ifStatementBody = ifStatement.getBody().lines;
 
             // In this test we don't care what the tokens exactly are, we care of the line number.
-            Assertions.assertEquals(17, ifStatementBody.getFirst().value().lineNumber, "First token is not on line numebr 17");
-            Assertions.assertEquals(20, ifStatementBody.getLast().value().lineNumber, "Last token is not on line numebr 20");
+            Assertions.assertEquals(17, ifStatementBody.getFirst().value().getLineNumber(), "First token is not on line numebr 17");
+            Assertions.assertEquals(20, ifStatementBody.getLast().value().getLineNumber(), "Last token is not on line numebr 20");
         } catch (Exception e) {
             // catch any other exception that we realistically don't want to catch
             Assertions.fail("Exception thrown: " + e.getMessage(), e);

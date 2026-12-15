@@ -244,16 +244,16 @@ public class BaseLibrary {
                 .findFirst();
         if (symEntry.isPresent()) {
             TokenDefault<?> token = symEntry.get().getValue().getValue().token;
-            if (!(token.tooltip instanceof JDoc doc)) {
+            if (!(token.getTooltip() instanceof JDoc doc)) {
                 throw new LibraryMetadataException(
                         "\"" + str + "\" symbol does not contain usable documentation",
-                        token.lineNumber
+                        token.getLineNumber()
                 );
             }
             if (doc.getDescription().isEmpty()) {
                 throw new LibraryMetadataException(
                         "\"" + str + "\" symbol's description is empty.",
-                        token.lineNumber
+                        token.getLineNumber()
                 );
             }
             return Optional.of(doc.getDescription().trim());

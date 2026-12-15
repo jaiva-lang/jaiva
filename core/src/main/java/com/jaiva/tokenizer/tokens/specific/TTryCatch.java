@@ -4,6 +4,8 @@ import com.jaiva.errors.JaivaException;
 import com.jaiva.tokenizer.tokens.metadata.CodeRegion;
 import com.jaiva.tokenizer.tokens.TConstruct;
 import com.jaiva.tokenizer.tokens.Token;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,11 +18,11 @@ public final class TTryCatch extends TokenDefault<TTryCatch> implements TConstru
     /**
      * The try block of the try-catch statement.
      */
-    public CodeRegion tryBlock;
+    private final CodeRegion tryBlock;
     /**
      * The catch block of the try-catch statement.
      */
-    public CodeRegion catchBlock;
+    private CodeRegion catchBlock;
 
     /**
      * Constructor for TTryCatchStatement
@@ -54,6 +56,8 @@ public final class TTryCatch extends TokenDefault<TTryCatch> implements TConstru
      *
      * @return {@link Token} with a T value of {@link TTryCatch}
      */
+    @NotNull
+    @Contract("->new")
     public Token<TTryCatch> toToken() {
         return new Token<>(this);
     }
@@ -62,4 +66,13 @@ public final class TTryCatch extends TokenDefault<TTryCatch> implements TConstru
     public ArrayList<CodeRegion> getCodeBlocks() {
         return new ArrayList<>(List.of(tryBlock, catchBlock));
     }
+
+    public CodeRegion getTryBlock() {
+        return tryBlock;
+    }
+
+    public CodeRegion getCatchBlock() {
+        return catchBlock;
+    }
+
 }

@@ -536,8 +536,8 @@ public final class Tokenizer {
                     } else {
                         Object object = Token.dispatchContext(parts[1], lineNumber, config);
                         if (object instanceof Token<?>(TokenDefault<?> g)) {
-                            if (g.name.equals("TStatement")) {
-                                return ((TExpression) g).statementType == 0
+                            if (g.getName().equals("TStatement")) {
+                                return ((TExpression) g).getStatementType() == 0
                                         ? new TBooleanVar(name, object,
                                         def.getSecond(), lineNumber).toToken()
                                         : new TNumberVar(name, object, def.getSecond(), lineNumber).toToken();
@@ -854,7 +854,7 @@ public final class Tokenizer {
                     }
                     case Token<?> token -> {
                         TokenDefault<?> t = token.value();
-                        t.tooltip = comment != null ? comment : t.tooltip;
+                        t.setTooltip(comment != null ? comment : t.getTooltip());
 
                         if (comment != null
                                 && ((t instanceof TArrayVar) || (t instanceof TUnknownScalar)
@@ -1127,15 +1127,15 @@ public final class Tokenizer {
     }
 
     public static void jdoc(@NotNull TokenDefault<?> t, @NotNull String comment) throws JaivaException {
-        JDoc doc = new JDoc(t.lineNumber, comment.trim());
-        t.tooltip = doc;
-        t.json.removeKey("toolTip");
-        t.json.set("toolTip", doc);
+        JDoc doc = new JDoc(t.getLineNumber(), comment.trim());
+        t.setTooltip(doc);
+        t.getJson().removeKey("toolTip");
+        t.getJson().set("toolTip", doc);
         if (t instanceof TUnknownScalar<?,?> unks) {
-            Object value = unks.value;
+            Object value = unks.getValue();
             if (value instanceof TLambda lam) {
-                lam.tooltip = doc;
-                lam.json.set("toolTip", doc);
+                lam.setTooltip(doc);
+                lam.getJson().set("toolTip", doc);
             }
         }
     }

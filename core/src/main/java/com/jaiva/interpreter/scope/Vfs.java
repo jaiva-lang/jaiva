@@ -128,16 +128,16 @@ public final class Vfs extends LinkedHashMap<String, MapValue> {
         tokens.forEach(token -> {
             if (token.value() instanceof TSymbol) {
                 TokenDefault<?> t = token.value();
-                if (t.exportSymbol) {
+                if (t.isExportSymbol()) {
                     if (t instanceof TFunction func) {
-                        String name = func.name.substring(2);
+                        String name = func.getName().substring(2);
                         vfs.put(name, BaseFunction.createFunction(name, func));
                     } else if (t instanceof TUnknownScalar<?, ?> scalar) {
-                        vfs.put(scalar.name, new BaseVariable(scalar.name, scalar, scalar.value));
+                        vfs.put(scalar.getName(), new BaseVariable(scalar.getName(), scalar, scalar.getValue()));
                     } else {
                         // can only be TArrayVar now
                         TArrayVar var = (TArrayVar) t;
-                        vfs.put(t.name, new BaseVariable(t.name, t, var.contents));
+                        vfs.put(t.getName(), new BaseVariable(t.getName(), t, var.getContents()));
                     }
                 }
             }

@@ -5,18 +5,22 @@ import com.jaiva.tokenizer.Convertible;
 import com.jaiva.tokenizer.NewJson;
 import com.jaiva.tokenizer.jdoc.JDoc;
 import com.jaiva.tokenizer.tokens.Token;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * TokenDefault class is a default implementation of all the other
  * subclasses/tokens defined in {@link Token}
  */
-public sealed class TokenDefault<T extends TokenDefault<T>> implements Convertible
+public abstract sealed class TokenDefault<T extends TokenDefault<T>> implements Convertible
         permits TArrayVar, TDocsComment, TExpression, TExtendParams,
         TForLoop, TFuncCall, TFuncReturn, TFunction, TIfStatement, TImport, TLoopControl,
-        TTernary, TThrowError, TTryCatch, TUnknownScalar, TVarReassign, TVarRef, TVoidValue, TWhileLoop {
-    public Token<T> toToken() {
-        return null;
-    }
+        TTernary, TThrowError, TTryCatch, TUnknownScalar, TVarReassign, TVarRef, TVoidValue, TWhileLoop,
+        TSnippetString {
+
+    @NotNull
+    @Contract("->new")
+    public abstract Token<T> toToken();
 
     /**
      * The name of the token.
@@ -24,23 +28,23 @@ public sealed class TokenDefault<T extends TokenDefault<T>> implements Convertib
      * If the token is one that doesnt have a definitive name, such as an if
      * statement, it will be the token class name.
      */
-    public String name = "";
+    private final String name;
     /**
      * The tooltip or description of the token.
      */
-    public Object tooltip = "Jaiva Construct";
+    private Object tooltip = "Jaiva Construct";
     /**
      * The line number associated with the token.
      */
-    public int lineNumber;
+    private final int lineNumber;
     /**
      * The JSON representation of the token.
      */
-    public NewJson json;
+    protected final NewJson json;
     /**
      * Boolean to check if the token is a symbol that can be exported.
      */
-    public boolean exportSymbol = false;
+    private boolean exportSymbol = false;
 
     private Object fileOrigin;
     /**
@@ -51,8 +55,8 @@ public sealed class TokenDefault<T extends TokenDefault<T>> implements Convertib
      */
     public TokenDefault(String name, int line) {
         this.name = name;
-        this.lineNumber = line;
-        this.json = new NewJson(false, name, getClass().getSimpleName(), line, tooltip);
+        lineNumber = line;
+        json = new NewJson(false, name, getClass().getSimpleName(), line, getTooltip());
     }
 
     /**
@@ -64,9 +68,9 @@ public sealed class TokenDefault<T extends TokenDefault<T>> implements Convertib
      */
     public TokenDefault(boolean exportSymbol, String name, int line) {
         this.name = name;
-        this.lineNumber = line;
+        lineNumber = line;
         this.exportSymbol = exportSymbol;
-        this.json = new NewJson(exportSymbol, name, getClass().getSimpleName(), line, tooltip);
+        json = new NewJson(exportSymbol, name, getClass().getSimpleName(), line, getTooltip());
     }
 
     /**
@@ -78,9 +82,9 @@ public sealed class TokenDefault<T extends TokenDefault<T>> implements Convertib
      */
     public TokenDefault(String name, int line, JDoc tt) {
         this.name = name;
-        this.lineNumber = line;
-        this.tooltip = tt;
-        this.json = new NewJson(false, name, getClass().getSimpleName(), line, tt);
+        lineNumber = line;
+        tooltip = tt;
+        json = new NewJson(false, name, getClass().getSimpleName(), line, tt);
     }
 
     /**
@@ -102,10 +106,53 @@ public sealed class TokenDefault<T extends TokenDefault<T>> implements Convertib
         this.fileOrigin = fileOrigin;
     }
 
-    public void json() throws JaivaException {}
+    public abstract void json() throws JaivaException;
 
     @Override
     public TokenDefault<T> clone() throws CloneNotSupportedException {
         return (TokenDefault<T>) super.clone();
     }
+
+    /**
+     * The name of the token.
+     * <p>
+     * If the token is one that doesnt have a definitive name, such as an if
+     * statement, it will be the token class name.
+     */
+    public String getName() {
+        return name;
+    }
+
+    /**
+     * The tooltip or description of the token.
+     */
+    public Object getTooltip() {
+        return tooltip;
+    }
+
+    public void setTooltip(Object tooltip) {
+        this.tooltip = tooltip;
+    }
+
+    /**
+     * The line number associated with the token.
+     */
+    public int getLineNumber() {
+        return lineNumber;
+    }
+
+    /**
+     * The JSON representation of the token.
+     */
+    public NewJson getJson() {
+        return json;
+    }
+
+    /**
+     * Boolean to check if the token is a symbol that can be exported.
+     */
+    public boolean isExportSymbol() {
+        return exportSymbol;
+    }
+
 }

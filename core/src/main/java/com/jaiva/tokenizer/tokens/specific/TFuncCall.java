@@ -7,6 +7,8 @@ import com.jaiva.tokenizer.tokens.TReference;
 import com.jaiva.tokenizer.tokens.Token;
 import com.jaiva.utils.Find;
 import io.github.yetnt.utils.tuple.Pair;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 
@@ -23,24 +25,24 @@ public final class TFuncCall extends TokenDefault<TFuncCall> implements TReferen
      * retrns a function, or another function that returns a function or any other
      * case like that.
      */
-    public Object functionName;
+    private final Object functionName;
     /**
      * The arguments of the function call.
      * <p>
      * This is an arraylist of objects which can be a TStatement, TFuncCall,
      * TVarRef, or a primitive type.
      */
-    public ArrayList<Object> args; // can be a TStatement, TFuncCall, TVarRef, or a primitive type
+    private final ArrayList<Object> args; // can be a TStatement, TFuncCall, TVarRef, or a primitive type
     /**
      * Indicates whether the function call is a length call.
      */
-    private boolean getLength = false;
+    private final boolean getLength;
     /**
      * Indicates whether the function call spreads an array as arguments.
      */
-    private boolean spreadArr = false;
+    private boolean spreadArr;
     private String originalCall;
-    private int lineageIndexAmount;
+    private final int lineageIndexAmount;
 
     /**
      * Constructor for TFuncCall
@@ -57,10 +59,13 @@ public final class TFuncCall extends TokenDefault<TFuncCall> implements TReferen
             Pair<String, Integer> name2 = Find.countAndTruncateStart(n, String.valueOf(Chars.SYMBOL_LINEAGE));
             this.lineageIndexAmount = name2.getSecond();
             this.functionName = name2.getFirst();
-        } else
+        } else {
             this.functionName = name;
+            this.lineageIndexAmount = 0;
+        }
         this.args = args;
         this.getLength = getL;
+        this.spreadArr = false;
         json();
     }
 
@@ -98,6 +103,8 @@ public final class TFuncCall extends TokenDefault<TFuncCall> implements TReferen
      *
      * @return {@link Token} with a T value of {@link TFuncCall}
      */
+    @NotNull
+    @Contract("->new")
     public Token<TFuncCall> toToken() {
         return new Token<>(this);
     }
@@ -125,5 +132,13 @@ public final class TFuncCall extends TokenDefault<TFuncCall> implements TReferen
     @Override
     public int getLineageIndexAmount() {
         return lineageIndexAmount;
+    }
+
+    public Object getFunctionName() {
+        return functionName;
+    }
+
+    public ArrayList<Object> getArgs() {
+        return args;
     }
 }

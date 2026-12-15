@@ -3,6 +3,8 @@ package com.jaiva.tokenizer.tokens.specific;
 import com.jaiva.errors.JaivaException;
 import com.jaiva.tokenizer.tokens.TStatement;
 import com.jaiva.tokenizer.tokens.Token;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 
@@ -18,20 +20,20 @@ public final class TImport extends TokenDefault<TImport> implements TStatement {
      * <p>
      * If true, the import is considered a library import.
      */
-    public boolean isLib = false;
+    private final boolean isLib;
     /**
      * The import file path.
      */
-    public String filePath;
+    private final String filePath;
     /**
      * Specified files name without any folders
      */
-    public String fileName;
+    private final String fileName;
     /**
      * The imported symbols. This arraylist may be empty if no symbols are imported
      * specifically.
      */
-    public ArrayList<String> symbols = new ArrayList<>();
+    private final ArrayList<String> symbols = new ArrayList<>();
 
     /**
      * Constructor for TImport
@@ -79,7 +81,25 @@ public final class TImport extends TokenDefault<TImport> implements TStatement {
      *
      * @return {@link Token} with a T value of {@link TImport}
      */
+    @NotNull
+    @Contract("->new")
     public Token<TImport> toToken() {
         return new Token<>(this);
+    }
+
+    public boolean isLib() {
+        return isLib;
+    }
+
+    public String getFilePath() {
+        return filePath;
+    }
+
+    public String getFileName() {
+        return fileName;
+    }
+
+    public ArrayList<String> getSymbols() {
+        return symbols;
     }
 }

@@ -4,6 +4,8 @@ import com.jaiva.errors.JaivaException;
 import com.jaiva.tokenizer.tokens.TParamsExtendable;
 import com.jaiva.tokenizer.tokens.TStatement;
 import com.jaiva.tokenizer.tokens.Token;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Represents a function return which can only be defined in a function (Duh)
@@ -13,7 +15,7 @@ public final class TFuncReturn extends TokenDefault<TFuncReturn> implements TSta
     /**
      * The value which the function should return.
      */
-    public Object value;
+    private final Object value;
 
     /**
      * Constructor for TFuncReturn
@@ -36,6 +38,8 @@ public final class TFuncReturn extends TokenDefault<TFuncReturn> implements TSta
      *
      * @return {@link Token} with a T value of {@link TFuncReturn}
      */
+    @NotNull
+    @Contract("->new")
     public Token<TFuncReturn> toToken() {
         return new Token<>(this);
     }
@@ -43,5 +47,9 @@ public final class TFuncReturn extends TokenDefault<TFuncReturn> implements TSta
     @Override
     public TFuncCall get() {
         return checkObject(value);
+    }
+
+    public Object getValue() {
+        return value;
     }
 }

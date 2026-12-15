@@ -45,10 +45,10 @@ public sealed class DefinedFunction extends BaseFunction permits LinkedFunction,
         // this DefinedFunction, contains a TFunction where we need to check the params
         // so we can make name value pairs.
 //        checkParams(callProperties.toCheckParams());
-        ArrayList<FunctionArg> params = ((TFunction) this.token).args;
+        ArrayList<FunctionArg> params = ((TFunction) this.token).getArgs();
 //        ArrayList<String> paramNames = ((TFunction) this.token).args.stream().map(FunctionArg::getName).collect(Collectors.toCollection(ArrayList::new));
         Vfs newVfs = callProperties.scope().getVfs().clone();
-        if (((TFunction) this.token).varArgs) {
+        if (((TFunction) this.token).isVarArgs()) {
             ArrayList<Object> varArgsArr = new ArrayList<>();
             // below if because a single null param is, not supposed to be even possible, but here we are.
             if (!callProperties.params().isEmpty())
@@ -85,12 +85,12 @@ public sealed class DefinedFunction extends BaseFunction permits LinkedFunction,
                     if (value instanceof TLambda) wrappedValue = Primitives.toPrimitive(value, false, callProperties.config(), callProperties.scope());
                     else if (value instanceof BaseFunction f) wrappedValue = f;
                     if ((value instanceof Token<?> && ((Token<?>) value).value() instanceof TVarRef tVarRef)) {
-                        MapValue v = callProperties.scope().getVfs().get(tVarRef.varName);
+                        MapValue v = callProperties.scope().getVfs().get(tVarRef.getVarName());
                         if (v == null)
                             throw new UnknownVariableException(callProperties.scope(), tVarRef);
                         if (!(v.getValue() instanceof BaseFunction))
                             throw new WtfAreYouDoingException(callProperties.scope(), v.getValue(), BaseFunction.class,
-                                    tVarRef.lineNumber);
+                                    tVarRef.getLineNumber());
                         wrappedValue = v.getValue();
                     } else if (!(value instanceof BaseFunction))
                         throw new WtfAreYouDoingException(callProperties.scope(), value, BaseFunction.class,
@@ -129,7 +129,7 @@ public sealed class DefinedFunction extends BaseFunction permits LinkedFunction,
                 newVfs.put(name.replace("F~", "").replace("V~", ""), (Symbol) wrappedValue);
             }
         }
-        Object t = Interpreter.interpret(((TFunction) this.token).body.lines,
+        Object t = Interpreter.interpret(((TFunction) this.token).getBody().lines,
                 new Scope(Context.FUNCTION, token, callProperties.scope(), newVfs), callProperties.config());
         if (t instanceof ThrowIfGlobalContext) {
             return ((ThrowIfGlobalContext) t).c;
@@ -154,8 +154,8 @@ public sealed class DefinedFunction extends BaseFunction permits LinkedFunction,
     @Contract("_, _, _ -> new")
     private BaseVariable createScalarOrArr(String name, Object value, TFuncCall tFuncCall, FunctionArg arg) throws JaivaException {
         return BaseVariable.create(name,
-                value instanceof ArrayList ? new TArrayVar(name, (ArrayList) value, arg.getModifiers(), tFuncCall.lineNumber)
-                        : new TUnknownScalar(name, value, arg.getModifiers(), tFuncCall.lineNumber),
+                value instanceof ArrayList ? new TArrayVar(name, (ArrayList) value, arg.getModifiers(), tFuncCall.getLineNumber())
+                        : new TUnknownScalar(name, value, arg.getModifiers(), tFuncCall.getLineNumber()),
                 value instanceof ArrayList ? (ArrayList) value : new ArrayList<>(Collections.singletonList(value)),
                 value instanceof ArrayList);
     }

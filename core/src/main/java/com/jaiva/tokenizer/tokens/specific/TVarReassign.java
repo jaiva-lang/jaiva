@@ -5,6 +5,8 @@ import com.jaiva.tokenizer.tokens.THasModifiers;
 import com.jaiva.tokenizer.tokens.TParamsExtendable;
 import com.jaiva.tokenizer.tokens.TStatement;
 import com.jaiva.tokenizer.tokens.Token;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 
@@ -17,8 +19,8 @@ public final class TVarReassign extends TokenDefault<TVarReassign> implements TS
     /**
      * The new value of the variable.
      */
-    public Object newValue;
-    private ArrayList<String> newModifiers = new ArrayList<>();
+    private final Object newValue;
+    private final ArrayList<String> newModifiers;
 
     /**
      * Constructor for TVarReassign
@@ -44,6 +46,7 @@ public final class TVarReassign extends TokenDefault<TVarReassign> implements TS
     public TVarReassign(Object name, Object value, int ln) throws JaivaException {
         super((String)name, ln);
         this.newValue = value;
+        this.newModifiers = new ArrayList<>();
         json();
     }
 
@@ -57,6 +60,8 @@ public final class TVarReassign extends TokenDefault<TVarReassign> implements TS
      *
      * @return {@link Token} with a T value of {@link TVarReassign}
      */
+    @NotNull
+    @Contract("->new")
     public Token<TVarReassign> toToken() {
         return new Token<>(this);
     }
@@ -75,4 +80,9 @@ public final class TVarReassign extends TokenDefault<TVarReassign> implements TS
     public ArrayList<String> getModifiers() {
         return getNewModifiers();
     }
+
+    public Object getNewValue() {
+        return newValue;
+    }
+
 }

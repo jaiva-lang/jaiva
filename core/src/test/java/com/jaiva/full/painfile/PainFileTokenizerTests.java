@@ -50,14 +50,14 @@ public class PainFileTokenizerTests{
         // Imports are normalised to the user's directory even if library so check for the name
         // contained in the import
 
-        Assertions.assertTrue(arraysImport.fileName.contains("arrays"));
-        Assertions.assertTrue(debugImport.fileName.contains("debug"));
+        Assertions.assertTrue(arraysImport.getFileName().contains("arrays"));
+        Assertions.assertTrue(debugImport.getFileName().contains("debug"));
 
-        Assertions.assertTrue(arraysImport.isLib);
-        Assertions.assertTrue(debugImport.isLib);
+        Assertions.assertTrue(arraysImport.isLib());
+        Assertions.assertTrue(debugImport.isLib());
 
-        Assertions.assertEquals(new ArrayList<>(), arraysImport.symbols);
-        Assertions.assertEquals(new ArrayList<>(List.of("d_emit")), debugImport.symbols);
+        Assertions.assertEquals(new ArrayList<>(), arraysImport.getSymbols());
+        Assertions.assertEquals(new ArrayList<>(List.of("d_emit")), debugImport.getSymbols());
     }
 
     @Test
@@ -65,10 +65,10 @@ public class PainFileTokenizerTests{
         TFunction replaceOddChar =  Jaiva.assertAndCastToken(tokens.get(2), TFunction.class);
         Jaiva.assertLineNumber(replaceOddChar, 34);
         // name with F~ prepended to it
-        Assertions.assertEquals("F~replaceOddChar", replaceOddChar.name);
+        Assertions.assertEquals("F~replaceOddChar", replaceOddChar.getName());
 
         // ImplementedFunction is exportedc with * syntax
-        Assertions.assertTrue(replaceOddChar.exportSymbol);
+        Assertions.assertTrue(replaceOddChar.isExportSymbol());
 
         Jaiva.assertFunctionDefinition(
                 replaceOddChar, FunctionArg.from(1, "original", "[const] c"),
@@ -89,9 +89,9 @@ public class PainFileTokenizerTests{
     @Test
     void replaceOddChar_jdoc() {
         TFunction replaceOddChar =  Jaiva.assertAndCastToken(tokens.get(2), TFunction.class);
-        Assertions.assertNotNull(replaceOddChar.tooltip);
-        Assertions.assertInstanceOf(JDoc.class, replaceOddChar.tooltip);
-        JDoc doc = (JDoc) replaceOddChar.tooltip;
+        Assertions.assertNotNull(replaceOddChar.getTooltip());
+        Assertions.assertInstanceOf(JDoc.class, replaceOddChar.getTooltip());
+        JDoc doc = (JDoc) replaceOddChar.getTooltip();
         Assertions.assertNotNull(doc.getDescription());
         Assertions.assertEquals(
                 "My lovely function which replaces the odd character",
@@ -135,20 +135,20 @@ public class PainFileTokenizerTests{
         {
             TUnknownScalar<?, ?> originalAsCharArray = Jaiva.assertAndCastToken(funcBody.getFirst(), TUnknownScalar.class);
             Jaiva.assertLineNumber(originalAsCharArray, 35);
-            Assertions.assertEquals("originalAsCharArray", originalAsCharArray.name);
-            Assertions.assertInstanceOf(Token.class, originalAsCharArray.value);
-            TFuncCall arrLitFuncCall = Jaiva.assertAndCastToken((Token<?>) originalAsCharArray.value, TFuncCall.class);
+            Assertions.assertEquals("originalAsCharArray", originalAsCharArray.getName());
+            Assertions.assertInstanceOf(Token.class, originalAsCharArray.getValue());
+            TFuncCall arrLitFuncCall = Jaiva.assertAndCastToken((Token<?>) originalAsCharArray.getValue(), TFuncCall.class);
             Jaiva.assertLineNumber(arrLitFuncCall, 35);
-            Assertions.assertEquals("arrLit", arrLitFuncCall.functionName);
-            Assertions.assertEquals(1, arrLitFuncCall.args.size());
+            Assertions.assertEquals("arrLit", arrLitFuncCall.getFunctionName());
+            Assertions.assertEquals(1, arrLitFuncCall.getArgs().size());
             Jaiva.assertReferenceProperties(
                     arrLitFuncCall,
                     false,   // No length
                     false           // No spread
             );
-            TVarRef original = Jaiva.assertAndCastToken(arrLitFuncCall.args.getFirst(), TVarRef.class);
+            TVarRef original = Jaiva.assertAndCastToken(arrLitFuncCall.getArgs().getFirst(), TVarRef.class);
             Jaiva.assertLineNumber(original, 35);
-            Assertions.assertEquals("original", original.varName);
+            Assertions.assertEquals("original", original.getVarName());
             Jaiva.assertReferenceProperties(
                     original,
                     false,      // No length
@@ -173,27 +173,27 @@ public class PainFileTokenizerTests{
                     TExpression.class
             );
             Jaiva.assertLineNumber(expr, 36);
-            Assertions.assertEquals("!=", expr.op);
+            Assertions.assertEquals("!=", expr.getOp());
             // left hand side 'typeOf(c)'
-            TFuncCall typeOfFuncCall = Jaiva.assertAndCastToken(expr.lHandSide, TFuncCall.class);
+            TFuncCall typeOfFuncCall = Jaiva.assertAndCastToken(expr.getlHandSide(), TFuncCall.class);
             Jaiva.assertLineNumber(typeOfFuncCall, 36);
-            Assertions.assertEquals("typeOf",  typeOfFuncCall.functionName);
-            Assertions.assertEquals(1, typeOfFuncCall.args.size());
+            Assertions.assertEquals("typeOf", typeOfFuncCall.getFunctionName());
+            Assertions.assertEquals(1, typeOfFuncCall.getArgs().size());
             Jaiva.assertReferenceProperties(
                     typeOfFuncCall,
                     false,          // No length
                     false                   // No Spread
             );
-            TVarRef cRef = Jaiva.assertAndCastToken(typeOfFuncCall.args.getFirst(), TVarRef.class);
+            TVarRef cRef = Jaiva.assertAndCastToken(typeOfFuncCall.getArgs().getFirst(), TVarRef.class);
             Jaiva.assertLineNumber(cRef, 36);
-            Assertions.assertEquals("c", cRef.varName);
+            Assertions.assertEquals("c", cRef.getVarName());
             Jaiva.assertReferenceProperties(
                     cRef,
                     false,      // No length
                     false               // No spread
             );
             // right hand side '"string"'
-            Assertions.assertEquals("string", expr.rHandSide);
+            Assertions.assertEquals("string", expr.getrHandSide());
 
             // body
             ArrayList<CodeRegion> ifBodies =
@@ -205,9 +205,9 @@ public class PainFileTokenizerTests{
             Assertions.assertEquals(1, ifBody.lines.size());
             TFuncReturn funcReturn = Jaiva.assertAndCastToken(ifBody.lines.getFirst(), TFuncReturn.class);
             Jaiva.assertLineNumber(funcReturn, 36);
-            TVarRef originalVarRef = Jaiva.assertAndCastToken(funcReturn.value, TVarRef.class);
+            TVarRef originalVarRef = Jaiva.assertAndCastToken(funcReturn.getValue(), TVarRef.class);
             Jaiva.assertLineNumber(originalVarRef, 36);
-            Assertions.assertEquals("original", originalVarRef.varName);
+            Assertions.assertEquals("original", originalVarRef.getVarName());
             Jaiva.assertReferenceProperties(
                     originalVarRef,
                     false,      // No length
@@ -221,8 +221,8 @@ public class PainFileTokenizerTests{
                     funcBody.get(2), TStringVar.class
             );
             Jaiva.assertLineNumber(outVar, 39);
-            Assertions.assertEquals("out", outVar.name);
-            Assertions.assertEquals("",  outVar.value);
+            Assertions.assertEquals("out", outVar.getName());
+            Assertions.assertEquals("", outVar.getValue());
         }
 
         /*
@@ -239,27 +239,27 @@ public class PainFileTokenizerTests{
                     colonizeLoop, Jaiva.LoopType.CSTYLE
             );
             // i <- 0
-            TNumberVar iVar = Jaiva.assertAndCastToken(colonizeLoop.variable,  TNumberVar.class);
+            TNumberVar iVar = Jaiva.assertAndCastToken(colonizeLoop.getVariable(),  TNumberVar.class);
             Jaiva.assertLineNumber(iVar, 40);
-            Assertions.assertEquals("i", iVar.name);
-            Assertions.assertEquals(0,  iVar.value);
+            Assertions.assertEquals("i", iVar.getName());
+            Assertions.assertEquals(0, iVar.getValue());
             // i < originalAsCharArray~
-            TExpression expr = Jaiva.assertAndCastToken(colonizeLoop.condition, TExpression.class);
+            TExpression expr = Jaiva.assertAndCastToken(colonizeLoop.getCondition(), TExpression.class);
             Jaiva.assertLineNumber(expr, 40);
-            Assertions.assertEquals("<", expr.op);
+            Assertions.assertEquals("<", expr.getOp());
 
             // left hand side 'i'
-            TVarRef iRef = Jaiva.assertAndCastToken(expr.lHandSide, TVarRef.class);
+            TVarRef iRef = Jaiva.assertAndCastToken(expr.getlHandSide(), TVarRef.class);
             Jaiva.assertLineNumber(iRef, 40);
-            Assertions.assertEquals("i", iRef.varName);
+            Assertions.assertEquals("i", iRef.getVarName());
             Jaiva.assertReferenceProperties(
                     iRef, false, false
             );
             // right hand side 'originalAsCharArray~'
             TVarRef originalAsCharArrayRef1 =
-                    Jaiva.assertAndCastToken(expr.rHandSide, TVarRef.class);
+                    Jaiva.assertAndCastToken(expr.getrHandSide(), TVarRef.class);
             Jaiva.assertLineNumber(originalAsCharArrayRef1, 40);
-            Assertions.assertEquals("originalAsCharArray", originalAsCharArrayRef1.varName);
+            Assertions.assertEquals("originalAsCharArray", originalAsCharArrayRef1.getVarName());
             Jaiva.assertReferenceProperties(
                     originalAsCharArrayRef1,
                     true,
@@ -267,7 +267,7 @@ public class PainFileTokenizerTests{
             );
 
             // increment, in this case just "+"
-            Assertions.assertEquals("+", colonizeLoop.increment);
+            Assertions.assertEquals("+", colonizeLoop.getIncrement());
             ArrayList<CodeRegion> list =
                     Jaiva.assertConstruct(colonizeLoop, 1);
             CodeRegion colLoopBody =
@@ -284,23 +284,23 @@ public class PainFileTokenizerTests{
             TUnknownScalar<?, ?> letVar
                     = Jaiva.assertAndCastToken(colonizeLoopBody.getFirst(), TUnknownScalar.class);
             Jaiva.assertLineNumber(letVar, 41);
-            Assertions.assertEquals("let", letVar.name);
+            Assertions.assertEquals("let", letVar.getName());
             // originalAsCharArray[i]
             TVarRef originalAsCharArrayRef2 =
-                    Jaiva.assertAndCastToken(letVar.value, TVarRef.class);
+                    Jaiva.assertAndCastToken(letVar.getValue(), TVarRef.class);
             Jaiva.assertLineNumber(originalAsCharArrayRef2, 41);
-            Assertions.assertEquals("originalAsCharArray", originalAsCharArrayRef2.varName);
+            Assertions.assertEquals("originalAsCharArray", originalAsCharArrayRef2.getVarName());
             Jaiva.assertReferenceProperties(
                     originalAsCharArrayRef2, false, false
             );
-            Assertions.assertNotNull(originalAsCharArrayRef2.index);
+            Assertions.assertNotNull(originalAsCharArrayRef2.getIndex());
             // i ref in index
             TVarRef iRefAsIndex = Jaiva.assertAndCastToken(
-                    originalAsCharArrayRef2.index,
+                    originalAsCharArrayRef2.getIndex(),
                     TVarRef.class
             );
             Jaiva.assertLineNumber(iRefAsIndex, 41);
-            Assertions.assertEquals("i", iRefAsIndex.varName);
+            Assertions.assertEquals("i", iRefAsIndex.getVarName());
             Jaiva.assertReferenceProperties(
                     iRefAsIndex, false, false
             );
@@ -309,50 +309,50 @@ public class PainFileTokenizerTests{
             TVarReassign outReassignment
                     = Jaiva.assertAndCastToken(colonizeLoopBody.getLast(), TVarReassign.class);
             Jaiva.assertLineNumber(outReassignment, 42);
-            Assertions.assertEquals("out", outReassignment.name);
+            Assertions.assertEquals("out", outReassignment.getName());
 
             TExpression outExpr
-                    = Jaiva.assertAndCastToken(outReassignment.newValue, TExpression.class);
-            Assertions.assertEquals("+", outExpr.op);
+                    = Jaiva.assertAndCastToken(outReassignment.getNewValue(), TExpression.class);
+            Assertions.assertEquals("+", outExpr.getOp());
             Jaiva.assertLineNumber(outExpr, 42);
             // LHS = 'out'
             TVarRef outLhs =
-                    Jaiva.assertAndCastToken(outExpr.lHandSide, TVarRef.class);
+                    Jaiva.assertAndCastToken(outExpr.getlHandSide(), TVarRef.class);
             Jaiva.assertLineNumber(outLhs, 42);
-            Assertions.assertEquals("out", outLhs.varName);
+            Assertions.assertEquals("out", outLhs.getVarName());
             Jaiva.assertReferenceProperties(outLhs, false, false);
             // RHS = '(i % 2 != 0 => c however let)'
             TTernary ternaryRhs
-                    = Jaiva.assertAndCastToken(outExpr.rHandSide, TTernary.class);
+                    = Jaiva.assertAndCastToken(outExpr.getrHandSide(), TTernary.class);
             Jaiva.assertLineNumber(ternaryRhs, 42);
             // (i % 2) != (0)
             TExpression ternaryExpr
-                    =  Jaiva.assertAndCastToken(ternaryRhs.condition, TExpression.class);
+                    =  Jaiva.assertAndCastToken(ternaryRhs.getCondition(), TExpression.class);
             Jaiva.assertLineNumber(ternaryExpr, 42);
-            Assertions.assertEquals("!=", ternaryExpr.op);
-            Assertions.assertEquals(0, ternaryExpr.rHandSide);
+            Assertions.assertEquals("!=", ternaryExpr.getOp());
+            Assertions.assertEquals(0, ternaryExpr.getrHandSide());
             // i % 2
             TExpression ternaryInnerExpr
-                    = Jaiva.assertAndCastToken(ternaryExpr.lHandSide, TExpression.class);
+                    = Jaiva.assertAndCastToken(ternaryExpr.getlHandSide(), TExpression.class);
             Jaiva.assertLineNumber(ternaryInnerExpr, 42);
-            Assertions.assertEquals("%", ternaryInnerExpr.op);
-            Assertions.assertEquals(2, ternaryInnerExpr.rHandSide);
+            Assertions.assertEquals("%", ternaryInnerExpr.getOp());
+            Assertions.assertEquals(2, ternaryInnerExpr.getrHandSide());
             TVarRef iInner
-                    = Jaiva.assertAndCastToken(ternaryInnerExpr.lHandSide, TVarRef.class);
+                    = Jaiva.assertAndCastToken(ternaryInnerExpr.getlHandSide(), TVarRef.class);
             Jaiva.assertLineNumber(iInner, 42);
-            Assertions.assertEquals("i", iInner.varName);
+            Assertions.assertEquals("i", iInner.getVarName());
             Jaiva.assertReferenceProperties(iInner, false, false);
 
             // ternary true and false returns
             TVarRef ternTrueExpr
-                    = Jaiva.assertAndCastToken(ternaryRhs.trueExpr, TVarRef.class);
+                    = Jaiva.assertAndCastToken(ternaryRhs.getTrueExpr(), TVarRef.class);
             Jaiva.assertLineNumber(ternTrueExpr, 42);
-            Assertions.assertEquals("c", ternTrueExpr.varName);
+            Assertions.assertEquals("c", ternTrueExpr.getVarName());
             Jaiva.assertReferenceProperties(ternTrueExpr, false, false);
             TVarRef ternFalseExpr
-                    =  Jaiva.assertAndCastToken(ternaryRhs.falseExpr, TVarRef.class);
+                    =  Jaiva.assertAndCastToken(ternaryRhs.getFalseExpr(), TVarRef.class);
             Jaiva.assertLineNumber(ternFalseExpr, 42);
-            Assertions.assertEquals("let", ternFalseExpr.varName);
+            Assertions.assertEquals("let", ternFalseExpr.getVarName());
             Jaiva.assertReferenceProperties(ternFalseExpr, false, false);
         }
 
@@ -362,9 +362,9 @@ public class PainFileTokenizerTests{
                     = Jaiva.assertAndCastToken(funcBody.get(4), TFuncReturn.class);
             Jaiva.assertLineNumber(funcReturn, 44);
             TVarRef funcReturnValue
-                    = Jaiva.assertAndCastToken(funcReturn.value,  TVarRef.class);
+                    = Jaiva.assertAndCastToken(funcReturn.getValue(),  TVarRef.class);
             Jaiva.assertLineNumber(funcReturnValue, 44);
-            Assertions.assertEquals("out", funcReturnValue.varName);
+            Assertions.assertEquals("out", funcReturnValue.getVarName());
             Jaiva.assertReferenceProperties(funcReturnValue, false, false);
         }
 
@@ -376,11 +376,11 @@ public class PainFileTokenizerTests{
         Jaiva.assertLineNumber(scalar, 49);
 
         // the apply call.
-        TFuncCall a_applyCall = Jaiva.assertAndCastToken(scalar.value, TFuncCall.class);
+        TFuncCall a_applyCall = Jaiva.assertAndCastToken(scalar.getValue(), TFuncCall.class);
         Jaiva.assertLineNumber(a_applyCall, 49);
 
-        Assertions.assertEquals(6, a_applyCall.args.size());
-        ArrayList<Object> args = a_applyCall.args;
+        Assertions.assertEquals(6, a_applyCall.getArgs().size());
+        ArrayList<Object> args = a_applyCall.getArgs();
 
         // arg 1: reservedKeywords
         TVarRef reservedKeywordsVarRef = Jaiva.assertAndCastToken(args.getFirst(), TVarRef.class);
@@ -404,17 +404,17 @@ public class PainFileTokenizerTests{
             );
             Jaiva.assertLineNumber(a_filterFuncCall, 50);
             Jaiva.assertReferenceProperties(a_filterFuncCall, false, false);
-            Assertions.assertEquals("a_filter", a_filterFuncCall.functionName);
-            Assertions.assertEquals(2, a_filterFuncCall.args.size());
+            Assertions.assertEquals("a_filter", a_filterFuncCall.getFunctionName());
+            Assertions.assertEquals(2, a_filterFuncCall.getArgs().size());
 
             // arg 1: arr
-            TVarRef arrVarRef = Jaiva.assertAndCastToken(a_filterFuncCall.args.getFirst(), TVarRef.class);
-            Assertions.assertEquals("arr", arrVarRef.varName);
+            TVarRef arrVarRef = Jaiva.assertAndCastToken(a_filterFuncCall.getArgs().getFirst(), TVarRef.class);
+            Assertions.assertEquals("arr", arrVarRef.getVarName());
             Jaiva.assertLineNumber(arrVarRef, 50);
             Jaiva.assertReferenceProperties(arrVarRef, false, false);
 
             // arg 2:  f~(str) : str~ <= 4
-            TLambda nestedLambda = Jaiva.assertAndCastToken(a_filterFuncCall.args.get(1), TLambda.class);
+            TLambda nestedLambda = Jaiva.assertAndCastToken(a_filterFuncCall.getArgs().get(1), TLambda.class);
 
             // str~ <= 4 expression
             TExpression expr = Jaiva.assertLambdaDefinitionAndValue(
@@ -425,13 +425,13 @@ public class PainFileTokenizerTests{
                     TExpression.class
             );
             Jaiva.assertLineNumber(expr, 50);
-            Assertions.assertEquals("<=", expr.op);
-            Assertions.assertEquals(4, expr.rHandSide);
-            Assertions.assertEquals("str~ <= 4", expr.statement);
+            Assertions.assertEquals("<=", expr.getOp());
+            Assertions.assertEquals(4, expr.getrHandSide());
+            Assertions.assertEquals("str~ <= 4", expr.getStatement());
 
             // expr lHandSide = str~
-            TVarRef strVarRef = Jaiva.assertAndCastToken(expr.lHandSide, TVarRef.class);
-            Assertions.assertEquals("str", strVarRef.varName);
+            TVarRef strVarRef = Jaiva.assertAndCastToken(expr.getlHandSide(), TVarRef.class);
+            Assertions.assertEquals("str", strVarRef.getVarName());
             Jaiva.assertLineNumber(strVarRef, 50);
             Jaiva.assertReferenceProperties(strVarRef, true, false);
         }

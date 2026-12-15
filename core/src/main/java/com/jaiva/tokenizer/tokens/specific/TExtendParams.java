@@ -1,7 +1,10 @@
 package com.jaiva.tokenizer.tokens.specific;
 
 
+import com.jaiva.errors.JaivaException;
 import com.jaiva.tokenizer.tokens.*;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 
@@ -20,7 +23,7 @@ public final class TExtendParams extends TokenDefault<TExtendParams> implements 
      */
     public ArrayList<Object> args; // can be a TStatement, TFuncCall, TVarRef, or a primitive type
 
-    public long repeat = 1;
+    public long repeat;
 
     /**
      * Constructor for TExtendParams
@@ -38,7 +41,14 @@ public final class TExtendParams extends TokenDefault<TExtendParams> implements 
      *
      * @return {@link Token} with a T value of {@link TExtendParams}
      */
+    @NotNull
+    @Contract("->new")
     public Token<TExtendParams> toToken() {
         return new Token<>(this);
+    }
+
+    @Override
+    public void json() throws JaivaException {
+
     }
 }

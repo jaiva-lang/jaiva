@@ -137,11 +137,11 @@ public final class GlobalFunctions extends BaseLibrary {
                 throws Exception {
             checkParams(callProperties.toCheckParams());
             String name;
-            ArrayList<Object> args = callProperties.tFuncCall().args;
+            ArrayList<Object> args = callProperties.tFuncCall().getArgs();
             if (args.getFirst() instanceof String str) {
                 name = str;
             } else if (args.getFirst() instanceof Token && ((Token<?>) args.getFirst()).value() instanceof TVarRef) {
-                name = ((TVarRef) ((Token<?>) args.getFirst()).value()).varName.toString();
+                name = ((TVarRef) ((Token<?>) args.getFirst()).value()).getVarName().toString();
             } else {
                 throw new WtfAreYouDoingException(callProperties.scope(),
                         "getVarClass() only accepts a variable reference or a string, whatever you sent is disgusting.",
@@ -270,8 +270,8 @@ public final class GlobalFunctions extends BaseLibrary {
             checkParams(callProperties.toCheckParams());
             ArrayList<Object> returned = new ArrayList<>();
             callProperties.params().forEach(arg -> {
-                if (arg instanceof TVarRef && ((TVarRef) arg).index == null) {
-                    String name = ((TVarRef) arg).name;
+                if (arg instanceof TVarRef && ((TVarRef) arg).getIndex() == null) {
+                    String name = ((TVarRef) arg).getName();
                     MapValue v = callProperties.scope().getVfs().get(name);
                     if (v == null)
                         return;

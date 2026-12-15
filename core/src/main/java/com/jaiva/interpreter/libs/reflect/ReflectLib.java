@@ -38,7 +38,7 @@ public class ReflectLib extends BaseLibrary {
         if (obj instanceof BaseFunction f)
             return f;
 
-        obj = callProperties.tFuncCall().args.getFirst();
+        obj = callProperties.tFuncCall().getArgs().getFirst();
 
         TVarRef tokenDefault = switch (obj) {
             case TokenDefault<?> tok -> getTokenDefault(callProperties, func, obj, tok);
@@ -49,7 +49,7 @@ public class ReflectLib extends BaseLibrary {
             );
         };
 
-        if (!(tokenDefault.varName instanceof String label))
+        if (!(tokenDefault.getVarName() instanceof String label))
             throw new WtfAreYouDoingException(
                     callProperties.scope(), "Brother use a simple identifier",
                     callProperties.getLineNumber()

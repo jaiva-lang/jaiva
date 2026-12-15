@@ -86,7 +86,7 @@ public final class Scope {
     public Scope(Context newC, TokenDefault<?> token, @NotNull Scope parent) {
         this.current = newC;
         this.token = token;
-        this.lineNumber = token == null ? 0 : token.lineNumber;
+        this.lineNumber = token == null ? 0 : token.getLineNumber();
         this.parent = parent;
         this.vfs = parent.getVfs().clone();
         this.config = parent.getConfig();
@@ -106,7 +106,7 @@ public final class Scope {
     public Scope(Context newC, TokenDefault<?> token, @NotNull Scope parent, Vfs vfs) {
         this.current = newC;
         this.token = token;
-        this.lineNumber = token == null ? 0 : token.lineNumber;
+        this.lineNumber = token == null ? 0 : token.getLineNumber();
         this.parent = parent;
         this.vfs = vfs;
         this.globals = parent.getGlobals();
@@ -195,12 +195,12 @@ public final class Scope {
                 sb.append(" ");
                 sb.append(
                         current.getCurrent() == Context.EOF ? "end of file <- "
-                                : (current.getToken().name.equals(current.getToken().getClass().getSimpleName())
+                                : (current.getToken().getName().equals(current.getToken().getClass().getSimpleName())
                                 ? ("[" + current.getToken().getClass().getSimpleName() + " "
-                                + current.getToken().lineNumber
+                                + current.getToken().getLineNumber()
                                 + "]")
                                 : (("[" + current.getToken().getClass().getSimpleName() + " "
-                                + current.getToken().lineNumber + "]") + " : " + current.getToken().name + "()"))
+                                + current.getToken().getLineNumber() + "]") + " : " + current.getToken().getName() + "()"))
                         /*+ " <- "*/).append(" ").append(s);
                 current = current.getParent();
                 single = false;

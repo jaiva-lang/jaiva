@@ -22,7 +22,7 @@ public final class UnknownVariableException extends InterpreterException {
      * @param s The variable reference.
      */
     public UnknownVariableException(Scope ct, TVarRef s) {
-        super(ct, s.lineNumber, "Lowkey can't find symbol named " + s.varName
+        super(ct, s.getLineNumber(), "Lowkey can't find symbol named " + s.getVarName()
                 + " that you used anywhere. It prolly aint in this block's scope fr.");
     }
 
@@ -45,7 +45,7 @@ public final class UnknownVariableException extends InterpreterException {
      * @param s The variable reassignment token
      */
     public UnknownVariableException(Scope ct, TVarReassign s) {
-        super(ct, s.lineNumber, "Lowkey can't find the variable named " + s.name
+        super(ct, s.getLineNumber(), "Lowkey can't find the variable named " + s.getName()
                 + " that you're trying to reassign anywhere. It prolly aint in this block's scope fr.");
     }
 
@@ -56,7 +56,7 @@ public final class UnknownVariableException extends InterpreterException {
      * @param s The function call token.
      */
     public UnknownVariableException(Scope ct, TFuncCall s) {
-        super(ct, s.lineNumber, "Lowkey can't find the function named " + s.functionName
+        super(ct, s.getLineNumber(), "Lowkey can't find the function named " + s.getFunctionName()
                 + " that you used anywhere. It prolly aint in this block's scope fr.");
     }
 }

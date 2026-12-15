@@ -33,26 +33,26 @@ public class LambdaTest {
         Assertions.assertInstanceOf(TUnknownScalar.class, tokens.get(2).value(), "Third token is not variable");
 
         TUnknownScalar<?, ?> var = (TUnknownScalar<?, ?>) tokens.get(2).value();
-        Assertions.assertEquals(4, var.lineNumber, "Variable is not on line number 4");
-        Assertions.assertEquals("g", var.name, "Variable isn't named 'g'");
+        Assertions.assertEquals(4, var.getLineNumber(), "Variable is not on line number 4");
+        Assertions.assertEquals("g", var.getName(), "Variable isn't named 'g'");
         // Variable's value
-        Assertions.assertInstanceOf(TFuncCall.class, ((Token<?>)var.value).value(), "Variable's value is not a function call");
-        TFuncCall lambdaCall = (TFuncCall) ((Token<?>) var.value).value();
-        Assertions.assertEquals(1, lambdaCall.args.size(), "ImplementedFunction call does not contain a single argument.");
-        Assertions.assertEquals("yolo", lambdaCall.args.getFirst(), "ImplementedFunction call does not contain 'yolo' as the single argument.");
-        Assertions.assertInstanceOf(TLambda.class, lambdaCall.functionName, "ImplementedFunction name is not a lambda");
-        TLambda lambda = (TLambda) lambdaCall.functionName;
+        Assertions.assertInstanceOf(TFuncCall.class, ((Token<?>) var.getValue()).value(), "Variable's value is not a function call");
+        TFuncCall lambdaCall = (TFuncCall) ((Token<?>) var.getValue()).value();
+        Assertions.assertEquals(1, lambdaCall.getArgs().size(), "ImplementedFunction call does not contain a single argument.");
+        Assertions.assertEquals("yolo", lambdaCall.getArgs().getFirst(), "ImplementedFunction call does not contain 'yolo' as the single argument.");
+        Assertions.assertInstanceOf(TLambda.class, lambdaCall.getFunctionName(), "ImplementedFunction name is not a lambda");
+        TLambda lambda = (TLambda) lambdaCall.getFunctionName();
         // Lambda
-        Assertions.assertEquals(1, lambda.args.size(), "Lambda does not take in a single parameter");
-        Assertions.assertEquals("msg", lambda.args.getFirst().getName(), "Lambda does not take in a parameter named 'msg'");
-        Assertions.assertEquals(1, lambda.body.lines.size(), "Lambda has more than one line of code");
-        Assertions.assertInstanceOf(TFuncReturn.class, lambda.body.lines.getFirst().value(), "First line of lambda is not a function return");
-        Assertions.assertInstanceOf(TExpression.class, ((Token<?>)((TFuncReturn)lambda.body.lines.getFirst().value()).value).value(), "Lambda's return value is not an expression");
-        TExpression expression = (TExpression) ((Token<?>) ((TFuncReturn)lambda.body.lines.getFirst().value()).value).value();
+        Assertions.assertEquals(1, lambda.getArgs().size(), "Lambda does not take in a single parameter");
+        Assertions.assertEquals("msg", lambda.getArgs().getFirst().getName(), "Lambda does not take in a parameter named 'msg'");
+        Assertions.assertEquals(1, lambda.getBody().lines.size(), "Lambda has more than one line of code");
+        Assertions.assertInstanceOf(TFuncReturn.class, lambda.getBody().lines.getFirst().value(), "First line of lambda is not a function return");
+        Assertions.assertInstanceOf(TExpression.class, ((Token<?>) ((TFuncReturn) lambda.getBody().lines.getFirst().value()).getValue()).value(), "Lambda's return value is not an expression");
+        TExpression expression = (TExpression) ((Token<?>) ((TFuncReturn) lambda.getBody().lines.getFirst().value()).getValue()).value();
         // The expression the lambda tries to apply, not going to check rigorously
-        Assertions.assertInstanceOf(Token.class, expression.lHandSide, "Expression's left hand side is not a token");
-        Assertions.assertEquals("const", expression.rHandSide, "Expression's right hand side is not 'const'");
-        Assertions.assertEquals("+", expression.op, "Expression's operator is not '+'");
+        Assertions.assertInstanceOf(Token.class, expression.getlHandSide(), "Expression's left hand side is not a token");
+        Assertions.assertEquals("const", expression.getrHandSide(), "Expression's right hand side is not 'const'");
+        Assertions.assertEquals("+", expression.getOp(), "Expression's operator is not '+'");
 
         // d_emit ImplementedFunction call
         Assertions.assertInstanceOf(TFuncCall.class, tokens.getLast().value(), "Last token is not a function call");

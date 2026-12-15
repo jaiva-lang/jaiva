@@ -53,7 +53,7 @@ public record Token<T extends TokenDefault<?>>(T value) {
     @Override
     public String toString() {
         return "Token { " +
-                "name = " + value.name +
+                "name = " + value.getName() +
                 " | value = " + value +
                 " }";
     }

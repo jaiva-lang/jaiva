@@ -28,7 +28,7 @@ public final class WeirdAhhFunctionException extends InterpreterException {
      * @param tFuncCall The weird function in question.
      */
     public WeirdAhhFunctionException(Scope ct, TFuncCall tFuncCall) {
-        super(ct, tFuncCall.lineNumber,
-                tFuncCall.name + " could NOT be resolved to a poper function name. Idk what else to tell you zawg");
+        super(ct, tFuncCall.getLineNumber(),
+                tFuncCall.getName() + " could NOT be resolved to a poper function name. Idk what else to tell you zawg");
     }
 }

@@ -5,6 +5,8 @@ import com.jaiva.errors.tok.TokenizerException;
 import com.jaiva.lang.EscapeSequence;
 import com.jaiva.tokenizer.jdoc.JDoc;
 import com.jaiva.tokenizer.tokens.Token;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 
@@ -42,7 +44,7 @@ public final class TStringVar extends TUnknownScalar<String, TStringVar> {
     @Override
     public void json() throws TokenizerException {
         // fromEscape converts jaiva escape sequences to standrd escape sequences
-        json.set("value", EscapeSequence.fromEscape(value, lineNumber));
+        json.set("value", EscapeSequence.fromEscape(value, getLineNumber()));
     }
 
     /**
@@ -50,6 +52,8 @@ public final class TStringVar extends TUnknownScalar<String, TStringVar> {
      *
      * @return {@link Token} with a T value of {@link TStringVar}
      */
+    @NotNull
+    @Contract("->new")
     @Override
     public Token<TStringVar> toToken() {
         return new Token<>(this);

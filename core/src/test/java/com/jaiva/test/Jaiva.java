@@ -39,8 +39,8 @@ public final class Jaiva {
         Assertions.assertNotNull(token);
         Assertions.assertEquals(
                 expectedLineNumber,
-                token.lineNumber,
-                "The " + token.name + " token (" + token.getClass().getSimpleName() + ") "
+                token.getLineNumber(),
+                "The " + token.getName() + " token (" + token.getClass().getSimpleName() + ") "
                 + "was expected to be on line number " + expectedLineNumber
         );
     }
@@ -82,9 +82,9 @@ public final class Jaiva {
             @NotNull Predicate<String> defintionStringPredicate
     ) {
         // Arguments
-        Assertions.assertIterableEquals(expectedArgs, function.args);
+        Assertions.assertIterableEquals(expectedArgs, function.getArgs());
         // Not Var Args
-        Assertions.assertEquals(expectedVarArgs, function.varArgs);
+        Assertions.assertEquals(expectedVarArgs, function.isVarArgs());
         // Definition string matches
         Assertions.assertTrue(defintionStringPredicate.test(function.toDefinitionString()));
     }
@@ -99,7 +99,7 @@ public final class Jaiva {
                 (a) -> a.startsWith("F~__lambda__ln"+lineNumber)
         );
         assertLineNumber(lambda, lineNumber);
-        Assertions.assertTrue(lambda.name.contains(String.valueOf(lineNumber)));
+        Assertions.assertTrue(lambda.getName().contains(String.valueOf(lineNumber)));
         CodeRegion body = assertConstruct(lambda, 1).getFirst();
         assertCodeblockLineNumber(body, lineNumber);
         Assertions.assertEquals(1, body.lines.size());
@@ -107,7 +107,7 @@ public final class Jaiva {
         TFuncReturn returnTok = assertAndCastToken(body.lines.getFirst(), TFuncReturn.class);
         assertLineNumber(returnTok, lineNumber);
 
-        T tok = assertAndCastToken(returnTok.value, clz);
+        T tok = assertAndCastToken(returnTok.getValue(), clz);
         assertLineNumber(tok, lineNumber);
         return tok;
     }
@@ -126,18 +126,18 @@ public final class Jaiva {
             LoopType type
     ) {
         if (type == LoopType.ARR) {
-            Assertions.assertNotNull(forLoop.array);
-            Assertions.assertNull(forLoop.increment);
+            Assertions.assertNotNull(forLoop.getArray());
+            Assertions.assertNull(forLoop.getIncrement());
             Assertions.assertInstanceOf(
                     TVarRef.class,
-                    forLoop.variable
+                    forLoop.getVariable()
             );
         } else {
-            Assertions.assertNull(forLoop.array);
-            Assertions.assertNotNull(forLoop.increment);
+            Assertions.assertNull(forLoop.getArray());
+            Assertions.assertNotNull(forLoop.getIncrement());
             Assertions.assertInstanceOf(
                     TVariable.class,
-                    forLoop.variable
+                    forLoop.getVariable()
             );
         }
     }

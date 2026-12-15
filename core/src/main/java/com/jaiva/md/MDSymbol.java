@@ -126,12 +126,12 @@ public class MDSymbol {
         lines.add(note);
         lines.add(example);
 
-        if (s.token.tooltip instanceof String d) {
+        if (s.token.getTooltip() instanceof String d) {
             if (d.isEmpty()) {
                 description.add(new MarkDownLiteral(d).bold().italics().toString());
                 deprecation.add("");
             }
-        } else if (s.token.tooltip instanceof JDoc doc) {
+        } else if (s.token.getTooltip() instanceof JDoc doc) {
             if (!doc.getDescription().isEmpty()) {
                 description.add(new MarkDownLiteral(doc.getDescription().trim()).bold().italics().toString());
                 description.add("");
@@ -198,7 +198,7 @@ public class MDSymbol {
                 "jaiva"
         ));
 
-        if (!(token.tooltip instanceof JDoc doc)) return lines;
+        if (!(token.getTooltip() instanceof JDoc doc)) return lines;
 
         // write parameters
         if (doc.getParameters().size() > 1) lines.add("");

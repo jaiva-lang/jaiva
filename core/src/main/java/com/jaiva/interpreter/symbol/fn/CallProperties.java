@@ -33,7 +33,7 @@ public record CallProperties(
      */
     @Contract(pure = true)
     public int getLineNumber() {
-        return tFuncCall.lineNumber;
+        return tFuncCall.getLineNumber();
     }
 
     /**

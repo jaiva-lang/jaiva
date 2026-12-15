@@ -27,10 +27,10 @@ public final class TExpressionResolutionException extends InterpreterException {
      */
     public TExpressionResolutionException(Scope ct, TExpression s, String side,
                                           String incorrect) {
-        super(ct, s.lineNumber,
-                incorrect + " (the " + side + ") in (" + s.statement + ") is not allowed in" +
-                        (s.op.equals("'") || s.op.equals("||") || s.op.equals("&&") ? " a logical"
-                                : s.statementType == 0 ? " a comparison" : " an arithmetic")
+        super(ct, s.getLineNumber(),
+                incorrect + " (the " + side + ") in (" + s.getStatement() + ") is not allowed in" +
+                        (s.getOp().equals("'") || s.getOp().equals("||") || s.getOp().equals("&&") ? " a logical"
+                                : s.getStatementType() == 0 ? " a comparison" : " an arithmetic")
                         + " statement.");
     }
 
@@ -46,9 +46,9 @@ public final class TExpressionResolutionException extends InterpreterException {
      */
     public TExpressionResolutionException(Scope ct, TokenDefault<?> outer, TExpression s,
                                           String expected, String received) {
-        super(ct, s.lineNumber,
-                "i expected (" + s.statement + ") to resolve to a " + expected
-                        + ". (I'm pretty sure a " + outer.name
+        super(ct, s.getLineNumber(),
+                "i expected (" + s.getStatement() + ") to resolve to a " + expected
+                        + ". (I'm pretty sure a " + outer.getName()
                         + " does not take in a" + received + ")");
     }
 }
