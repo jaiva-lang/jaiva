@@ -10,7 +10,8 @@ public enum ReservedCases {
     DOUBLE_QUOTES(0b10001), // 17. A string that starts and ends with double quotes.
     TERNARY(0b10010), // 18. A ternary operation.
     LAMBDA(0b10011), // 19. A lambda.
-    PARAMS_EXTENDOR(0b10100); // 20. Param extendor
+    PARAMS_EXTENDOR(0b10100), // 20. Param extendor
+    SNIPPET_STRING(0b10101); // 21. Snippet String
 
     /**
      * The code representing the reserved case.

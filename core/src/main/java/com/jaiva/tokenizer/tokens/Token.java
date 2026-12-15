@@ -168,7 +168,15 @@ public record Token<T extends TokenDefault<?>>(T value) {
             lambda.setFileOrigin(config.getFileOrigin());
             return lambda;
         }
-        if (d.bits == ReservedCases.TERNARY.code()) {
+        if (d.bits == ReservedCases.SNIPPET_STRING.code()) {
+            TSnippetString snippetString = new TSnippetString(line, lineNumber, config);
+            if (snippetString.isNormalString)
+                // cast is redundant, but incase it isn't a string in which case something went horrifically
+                // wrong, since it will always be a string in this case, cast so at least it'll throw
+                // and i'll know i was a dumbass writing this if lol.
+                return ((String)snippetString.getOrder().getFirst());
+            return snippetString.toToken();
+        } else if (d.bits == ReservedCases.TERNARY.code()) {
             // 18 corresponds to the Ternary case from ContextDispatcher. See
             // ../utils/ContextDispatcher.md
             // Ternary expression

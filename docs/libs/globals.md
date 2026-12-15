@@ -482,6 +482,7 @@ F~linker(a, b)
 _**Returns:**_ **idk**
 
 > [!NOTE]
+> This does NOT relate to function linking.
 > A usual (b <- a) syntax would suffice if you'd like to copy the value of a into b.
 > However when a is changed, b will stay the value you set earlier. This function fixes that where it will
 > link the exact MapValue from a into b, discarding b's old MapValue. such that editing any one of the symbols

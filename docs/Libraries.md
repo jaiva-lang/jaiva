@@ -31,6 +31,7 @@ The following are the libraries that are available:
 
 - [types](libs/types.md)
   - [types/numbers](libs/types-numbers.md)
+  - [strings](libs/strings.md)
 - [arrays](libs/arrays.md)
 - [file](libs/file.md)
   - [file/text](libs/file-text.md)

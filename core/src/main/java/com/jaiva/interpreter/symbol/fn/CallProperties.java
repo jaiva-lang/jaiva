@@ -28,7 +28,7 @@ public record CallProperties(
 ) {
 
     /**
-     * Wrapper around {@link TFuncCall#lineNumber} for any input that requires a line number
+     * Wrapper around {@link TFuncCall#getLineNumber()} for any input that requires a line number
      * @return The line number where this function was invoked.
      */
     @Contract(pure = true)

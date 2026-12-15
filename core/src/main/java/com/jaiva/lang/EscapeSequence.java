@@ -312,9 +312,20 @@ public class EscapeSequence {
      * @return Line with all jaiva special stuff escaped.
      */
     public static String escapeAll(String line, @NotNull ArrayList<SamePair<Integer>> quotationPairs) {
+
+        if (!quotationPairs.isEmpty()) {
+            for (SamePair<Integer> pair : new ArrayList<>(quotationPairs)) {
+                int start = pair.getFirst();
+                if (start > 2 && line.charAt(start-1) == '-' && line.charAt(start-2) == '>')
+                    // remove
+                    quotationPairs.remove(pair);
+            }
+        }
+
         if (quotationPairs.isEmpty())
             return line;
         StringBuilder b = new StringBuilder();
+
         // put the substring before the first pair
         b.append(line.substring(0, quotationPairs.getFirst().getFirst() + 1)); // include the first "
         for (int i = 0; i < quotationPairs.size(); i++) {

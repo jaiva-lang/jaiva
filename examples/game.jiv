@@ -30,8 +30,8 @@ maak upgradePrice <- 10L!
 
 @* List all the options
 kwenza listOptions() ->
-    khuluma("R" + money)!
-    khuluma("TOTAL:$t" + totalKm + "km")!
+    khuluma(>-"R%<money>%")!
+    khuluma(>-"TOTAL:$t%<totalKm>%km")!
     khuluma()!
     khuluma("DRIVE:$tDrive your car")!
     khuluma("EXIT:$tExit")!
@@ -41,15 +41,15 @@ kwenza listOptions() ->
 
 kwenza shop() ->
     clear()!
-    khuluma("R" + money)!
+    khuluma(>-"R%<money>%")!
     khuluma()!
     khuluma("Jaiva Shop!")!
     khuluma()!
     khuluma("Type the number to say which option you'd like!")!
     khuluma()!
-    khuluma("1:$tUPGRADE UR CAR (IT WILL BE MORE EXPENSIVE TO MAINTAIN.) FOR R" + upgradePrice)!
-    khuluma("2:$tFUEL UR CAR FOR R" + monPerFuel)!
-    khuluma("3:$tWIN THE GAME R" + WIN)!
+    khuluma(>-"1:$tUPGRADE UR CAR (IT WILL BE MORE EXPENSIVE TO MAINTAIN.) FOR R%<upgradePrice>%")!
+    khuluma(>-"2:$tFUEL UR CAR FOR R%<monPerFuel>%")!
+    khuluma(>-"3:$tWIN THE GAME R%<WIN>%")!
     khuluma("4:$tLEAVE THE ESTABLISHMENT.")!
     maak option <- mamela()!
     if (option = "1" && (money > upgradePrice)) ->
@@ -82,7 +82,7 @@ kwenza shop() ->
 
 kwenza loan() ->
     clear()!
-    khuluma("R" + money + " +" + loanAmt)!
+    khuluma(>-"R%<money>% +%<loanAmt>%")!
     kwenza isEligible(monetryValue) ->
         if ((money - monetryValue < 0) || (monetryValue > loanAmt)) ->
             clear()!
@@ -125,9 +125,9 @@ kwenza drive() ->
     maak km <- 0!
     clear()!
     nikhil (fuelAmt >= 0) ->
-        khuluma("R" + money + "$t" + km + "km")!
+        khuluma(>-"R%<money>%$t%<km>%km")!
         khuluma()!
-        khuluma("Fuel:$t" + fuelAmt + "/" + maxFuel)!
+        khuluma(>-"Fuel:$t%<fuelAmt>%/%<maxFuel>%")!
         fuelAmt <- fuelAmt - 10!
         if (fuelAmt >= 0) ->
             km <- km + 1!
@@ -156,14 +156,14 @@ kwenza main() ->
             clear()!
         <~ mara if (input = "EXIT") ->
             khuluma("Awe")!
-            khuluma("Total Kilometres driven:" + totalKm)!
+            khuluma(>-"Total Kilometres driven: %<totalKm>%")!
             khutla idk!
         <~ mara if (input = "LOAN") ->
             loan()!
         <~ mara if (input = "SHOP") ->
             if (shop();) ->
                 khuluma("wow. you won. crazy work.")!
-                khuluma("Total Kilometres driven:" + totalKm)!
+                khuluma(>-"Total Kilometres driven: %<totalKm>%")!
                 khutla idk!
             <~
         <~

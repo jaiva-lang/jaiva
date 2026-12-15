@@ -14,6 +14,7 @@ import com.jaiva.lang.EscapeSequence;
 import com.jaiva.tokenizer.jdoc.JDoc;
 import com.jaiva.tokenizer.tokens.TConditional;
 import com.jaiva.tokenizer.tokens.TReference;
+import com.jaiva.tokenizer.tokens.TValue;
 import com.jaiva.tokenizer.tokens.Token;
 import com.jaiva.tokenizer.tokens.specific.TokenDefault;
 import com.jaiva.tokenizer.tokens.specific.*;
@@ -393,8 +394,20 @@ public final class Primitives {
                 else
                     return toPrimitive(ternary.getFalseExpr(), false, config, scope);
             }
+            case TSnippetString snippetString -> {
+                StringBuilder builder = new StringBuilder();
+                for (Object obj : snippetString.getOrder()) {
+                    if (obj instanceof String s) {
+                        builder.append(s);
+                    } else if (obj instanceof Integer integer) {
+                        builder.append(ToString.toString(
+                                toPrimitive(snippetString.getSnippets().get(integer), false, config, scope)
+                        ));
+                    }
+                }
+                return builder.toString();
+            }
             default -> {
-//        else if (isPrimitive(token)) {
                 // Primitives include: Boolean, Integer, Double, String, TVoidValue, ArrayList
                 // If we got here, then
                 // its not a token so its def jus a primitive, so we wanna parse it as a
@@ -453,7 +466,7 @@ public final class Primitives {
      */
     public static boolean isPrimitive(Object t) {
         return t instanceof Boolean || t instanceof Integer || t instanceof Long || t instanceof BaseFunction
-                || t instanceof Double || t instanceof String || t instanceof TVoidValue || t instanceof ArrayList<?>;
+                || t instanceof Double || t instanceof String || t instanceof ArrayList<?> || t instanceof TValue;
     }
 
     /**

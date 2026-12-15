@@ -149,6 +149,8 @@ public final class Chars {
      */
     public static final String SNIPPET_STRING_END = ">%";
 
+    public static final char SNIPPET_STRING_QUOTE_ESCAPE ='`';
+
 
     /**
      * The Operators class defines a set of arithmetic and boolean operators.

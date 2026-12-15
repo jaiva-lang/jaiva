@@ -23,6 +23,7 @@
     v7.0.0:
         tseaf global function for importing a single symbol
         symbol modifiers
+        snippet strings (replacing string concat where it can)
 }
 
 @* arrays
@@ -180,8 +181,10 @@ kwenza [frozen] *a_filter(arr, F~predicate) ->
 kwenza [frozen] *a_replace(arr, i, el?) ->
     sif (typeOf(arr) != "array") ?> cima <== "a_replace() only works on arrays"!
     if (typeOf(i) != "number" || i < 0 || i >= arr~) ->
+        @ I mean the entirety of str var could go into the snippet
+        @ but its FAR too long.
         maak str <- (typeOf(i) = "number" => ( i >= arr~ => "i >= arr~" however "i < 0" ) however "i != number")!
-        cima <== "a_replace()'s second argument must be a valid index " + str!
+        cima <== >-"a_replace()'s second argument must be a valid index %<str>%"!
     <~
     maak newArr <-|!
     colonize (index <- 0 <| index < arr~ <| +) ->
@@ -208,7 +211,7 @@ kwenza [frozen] *a_delete(arr, i) ->
     sif (typeOf(arr) != "array") ?> cima <== "a_delete() only works on arrays"!
     if (typeOf(i) != "number" || i < 0 || i >= arr~) ->
         maak str <- (typeOf(i) = "number" => ( i >= arr~ => "i >= arr~" however "i < 0" ) however "i != number")!
-        cima <== "a_delete()'s second argument must be a valid index " + str!
+        cima <== >-"a_delete()'s second argument must be a valid index %<str>%"!
     <~
     maak newArr <-|!
     colonize (index <- 0 <| index < arr~ <| +) ->
@@ -413,7 +416,7 @@ kwenza [frozen] *a_apply(<-params) ->
 
     colonize (i <- 1 <| i < params~ <| +) ->
         maak function <- params[i]!
-        sif (typeOf(function) != "function") ?> cima <== function + " should be a function to apply to the array!"!
+        sif (typeOf(function) != "function") ?> cima <== >-"%<function>% should be a function to apply to the array!"!
         maak out <- function(arr)!
         sif (out?') ?> arr <- typeOf(out) = "array" => out however arr!
     <~

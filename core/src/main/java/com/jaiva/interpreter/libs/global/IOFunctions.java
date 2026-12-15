@@ -1,6 +1,7 @@
 package com.jaiva.interpreter.libs.global;
 
 import com.jaiva.errors.interp.InterpreterException;
+import com.jaiva.interpreter.ToString;
 import com.jaiva.interpreter.libBuilders.func.Argument;
 import com.jaiva.interpreter.libBuilders.func.Arguments;
 import com.jaiva.interpreter.libBuilders.func.FunctionBuilder;
@@ -15,7 +16,6 @@ import com.jaiva.interpreter.symbol.fn.ImplementedFunction;
 import com.jaiva.lang.EscapeSequence;
 import com.jaiva.tokenizer.jdoc.JDoc;
 import com.jaiva.tokenizer.tokens.specific.*;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -124,7 +124,7 @@ public class IOFunctions extends BaseLibrary {
                         /*isJustStr + */EscapeSequence.fromEscape(output, callProperties.getLineNumber())/* + isJustStr*/);
             } else if (newO instanceof ArrayList<?> arr)
             {
-                System.out.println(arrToString(arr));
+                System.out.println(ToString.arrToString(arr));
             }else{
                 System.out.println(
                         /*isJustStr +*/ EscapeSequence.fromEscape(output, callProperties.getLineNumber())/* + isJustStr*/);
@@ -132,18 +132,6 @@ public class IOFunctions extends BaseLibrary {
             return callProperties.idk();
         }
 
-        @NotNull
-        private String arrToString(@NotNull ArrayList<?> arr) {
-            StringBuilder b = new StringBuilder();
-            b.append("[");
-            for (int i = 0; i < arr.size(); i++) {
-                Object t = arr.get(i);
-                b.append(t instanceof String ? "\"" + t + "\"" : t instanceof ArrayList<?> a ? arrToString(a) : t);
-                if (i != arr.size() - 1) b.append(", ");
-            }
-            b.append("]");
-            return b.toString();
-        }
     }
 
     /**

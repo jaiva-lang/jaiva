@@ -117,7 +117,7 @@ _**Unfreezes a symbol, making it's "pointer" mutable in any scope.**_
 F~r_sUnfreeze(symbol)
 ```
 - **_symbol_**  **`<-`** _**idk**_
-	 - _The symbol reference. Function or variable._
+	 - _The symbol reference. ImplementedFunction or variable._
 
 _**Returns:**_ **idk**
 

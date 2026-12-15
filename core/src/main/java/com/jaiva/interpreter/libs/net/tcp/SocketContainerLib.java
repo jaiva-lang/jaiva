@@ -30,10 +30,10 @@ public class SocketContainerLib extends BaseLibrary {
             @* p        $> con <- F~any The connection function
             @* p        $> msg <- string The message to send
             kwenza sendPacket(con, msg) ->
-            	maak bArr <- t_strToByteArr(msg)!
-            	con(C_WRITE)(NET_W_INT, bArr~)!
-            	con(C_WRITE)(NET_W_BYTEBUFF, bArr)!
-            	con(C_FLUSH)()!
+                maak bArr <- t_strToByteArr(msg)!
+                con(C_WRITE)(NET_W_INT, bArr~)!
+                con(C_WRITE)(NET_W_BYTEBUFF, bArr)!
+                con(C_FLUSH)()!
             <~
             
             @* Reads an input tcp packet
@@ -42,12 +42,11 @@ public class SocketContainerLib extends BaseLibrary {
             @* devn     $> This function essentially reads first an integer, then reads the next bytes of that
             @*          $> integer length expecting it as a UTF-8 String.
             kwenza readPacket(con) ->
-            	maak msgLen <- con(C_READ)(NET_R_INT)!
-            	maak pl <- con(C_READ)(NET_RU_BYTEBUFF, msgLen)!
-            	@ Using NET_R_BYTEBUFF will only read whats available!
-            	khutla t_strFromByteArr(pl:::)!
+                maak msgLen <- con(C_READ)(NET_R_INT)!
+                maak pl <- con(C_READ)(NET_RU_BYTEBUFF, msgLen)!
+                @ Using NET_R_BYTEBUFF will only read whats available!
+                khutla t_strFromByteArr(pl:::)!
             <~
-            
             
             @* Client function. Its the client itself.
             @* p        $> con <- F~any The connection function
@@ -56,25 +55,23 @@ public class SocketContainerLib extends BaseLibrary {
             @* p        $> close <- F~any close function which closes
             @*          $> this side of the socket when called.
             kwenza client(F~con, conAddress, conPort, F~close) ->
-            
                 maak conn_eof <- con(C_EOF)! @ EOF function to set calback and check
                 maak conn_closed <- con(C_CLOSED)! @ Same thing as EOF
-            
                 @ Handle errs
                 kwenza erHandler(_, _2, type) ->
                     @ we have conId and conAddress already.
-                    maak identifier <- "Server on " + conAddress!
+                    maak identifier <- >-"Server on %<conAddress>%"!
             
                     @ If its SELF, then this side was the one that closed via invoking the close() function
                     if (type != "SELF") ->
                         @ if i ever introduce a switch, itd naturally replace this.
-                        sif (type = "CONNECTION") ?> khuluma(identifier + " was closed.")!
-                        sif (type = "ERR") ?> khuluma(identifier + " crashe d suddenly!")!
-                        sif (type = "INPUT") ?> khuluma(identifier + " closed it's input stream!")!
-                        sif (type = "OUTPUT") ?> khuluma(identifier + " closed it's output stream!")!
+                        sif (type = "CONNECTION") ?> khuluma(>-"%<identifier>% was closed.")!
+                        sif (type = "ERR") ?> khuluma(>-"%<identifier>% crashe d suddenly!")!
+                        sif (type = "INPUT") ?> khuluma(>-"%<identifier>% closed it's input stream!")!
+                        sif (type = "OUTPUT") ?> khuluma(>-"%<identifier>% closed it's output stream!")!
                     <~
             
-            	    close()! @ might as well close if this was invoked.
+                    close()! @ might as well close if this was invoked.
                 <~
             
                 conn_closed(erHandler)!
@@ -84,41 +81,39 @@ public class SocketContainerLib extends BaseLibrary {
                 zama zama ->
                     @ read first packet
                     maak greet <- readPacket(con)!
-            
-                    khuluma("Received from server " + greet)!
+                    khuluma(>-"Received from server %<greet>%")!
                     khuluma()!
             
+                    @ and ig do other stuff. Maybe listen to the console's systme in so we can
                     @ send to server
-                    nikhil ((con(C_EOF)()') && (con(C_CLOSED)()')) ->
+            
+                    nikhil ((conn_closed() || conn_eof())') ->
                         khuluma("Send to server: ", true)!
                         maak out <- mamela()! @ listen to da input blocking.
-            
                         sif (out = "exit" || out~ = 0) ?> voetsek!
-            
                         sendPacket(con, out)!
-            
                         khuluma()!
                     <~
-            	<~ chaai ->
+                <~ chaai ->
                     @ if the connection closed, then this is a false alarm.
                     @ EOF is supposed to
                     sif (conn_closed() || conn_eof()) ?> khutla idk!
-            	    khuluma("Connection to " + conAddress + " fucking died...: " + error)!
-            	<~
+                    khuluma(>-"Connection to %<conAddress>% fucking died...: %<error>%")!
             
-            	khuluma("Closing communication with " + conAddress)!
+                <~
+                khuluma(>-"Closing communication with %<conAddress>%")!
             
-            	@ tcp_handshake provides a convenience for this
+                @ tcp_handshake provides a convenience for this
                 @ con(C_CLOSE)()!
-            	@ with the close parameter.
-            	close()!
+                @ with the close parameter.
+                close()!
             <~
             
             zama zama ->
                 @ could use "localhost" but im testing whether this does return 10.0.0.17
-            	tcp_handshake(net_localIpv4(), 5050, client)!
+                tcp_handshake(net_localIpv4(), 5050, client)!
             <~ chaai ->
-            	khuluma("Couldn't connect to server or some other error. " + error)!
+                khuluma(>-"Couldn't connect to server or some other error. %<error>%")!
             <~
             """;
 

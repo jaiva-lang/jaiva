@@ -23,15 +23,15 @@ kwenza connectionHandler(F~con, conAddress, conPort, F~close) ->
     kwenza closedHandler(_, _2, type) ->
         khuluma("Socket was closed!")!
         @ we have conPort and conAddress already.
-        maak identifier <- "$t|> " + conPort + " on " +  conAddress!
+        maak identifier <- >-"$t|> %<conPort>% on %<conAddress>%"!
 
         @ If its SELF, then this side was the one that close via invoking the close() function
         if (type != "SELF") ->
             @ if i ever introduce a switch, itd naturally replace this.
-            sif (type = "CONNECTION") ?> khuluma(identifier + " closed gracefully.")!
-            sif (type = "ERR") ?> khuluma(identifier + " crashed suddenly!")!
-            sif (type = "INPUT") ?> khuluma(identifier + " closed it's input stream!")!
-            sif (type = "OUTPUT") ?> khuluma(identifier + " closed it's output stream!")!
+            sif (type = "CONNECTION") ?> khuluma(>-"%<identifier>% closed gracefully.")!
+            sif (type = "ERR") ?> khuluma(>-"%<identifier>% crashed suddenly!")!
+            sif (type = "INPUT") ?> khuluma(>-"%<identifier>% closed it's input stream!")!
+            sif (type = "OUTPUT") ?> khuluma(>-"%<identifier>% closed it's output stream!")!
         <~
 
 	    close()!
@@ -42,15 +42,15 @@ kwenza connectionHandler(F~con, conAddress, conPort, F~close) ->
 
     @ Set the EOF callback
 	conn_eof()!
-		|> f~(_, _2) : khuluma(conAddress + " encountered EOF wile reading!")!
+		|> f~(_, _2) : khuluma(>-"%<conAddress>% encountered EOF wile reading!")!
 
 	zama zama ->
 	    @ Send first packet to da client
 		sendPacket(con, "What's up bro")!
         @ wait for any others.
 		nikhil ((conn_eof() || conn_closed())') ->
-		    khuluma("Waiting for " + conAddress + " to send us a packet....")!
-			khuluma("[RECEIVED FROM "+conAddress+":] " + readPacket(con))!
+		    khuluma(>-"Waiting for %<conAddress>% to send us a packet....")!
+			khuluma(>-"[RECEIVED FROM %<conAddress>%:] %<readPacket(con)>%")!
 		<~
 	<~ chaai ->
         @ if the connection closed, then this is a false alarm.
@@ -58,11 +58,11 @@ kwenza connectionHandler(F~con, conAddress, conPort, F~close) ->
             khutla idk!
         <~ mara ->
             @ client exited due to err
-            khuluma(conAddress + " "+ conPort + " disconnected weirdly..... " + error)!
+            khuluma( >-"%<conAddress>% %<conPort>% disconnected weirdly..... %<error>%")!
 		<~
 	<~
 
-	khuluma("Closing communication with " + conAddress)!
+	khuluma(>-"Closing communication with %<conAddress>%")!
 
 	close()!
 <~
@@ -75,10 +75,10 @@ kwenza server(F~acceptConn, F~close) ->
         khuluma("Waiting for connections...")!
         nikhil (true;) ->
             maak c <- acceptConn()! @ [con, conAddress, conPort, closeFunction]
-            khuluma("Established connection from " + c[1])!
+            khuluma(>-"Established connection from %<c[1]>%")!
             thread()!
                 |> f~() : connectionHandler(c:::)!
-                |> f~(status, msg) : khuluma("Client thread ended. " + status)!
+                |> f~(status, msg) : khuluma(>-"Client thread ended. %<status>%")!
         <~
 	<~ chaai ->
 	    khuluma("Server experienced an error")!

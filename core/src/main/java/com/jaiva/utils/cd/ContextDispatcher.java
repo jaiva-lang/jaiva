@@ -7,6 +7,9 @@ import com.jaiva.tokenizer.tokens.specific.TExpression;
 import com.jaiva.utils.Find;
 import com.jaiva.utils.Validate;
 
+import java.util.function.Function;
+import java.util.function.Predicate;
+
 /**
  * This class is used to determine the context of a line of code in Jaiva.
  * It checks for various conditions such as whether the line is empty, contains
@@ -107,8 +110,14 @@ public class ContextDispatcher {
         // public boolean SB = false;
         line = line.trim();
         // Extra special case, encased in quotes, so go to processContext
-        if (line.startsWith("\"") && line.endsWith("\"") && Find.quotationPairs(line).size() == 1) {
+        Predicate<String> isStr = (str) ->
+                str.startsWith("\"") && str.endsWith("\"") && Find.quotationPairs(str).size() == 1;
+        if (isStr.test(line)) {
             bits = 0b10001;
+            return;
+        }
+        if (line.startsWith(Chars.SNIPPET_STRING) && isStr.test(line.substring(Chars.SNIPPET_STRING.length()).trim())) {
+            bits = 0b10101;
             return;
         }
         if (line.startsWith(Chars.PARAM_EXTENDER)) {
@@ -196,7 +205,7 @@ public class ContextDispatcher {
     public String printCase() {
         return switch (bits) {
             case 6, 7, 12, 14, 15 -> "TExpression";
-            case 0, 11, 13, 17, 18, 19, 20 -> "processContext";
+            case 0, 11, 13, 17, 18, 19, 20, 21 -> "processContext";
             case 9, 8 -> "single brace";
             case 16 -> "empty string";
             default -> "ERROR";
@@ -245,7 +254,7 @@ public class ContextDispatcher {
     public To getDeligation() {
         return switch (bits) {
             case 6, 7, 12, 14, 15 -> To.TEXPRESSION;
-            case 0, 11, 13, 17, 18, 19 -> To.PROCESS_CONTENT;
+            case 0, 11, 13, 17, 18, 19, 20, 21 -> To.PROCESS_CONTENT;
             case 9, 8 -> To.SINGLE_BRACE;
             case 16 -> To.EMPTY_STRING;
             default -> To.ERROR;

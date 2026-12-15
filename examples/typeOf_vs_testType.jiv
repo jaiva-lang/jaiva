@@ -10,5 +10,5 @@ khuluma("-------$t$t|$t-----")!
 
 colonize (v with arr) ->
     maak out <- testType(v)!
-    khuluma(out + ((out != idk => out~ however 6) <= 7 => "$t$t|$t" however "$t|$t") + typeOf(v))!
+    khuluma(>-"%<out>% %<((out != idk => out~ however 6) <= 7 => `$t$t|$t` however `$t|$t`)>%  %<typeOf(v)>%")!
 <~

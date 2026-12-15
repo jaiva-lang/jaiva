@@ -6,7 +6,6 @@ kwenza *facorial(n) ->
     @     khutla n!
     @ <~
     @ khutla n * facorial(n - 1)!
-
     khutla n = 0 => 1 however (n = 1 => n however n * facorial(n - 1))!
 <~
 

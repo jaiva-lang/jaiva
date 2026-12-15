@@ -41,6 +41,7 @@
             - [Variadic Arguments](#variadic-arguments)
         - _[Lambdas](#lambdas)_
         - _[Argument Extension](#argument-extensions)_
+        - _[Continuous Functions](#continuous-functions)_
         - _[Function Linking](#function-links)_
     -   **[Reassignment](#reassignment)**
         -   _[Reassignment Quirk](#variable-reassignment-quirk)_
@@ -61,6 +62,8 @@
     -   _[Throw an Error](#throw-an-error)_
     -   _[zama zama (Try) chaai (Catch) Block](#zama-zama-try-chaai-catch-block)_
 -   **[Tsea (Import) and Exporting Files](#tsea-import-and-exporting-files)**
+-   **[Advanced](#advanced)**
+    -   _[Snippet Strings](#snippet-strings)_ 
 -   **[Arrow Syntax Table](#arrow-syntax-table)**
 
 # Examples
@@ -173,13 +176,16 @@ To get the length of a string use the `~` operator
 ```jiv
 maak b <- "let's good"!
 khuluma(b~)! @ returns 10
+@ You can't get the length of a string directly. via "string"~
 ```
+
+There are also [Snippet String](#snippet-strings) but thats a bit advanced.
 
 #### Escaping characters
 
 To escape characters in a string use the `$` symbol.
 
-```
+```jiv
 maak b <- "String$n"!
 ```
 
@@ -1096,22 +1102,20 @@ kwenza readPacket(con) ->
 @* p        $> close <- F~any close function which closes
 @*          $> this side of the socket when called.
 kwenza client(F~con, conAddress, conPort, F~close) ->
-
     maak conn_eof <- con(C_EOF)! @ EOF function to set calback and check
     maak conn_closed <- con(C_CLOSED)! @ Same thing as EOF
-
     @ Handle errs
     kwenza erHandler(_, _2, type) ->
         @ we have conId and conAddress already.
-        maak identifier <- "Server on " + conAddress!
+        maak identifier <- >-"Server on %<conAddress>%"!
 
         @ If its SELF, then this side was the one that closed via invoking the close() function
         if (type != "SELF") ->
             @ if i ever introduce a switch, itd naturally replace this.
-            sif (type = "CONNECTION") ?> khuluma(identifier + " was closed.")!
-            sif (type = "ERR") ?> khuluma(identifier + " crashe d suddenly!")!
-            sif (type = "INPUT") ?> khuluma(identifier + " closed it's input stream!")!
-            sif (type = "OUTPUT") ?> khuluma(identifier + " closed it's output stream!")!
+            sif (type = "CONNECTION") ?> khuluma(>-"%<identifier>% was closed.")!
+            sif (type = "ERR") ?> khuluma(>-"%<identifier>% crashe d suddenly!")!
+            sif (type = "INPUT") ?> khuluma(>-"%<identifier>% closed it's input stream!")!
+            sif (type = "OUTPUT") ?> khuluma(>-"%<identifier>% closed it's output stream!")!
         <~
 
 	    close()! @ might as well close if this was invoked.
@@ -1124,28 +1128,28 @@ kwenza client(F~con, conAddress, conPort, F~close) ->
     zama zama ->
         @ read first packet
         maak greet <- readPacket(con)!
-
-        khuluma("Received from server " + greet)!
+        khuluma(>-"Received from server %<greet>%")!
         khuluma()!
 
+        @ and ig do other stuff. Maybe listen to the console's systme in so we can
         @ send to server
-        nikhil ((con(C_EOF)() || con(C_CLOSED)())') ->
+
+        nikhil ((conn_closed() || conn_eof())') ->
             khuluma("Send to server: ", true)!
             maak out <- mamela()! @ listen to da input blocking.
-
             sif (out = "exit" || out~ = 0) ?> voetsek!
-
             sendPacket(con, out)!
-
             khuluma()!
         <~
 	<~ chaai ->
         @ if the connection closed, then this is a false alarm.
         @ EOF is supposed to
         sif (conn_closed() || conn_eof()) ?> khutla idk!
-	    khuluma("Connection to " + conAddress + " fucking died...: " + error)!
+	    khuluma(>-"Connection to %<conAddress>% fucking died...: %<error>%")!
+
 	<~
-	khuluma("Closing communication with " + conAddress)!
+	khuluma(>-"Closing communication with %<conAddress>%")!
+
 	@ tcp_handshake provides a convenience for this
     @ con(C_CLOSE)()!
 	@ with the close parameter.
@@ -1156,7 +1160,7 @@ zama zama ->
     @ could use "localhost" but im testing whether this does return 10.0.0.17
 	tcp_handshake(net_localIpv4(), 5050, client)!
 <~ chaai ->
-	khuluma("Couldn't connect to server or some other error. " + error)!
+	khuluma(>-"Couldn't connect to server or some other error. %<error>%")!
 <~
 ```
 
@@ -1862,6 +1866,47 @@ conv(0.5)!  @ Functions the
 tseaf("jaiva/math", "m_toDeg")(0.5)!
 ```
 
+# Advanced Syntax
+
+This is syntax which really should be in other sections but requires knowing alot of other stuff
+in Jaiva already
+
+## Snippet Strings
+
+In cases where you get tired of writing long string concat expression such as
+
+```jiv
+maak name <- mamela()! @ Listens for console input
+khuluma("Hello " + name + " how old are you?")!
+maak age <- tseaf("jaiva/types", t_num)(mamela())! @ parse whatever input they give as a number
+khuluma("Great " + name + "! You are " + age + " years old!")!
+```
+
+You can instead use snippet strings, which are slightly simialr to normal strings with a few syntax differences
+
+```jiv
+maak name <- mamela()! @ Listens for console input
+khuluma(>-"Hello %<name>% how old are you?")!
+maak age <- tseaf("jaiva/types", t_num)(mamela())! @ parse whatever input they give as a number
+khuluma(>-"Great %<name>%! You are %<age>% years old!")!
+```
+
+Where:
+- A snippet string uses normal `""` quotes, however must start with the opening prefix `>-` or else it is not treated as a snippet string.
+    > [!NOTE]
+    > The `>-` prefix cannot have spaces between itself and the first quote. Or it can, i cant be bothered to check
+- Expressions are wrapped in `%<` and `>%` and are evaluated in the current scope.
+- You cannot have nested snippet strings inside a `%<``%>` expression.
+- A snippet string with no expression is treated as a normal string.
+- You cannot use a normal double quote to make a string within a expression, you have to use a `` ` `` backtick
+
+More complex example:
+
+```jiv
+khuluma(>-"%< (f~(input) : input = `lol`)(`lol2`) >% bruh")!
+@ The above prints "false bruh" as "lol2" = "lol" outputs false.
+```
+
 # Arrow Syntax Table
 
 Just a nice list since if you havent noticed, i looove arrows
@@ -1886,5 +1931,8 @@ Just a nice list since if you havent noticed, i looove arrows
 | `<\|`  | Colonize Loop Separator            | [Colonize Loops](#colonize-loops-for-loops)   |
 | `\|>`  | Function Call Parameters Extension | [Argument Extensions](#argument-extensions)   |
 | `?>`   | Shorthand If Statement             | [Shorthand ifs](#shorthand-ifs)               |
+| `>-` | Snippet String Start | [Snippet Strings](#snippet-strings) |
+| `%<` | Snippet String Expression Start | [Snippet Strings](#snippet-strings) |
+| `>%` | Snippet String Expression End | [Snippet Strings](#snippet-strings) |
 
 damn you made it to the end?

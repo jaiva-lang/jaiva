@@ -1,4 +1,20 @@
-tsea "jaiva/reflect"!
-scope("elevateWarnings")!
+maak name <- "Block"!
+maak a <- >-"Hello %<name>%"!
+maak b <- >-"Hello %<a>% "!
+maak lol <- 100L!
+maak c <- >-"%<lol + 1>% Hello %<name>% "!
+maak d <- >-"here %<(f~([const]p) : lol+p)(10)>% Hello %<name>%"!
 
-r_fEvalParamsLater(r_fEvalParamsLater, false)!
+maak something <- "other string"!
+
+@ To use a string inside a snippet string.. for some reaosn, you msut use backticks
+khuluma(>-"whether the 2 are equal is %< something = `other string`>% and that's a fact")!
+
+khuluma((f~(p) : >-"What the fuck is this %<p>% bro.")("input"))!
+
+khuluma(a)!
+khuluma(b)!
+khuluma(c)!
+khuluma(d)!
+
+maak d <- >-"Normal"!
