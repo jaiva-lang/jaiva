@@ -64,7 +64,7 @@ public final class Main {
      * .<build number>"
      * (SemVar).
      */
-    public static String version = "7.0.0-beta.4";
+    public static String version = "7.0.0";
     /**
      * Author, it's just me.
      */

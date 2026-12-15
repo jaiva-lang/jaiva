@@ -1,10 +1,8 @@
 <h1> <img src="images/jaiva-full-logo.png" width="50"> Jaiva!</h1>
 
-(Stable) Version : **_6.1.2_**
+(Latest & Stable) Version : **_7.0.0_**
 
-(Latest) Version : **_7.0.0-beta.4_**
-
-(Coming Soon) Version : **_7.0.0_**
+[//]: # (&#40;Probably Coming Soon&#41; Version : **_8.0.0_**)
 
 [![](https://jitpack.io/v/yetnt/jaiva.svg)](https://jitpack.io/#yetnt/jaiva)
 
