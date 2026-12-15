@@ -1,7 +1,7 @@
 package com.jaiva.interpreter.libs.global;
 
 import com.jaiva.Main;
-import com.jaiva.errors.interp.UnknownVariableException;
+import com.jaiva.errors.interp.UnknownSymbolException;
 import com.jaiva.errors.interp.WtfAreYouDoingException;
 import com.jaiva.interpreter.scope.MapValue;
 import com.jaiva.interpreter.libBuilders.func.Argument;
@@ -149,7 +149,7 @@ public final class GlobalFunctions extends BaseLibrary {
             }
             MapValue var = callProperties.scope().getVfs().get(name);
             if (var == null) {
-                throw new UnknownVariableException(callProperties.scope(), name, callProperties.getLineNumber());
+                throw new UnknownSymbolException(callProperties.scope(), name, callProperties.getLineNumber());
             }
             if (!(var.getValue() instanceof Symbol symbol)) {
                 throw new WtfAreYouDoingException(callProperties.scope(),

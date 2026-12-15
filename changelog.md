@@ -70,6 +70,67 @@ khuluma(>-"%< (f~(input) : input = `lol`)(`lol2`) >% bruh")!
 @ The above prints "false bruh" as "lol2" = "lol" outputs false.
 ```
 
+### Swapping
+
+Instead of writing thing such as:
+
+```jiv
+
+maak a <- 10!
+maak b <- "f"!
+
+maak temp <- a!
+a <- b!
+b <- temp!
+
+@ a and b are now swapped.
+```
+
+you can use the swap syntax which does it in one singular line. using `<=>`
+
+```jiv
+
+maak a <- 10!
+maak b <- "f"!
+
+a <=> b!
+
+@ a and b are now swapped.
+```
+
+This does also work fine for any different type including functions. It works the exact same as writing
+the entire reassignment yourself, which respects whether a symbol is [frozen](#modifiers) or not.
+
+```jiv
+maak name <- "My name"!
+
+kwenza p() ->
+    khutla 2934L!
+<~
+
+khuluma(name)!
+khuluma(p)!
+khuluma(p())!
+
+name <=> p!
+khuluma("swapped!")!
+
+khuluma(name)!
+khuluma(p)!
+khuluma(name())!
+
+@ Output:
+{
+My name
+F~p()
+2934
+swapped!
+F~p()
+My name
+2934
+}
+```
+
 ### Symbol Modifiers
 
 Copied from [Language.md Section of Modifiers](docs/Language.md#modifiers)

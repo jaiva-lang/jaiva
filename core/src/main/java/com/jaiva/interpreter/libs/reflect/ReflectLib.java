@@ -2,7 +2,7 @@ package com.jaiva.interpreter.libs.reflect;
 
 import com.jaiva.errors.interp.FunctionParametersException;
 import com.jaiva.errors.interp.InterpreterException;
-import com.jaiva.errors.interp.UnknownVariableException;
+import com.jaiva.errors.interp.UnknownSymbolException;
 import com.jaiva.errors.interp.WtfAreYouDoingException;
 import com.jaiva.interpreter.scope.MapValue;
 import com.jaiva.interpreter.libBuilders.func.Argument;
@@ -58,7 +58,7 @@ public class ReflectLib extends BaseLibrary {
         MapValue mv = callProperties.scope().getVfs().get(label);
 
         if (mv == null)
-            throw new UnknownVariableException(
+            throw new UnknownSymbolException(
                     callProperties.scope(), tokenDefault
             );
 

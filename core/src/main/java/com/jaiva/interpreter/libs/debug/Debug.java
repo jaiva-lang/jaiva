@@ -1,7 +1,7 @@
 package com.jaiva.interpreter.libs.debug;
 
 import com.jaiva.errors.DebugException;
-import com.jaiva.errors.interp.UnknownVariableException;
+import com.jaiva.errors.interp.UnknownSymbolException;
 import com.jaiva.errors.interp.WtfAreYouDoingException;
 import com.jaiva.interpreter.scope.MapValue;
 import com.jaiva.interpreter.Primitives;
@@ -104,7 +104,7 @@ public class Debug extends BaseLibrary {
 
             MapValue mv = callProperties.scope().getVfs().get(((TVarRef) refA).getVarName().toString());
             if (mv == null || MapValue.isEmpty(mv))
-                throw new UnknownVariableException(callProperties.scope(), refA.getName(), callProperties.getLineNumber());
+                throw new UnknownSymbolException(callProperties.scope(), refA.getName(), callProperties.getLineNumber());
 
             callProperties.scope().getVfs().put(((TVarRef) refB).getVarName().toString(), mv); // This does mean, if the second reference doesnt exist this function woll create it.
             return callProperties.idk();

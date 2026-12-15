@@ -96,7 +96,7 @@ public final class Primitives {
      * @param config Interpreter config
      * @param scope Context Trace
      * @return A primitive, which can be either a number, string, boolean, array, function reference or idk.
-     * @throws UnknownVariableException      when the
+     * @throws UnknownSymbolException      when the
      *                                       TVarRef cannot be
      *                                       found.
      * @throws TExpressionResolutionException
@@ -233,7 +233,7 @@ public final class Primitives {
                             "Now tell me, how do you access negative data in ana array?",
                             tVarRef.getLineNumber());
                 if (v == null)
-                    throw new UnknownVariableException(scope, tVarRef);
+                    throw new UnknownSymbolException(scope, tVarRef);
                 Symbol s = symbolLineage(scope, config, v.getValue(), tVarRef);
                 if (!(s instanceof BaseVariable variable)) {
                     if (s instanceof BaseFunction) {
@@ -329,7 +329,7 @@ public final class Primitives {
                     }
                     v = scope.getVfs().get(name);
                     if (v == null)
-                        throw new UnknownVariableException(scope, tFuncCall);
+                        throw new UnknownSymbolException(scope, tFuncCall);
 
                     if (tFuncCall.getFunctionName() instanceof Token) {
                         Object t = toPrimitive(tFuncCall.getFunctionName(),

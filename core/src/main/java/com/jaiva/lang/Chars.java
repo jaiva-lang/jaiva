@@ -148,8 +148,14 @@ public final class Chars {
      * end the parsable sequence
      */
     public static final String SNIPPET_STRING_END = ">%";
-
+    /**
+     * Escape a double quote inside a snippet string parsable sequence
+     */
     public static final char SNIPPET_STRING_QUOTE_ESCAPE ='`';
+    /**
+     * Represents the string sequence for swapping 2 variables/symbols.
+     */
+    public static final String VAR_SWAP = "<=>";
 
 
     /**

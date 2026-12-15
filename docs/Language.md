@@ -44,6 +44,7 @@
         - _[Continuous Functions](#continuous-functions)_
         - _[Function Linking](#function-links)_
     -   **[Reassignment](#reassignment)**
+        -   _[Swapping](#swapping)_
         -   _[Reassignment Quirk](#variable-reassignment-quirk)_
     -   **[Export](#export-syntax)**
     -   **[Modifiers](#modifiers)**
@@ -1277,6 +1278,67 @@ where they cannot be edited after being defined. You usually encounter this when
 try reassign a library symbol (provided the library was competent to freeze the symbols)
 or by using [Modifiers](#modifiers)
 
+### Swapping
+
+Instead of writing thing such as:
+
+```jiv
+
+maak a <- 10!
+maak b <- "f"!
+
+maak temp <- a!
+a <- b!
+b <- temp!
+
+@ a and b are now swapped.
+```
+
+you can use the swap syntax which does it in one singular line. using `<=>`
+
+```jiv
+
+maak a <- 10!
+maak b <- "f"!
+
+a <=> b!
+
+@ a and b are now swapped.
+```
+
+This does also work fine for any different type including functions. It works the exact same as writing
+the entire reassignment yourself, which respects whether a symbol is [frozen](#modifiers) or not.
+
+```jiv
+maak name <- "My name"!
+
+kwenza p() ->
+    khutla 2934L!
+<~
+
+khuluma(name)!
+khuluma(p)!
+khuluma(p())!
+
+name <=> p!
+khuluma("swapped!")!
+
+khuluma(name)!
+khuluma(p)!
+khuluma(name())!
+
+@ Output:
+{
+My name
+F~p()
+2934
+swapped!
+F~p()
+My name
+2934
+}
+```
+
 ### Variable Reassignment Quirk
 
 See variables don't really work as you'd expect...
@@ -1931,8 +1993,9 @@ Just a nice list since if you havent noticed, i looove arrows
 | `<\|`  | Colonize Loop Separator            | [Colonize Loops](#colonize-loops-for-loops)   |
 | `\|>`  | Function Call Parameters Extension | [Argument Extensions](#argument-extensions)   |
 | `?>`   | Shorthand If Statement             | [Shorthand ifs](#shorthand-ifs)               |
-| `>-` | Snippet String Start | [Snippet Strings](#snippet-strings) |
-| `%<` | Snippet String Expression Start | [Snippet Strings](#snippet-strings) |
-| `>%` | Snippet String Expression End | [Snippet Strings](#snippet-strings) |
+| `>-`   | Snippet String Start               | [Snippet Strings](#snippet-strings)           |
+| `%<`   | Snippet String Expression Start    | [Snippet Strings](#snippet-strings)           |
+| `>%`   | Snippet String Expression End      | [Snippet Strings](#snippet-strings)           |
+| `<=>`  | Symbol Swapping                    | [Symbol Swapping](#swapping)                  | 
 
 damn you made it to the end?

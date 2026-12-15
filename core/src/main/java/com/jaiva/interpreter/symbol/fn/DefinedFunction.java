@@ -1,7 +1,7 @@
 package com.jaiva.interpreter.symbol.fn;
 
 import com.jaiva.errors.JaivaException;
-import com.jaiva.errors.interp.UnknownVariableException;
+import com.jaiva.errors.interp.UnknownSymbolException;
 import com.jaiva.errors.interp.WtfAreYouDoingException;
 import com.jaiva.interpreter.*;
 import com.jaiva.interpreter.libBuilders.func.FunctionBuilder;
@@ -87,7 +87,7 @@ public sealed class DefinedFunction extends BaseFunction permits LinkedFunction,
                     if ((value instanceof Token<?> && ((Token<?>) value).value() instanceof TVarRef tVarRef)) {
                         MapValue v = callProperties.scope().getVfs().get(tVarRef.getVarName());
                         if (v == null)
-                            throw new UnknownVariableException(callProperties.scope(), tVarRef);
+                            throw new UnknownSymbolException(callProperties.scope(), tVarRef);
                         if (!(v.getValue() instanceof BaseFunction))
                             throw new WtfAreYouDoingException(callProperties.scope(), v.getValue(), BaseFunction.class,
                                     tVarRef.getLineNumber());

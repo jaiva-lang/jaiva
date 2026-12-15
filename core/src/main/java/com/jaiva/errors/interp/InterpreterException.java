@@ -1,23 +1,17 @@
 package com.jaiva.errors.interp;
 
 import com.jaiva.errors.JaivaException;
-import com.jaiva.errors.Warnings;
-import com.jaiva.interpreter.Primitives;
 import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.symbol.fn.BaseFunction;
 import com.jaiva.interpreter.symbol.BaseVariable;
 import com.jaiva.interpreter.symbol.BaseVariable.DefinedVariable;
 import com.jaiva.interpreter.symbol.fn.DefinedFunction;
-import com.jaiva.interpreter.symbol.Symbol;
-import com.jaiva.tokenizer.tokens.specific.TokenDefault;
 import com.jaiva.tokenizer.tokens.specific.*;
 import io.github.yetnt.utils.builders.AnsiColour;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.IOException;
 import java.io.Serial;
 import java.util.ArrayList;
-import java.util.HashMap;
 
 /**
  * Base Interpreter Exception.
@@ -27,7 +21,7 @@ public abstract sealed class InterpreterException extends JaivaException permits
         FunctionParametersException, ImplementationException, LibImportException, NetException,
         NoWarningsException, OverloadedCalcException, StreamerSuccess, SymbolLineageExplorerException,
         SymbolModifiersException, TExpressionResolutionException, TseaException,
-        UnknownVariableException, WeirdAhhFunctionException, WtfAreYouDoingException {
+        UnknownSymbolException, WeirdAhhFunctionException, WtfAreYouDoingException {
 
     @Serial
     private static final long serialVersionUID = 1L;

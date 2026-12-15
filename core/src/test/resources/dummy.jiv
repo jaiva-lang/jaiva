@@ -1,3 +1,19 @@
+maak name <- "My name"!
+
+kwenza p() ->
+    khutla 2934L!
+<~
+
+khuluma(name)!
+khuluma(p)!
+khuluma(p())!
+
+name <=> p!
+
+khuluma(name)!
+khuluma(p)!
+khuluma(name())!
+
 maak name <- "Block"!
 maak a <- >-"Hello %<name>%"!
 maak b <- >-"Hello %<a>% "!

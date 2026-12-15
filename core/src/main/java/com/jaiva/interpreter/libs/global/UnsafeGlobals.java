@@ -102,7 +102,7 @@ public class UnsafeGlobals extends BaseLibrary {
 
             MapValue mv = callProperties.scope().getVfs().get(((TVarRef) refA).getVarName().toString());
             if (mv == null || MapValue.isEmpty(mv))
-                throw new UnknownVariableException(callProperties.scope(), refA.getName(), callProperties.getLineNumber());
+                throw new UnknownSymbolException(callProperties.scope(), refA.getName(), callProperties.getLineNumber());
 
             callProperties.scope().getVfs().put(((TVarRef) refB).getVarName().toString(), mv); // This does mean, if the second reference doesnt exist this function woll create it.
             return callProperties.idk();
@@ -175,7 +175,7 @@ public class UnsafeGlobals extends BaseLibrary {
                         callProperties.params().get(1),
                         false, callProperties.config(), callProperties.scope()
                 );
-            } catch (UnknownVariableException ignored) {
+            } catch (UnknownSymbolException ignored) {
                 Object s = callProperties.tFuncCall().getArgs().get(1);
                 if (s instanceof Token<?>(Object value)) {
                     if (!(value instanceof TVarRef tVarRef))

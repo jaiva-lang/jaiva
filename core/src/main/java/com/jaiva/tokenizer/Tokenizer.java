@@ -1011,6 +1011,19 @@ public final class Tokenizer {
             return tokens;
         }
 
+        // might be swap
+        String[] parts2 = line.split(Chars.VAR_SWAP, 2);
+        if (parts2.length > 1) {
+            Object t1 = Token.processContext(parts2[0], lineNumber, config);
+            Object t2 = Token.processContext(parts2[1], lineNumber, config);
+            tokens.add(
+                    new TVarSwap(
+                            t1, t2, lineNumber
+                    ).toToken()
+            );
+            return tokens;
+        }
+
         // if it doesn't start with declaration nfor var, it might be a reassingment
         String[] parts = line.split(Chars.ASSIGNMENT, 2);
         if (parts.length > 1 && !parts[0].endsWith("(")

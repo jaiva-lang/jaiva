@@ -4,6 +4,8 @@ import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.tokenizer.tokens.specific.TFuncCall;
 import com.jaiva.tokenizer.tokens.specific.TVarReassign;
 import com.jaiva.tokenizer.tokens.specific.TVarRef;
+import com.jaiva.tokenizer.tokens.specific.TVarSwap;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.Serial;
 
@@ -11,7 +13,7 @@ import java.io.Serial;
  * Exception to throw when the user tries using a symbol that wasn't defined in
  * the current context.
  */
-public final class UnknownVariableException extends InterpreterException {
+public final class UnknownSymbolException extends InterpreterException {
     @Serial
     private static final long serialVersionUID = 1L;
 
@@ -21,7 +23,7 @@ public final class UnknownVariableException extends InterpreterException {
      *
      * @param s The variable reference.
      */
-    public UnknownVariableException(Scope ct, TVarRef s) {
+    public UnknownSymbolException(Scope ct, TVarRef s) {
         super(ct, s.getLineNumber(), "Lowkey can't find symbol named " + s.getVarName()
                 + " that you used anywhere. It prolly aint in this block's scope fr.");
     }
@@ -33,7 +35,7 @@ public final class UnknownVariableException extends InterpreterException {
      * @param name       The variable name
      * @param lineNumber The line this occured on.
      */
-    public UnknownVariableException(Scope ct, String name, int lineNumber) {
+    public UnknownSymbolException(Scope ct, String name, int lineNumber) {
         super(ct, lineNumber, "Lowkey can't find the variable named " + name
                 + " that you used anywhere. It prolly aint in this block's scope fr.");
     }
@@ -44,8 +46,8 @@ public final class UnknownVariableException extends InterpreterException {
      *
      * @param s The variable reassignment token
      */
-    public UnknownVariableException(Scope ct, TVarReassign s) {
-        super(ct, s.getLineNumber(), "Lowkey can't find the variable named " + s.getName()
+    public UnknownSymbolException(Scope ct, TVarReassign s) {
+        super(ct, s.getLineNumber(), "Lowkey can't find the symbol named " + s.getName()
                 + " that you're trying to reassign anywhere. It prolly aint in this block's scope fr.");
     }
 
@@ -55,8 +57,16 @@ public final class UnknownVariableException extends InterpreterException {
      *
      * @param s The function call token.
      */
-    public UnknownVariableException(Scope ct, TFuncCall s) {
+    public UnknownSymbolException(Scope ct, TFuncCall s) {
         super(ct, s.getLineNumber(), "Lowkey can't find the function named " + s.getFunctionName()
                 + " that you used anywhere. It prolly aint in this block's scope fr.");
+    }
+
+    public UnknownSymbolException(Scope scope, @NotNull TVarSwap swap, boolean b) {
+        super(scope, swap.getLineNumber(),
+                "Lowkey can't find the symbol named " +
+                        (b? swap.getLeft().getVarName() : swap.getRight().getVarName())
+                + " that you are trying to swap with. It prolly aint in this block's scope fr."
+        );
     }
 }

@@ -230,13 +230,13 @@ public final class Interpreter {
             case TVarReassign tVarReassign -> {
                 MapValue mapValue = scope.getVfs().get(tVarReassign.getName());
                 if (mapValue == null)
-                    throw new UnknownVariableException(
+                    throw new UnknownSymbolException(
                             scope, tVarReassign
                     );
                 if (MapValue.isEmpty(mapValue)
                         || (mapValue.getValue() == null || !(mapValue.getValue() instanceof BaseVariable
                         || mapValue.getValue() instanceof BaseFunction)))
-                    throw new UnknownVariableException(scope, tVarReassign);
+                    throw new UnknownSymbolException(scope, tVarReassign);
 
                 Symbol var = mapValue.getValue();
                 if (var.isFrozen)
@@ -344,7 +344,27 @@ public final class Interpreter {
                     config.dc.print(token.getLineNumber(), null, t, scope);
                 }
             }
-            if (token instanceof TVoidValue) {
+            if (token instanceof TVarSwap swap) {
+                // they wouldnt be anything else, but better safe then sorry.
+                if (
+                        swap.getLeft().getVarName() instanceof String leftName
+                                && swap.getRight().getVarName() instanceof String rightName
+                ) {
+                    MapValue left = scope.getVfs().get(leftName);
+                    MapValue right = scope.getVfs().get(rightName);
+
+                    if (left == null) throw new UnknownSymbolException(scope, swap, false);
+                    if (right == null) throw new UnknownSymbolException(scope, swap, true);
+
+                    if (left.getValue().isFrozen) throw new FrozenSymbolException(scope, left.getValue(), swap.getLineNumber());
+                    if (right.getValue().isFrozen) throw new FrozenSymbolException(scope, right.getValue(), swap.getLineNumber());
+
+                    scope.getVfs().put(leftName, right);
+                    scope.getVfs().put(rightName, left);
+                } else {
+                    throw new WtfAreYouDoingException(scope, "Yeah nah bro how the fuck am i gon swap something without a proper name?", swap.getLineNumber());
+                }
+            } else if (token instanceof TVoidValue) {
                 // Well, the user placed idk by itself, so i also don't know what to do with it.
                 continue;
             } else if (token instanceof TImport tImport) {
@@ -460,7 +480,7 @@ public final class Interpreter {
                     // for each
                     MapValue mapValue = scope.getVfs().get(tForLoop.getArray().getVarName());
                     if (mapValue == null || !((mapValue.getValue()) instanceof BaseVariable))
-                        throw new UnknownVariableException(scope, tForLoop.getArray());
+                        throw new UnknownSymbolException(scope, tForLoop.getArray());
                     BaseVariable arr = (BaseVariable) mapValue.getValue();
 
                     if (arr.variableType != VariableType.ARRAY

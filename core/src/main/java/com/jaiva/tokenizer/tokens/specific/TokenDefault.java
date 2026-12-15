@@ -16,7 +16,7 @@ public abstract sealed class TokenDefault<T extends TokenDefault<T>> implements 
         permits TArrayVar, TDocsComment, TExpression, TExtendParams,
         TForLoop, TFuncCall, TFuncReturn, TFunction, TIfStatement, TImport, TLoopControl,
         TTernary, TThrowError, TTryCatch, TUnknownScalar, TVarReassign, TVarRef, TVoidValue, TWhileLoop,
-        TSnippetString {
+        TSnippetString, TVarSwap {
 
     @NotNull
     @Contract("->new")
