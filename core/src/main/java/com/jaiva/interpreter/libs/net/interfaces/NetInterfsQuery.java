@@ -25,9 +25,12 @@ public class NetInterfsQuery extends BaseLibrary {
 
     interface ValueMapper extends ThrowableBiFunction<
             ArrayList<Object>,
-            ThrowableBiFunction<ArrayList<Object>, Integer, ArrayList<ArrayList<Integer>>, InterpreterException>,
-            ArrayList<String>,
-            InterpreterException> {}
+            ThrowableBiFunction<
+                    ArrayList<Object>, Integer,
+                    ArrayList<ArrayList<Integer>>, InterpreterException
+                    >,
+            ArrayList<String>, InterpreterException
+            > {}
 
     enum Values {
         Name(

@@ -32,7 +32,7 @@ public sealed class TokenDefault<T extends TokenDefault<T>> implements Convertib
     /**
      * The line number associated with the token.
      */
-    public int lineNumber = 0;
+    public int lineNumber;
     /**
      * The JSON representation of the token.
      */

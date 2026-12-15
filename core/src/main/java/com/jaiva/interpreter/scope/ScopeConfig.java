@@ -27,7 +27,7 @@ public final class ScopeConfig {
         for (String s : strings) {
             switch (s.toLowerCase()) {
                 case "freezeall", "constant", "freeze": freezeAll = true; break;
-                case "elevatewarnings", "ew", "warningsarebad": elevateWarnings = true; break;
+                case "elevatewarnings", "ew", "warningsarebad", "nowarnings": elevateWarnings = true; break;
                 case "suppresswarnings", "sw", "fuckwarnings": supressWarnings = true; break;
                 case "strict": freezeAll = true; elevateWarnings = true; break;
                 case "pd", "perfectdoubles", "perfectdouble": perfectDoubles = true; break;
