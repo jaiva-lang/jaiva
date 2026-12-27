@@ -12,8 +12,8 @@ import com.jaiva.interpreter.scope.MapValue;
 import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.scope.Vfs;
 import com.jaiva.interpreter.symbol.fn.BaseFunction;
-import com.jaiva.interpreter.symbol.BaseVariable;
-import com.jaiva.interpreter.symbol.BaseVariable.VariableType;
+import com.jaiva.interpreter.symbol.var.BaseVariable;
+import com.jaiva.interpreter.symbol.var.VariableType;
 import com.jaiva.interpreter.symbol.Symbol;
 import com.jaiva.interpreter.symbol.mod.DefaultModifiers;
 import com.jaiva.interpreter.symbol.mod.ModifierValidator;
@@ -141,7 +141,11 @@ public final class Interpreter {
     public static Object handleSymbols(Object t, IConfig<Object> config, Scope scope)
             throws Exception {
         // fast path
-        if (t instanceof TSymbol && config.getImportVfs().active && !config.getImportVfs().shouldImport(((TokenDefault<?>) t).getName().replace("F~", ""))) {
+        if (
+                t instanceof TSymbol &&
+                        config.getImportVfs().active &&
+                        (!config.getImportVfs().shouldImport(((TokenDefault<?>) t).getName().replace("F~", "")))
+        ) {
             return null;
         }
         if (t instanceof TSymbol symbol)
@@ -345,7 +349,7 @@ public final class Interpreter {
                 }
             }
             if (token instanceof TVarSwap swap) {
-                // they wouldnt be anything else, but better safe then sorry.
+                // they wouldn't be anything else, but better safe then sorry.
                 if (
                         swap.getLeft().getVarName() instanceof String leftName
                                 && swap.getRight().getVarName() instanceof String rightName
@@ -368,18 +372,7 @@ public final class Interpreter {
                 // Well, the user placed idk by itself, so i also don't know what to do with it.
                 continue;
             } else if (token instanceof TImport tImport) {
-//                Globals g = new Globals(config);
-                Path importPath = Path.of(tImport.getFilePath());
-
-                boolean isLib = tImport.isLib();
-                String fileName = tImport.getFileName();
-                int lineNumber = tImport.getLineNumber();
-                ArrayList<String> symbols = tImport.getSymbols();
-
-                Vfs vfsFromFile
-                        = importHandle(scope, config, fileName, isLib, importPath, lineNumber, symbols, token);
-                if (vfsFromFile == null) continue; // Nohing to import.
-                scope.getVfs().putAll(vfsFromFile);
+                handleTImportToken(scope, config, tImport, token);
             } else if (isVariableToken(token)) {
                 if (token instanceof TFuncCall || token instanceof TVarRef || token instanceof TLambda)
                     handleSymbols(t, config, scope);
@@ -616,7 +609,45 @@ public final class Interpreter {
             // if we're in the global context, then we end the debugging session.
             config.dc.endOfFile(scope);
         }
-        return config.getImportVfs().active || config.isREPL() ? scope.getVfs() : void.class;
+        if (config.getImportVfs().active) {
+            Vfs v = new Vfs(scope.getVfs());
+            v.forEach((key, m) -> {
+                if (m.getVisibility() == TImport.ImportVisibility.PRIVATE) scope.getVfs().remove(key);
+            });
+            return v;
+        }
+
+        return config.isREPL() ? scope.getVfs() : void.class;
+    }
+
+    public static void handleTImportToken(@NotNull Scope scope, @NotNull IConfig<Object> config, @NotNull TImport tImport, TokenDefault<?> token) throws Exception {
+        //                Globals g = new Globals(config);
+
+        if (config.getImportVfs().active && tImport.getVisibility() == TImport.ImportVisibility.PRIVATE)
+            return;
+
+        Path importPath = Path.of(tImport.getFilePath());
+
+        boolean isLib = tImport.isLib();
+        String fileName = tImport.getFileName();
+        int lineNumber = tImport.getLineNumber();
+        ArrayList<String> symbols = tImport.getSymbols();
+
+        Vfs vfsFromFile
+                = importHandle(scope, config, fileName, isLib, importPath, lineNumber, symbols, token);
+        if (vfsFromFile == null) return;
+
+        new HashMap<>(vfsFromFile).forEach((key, m) -> {
+            if (!m.getValue().token.isExportSymbol() || scope.getGlobals().getUniqueVfs().containsKey(key))
+                vfsFromFile.remove(key);
+        });
+
+        vfsFromFile.forEach(
+                (_, m) ->
+                        m.setVisibility(tImport.getVisibility())
+        );
+
+        scope.getVfs().putAll(vfsFromFile);
     }
 
     @Nullable
@@ -626,50 +657,54 @@ public final class Interpreter {
             vfsFromFile = scope.getGlobals().builtInGlobals.get(fileName)
                     .load(config, scope.getGlobals());
         else {
-            // Check if the path is not absolute
-            if (!importPath.isAbsolute())
-                // Resolve it relative to the current file's directory,
-                // then normalise to tidy up any relative path elements.
-                importPath = config.getFileDirectory().resolve(importPath).normalize();
-
-
-            importPath = importPath.toAbsolutePath();
-
-            ArrayList<Token<?>> tks = null;
-            try {
-                tks = Main.parseTokens(importPath.toString(), true);
-            } catch (JaivaException e) {
-                throw new TseaException(scope,  lineNumber, e);
-            }
-
-            if (tks.isEmpty())
-                return null;
-
-            IConfig<Object> newConfig = new IConfig<Object>(config.getSanitisedArgs(), importPath.toString()
-            );
-
-            newConfig.setImportVfs(new ImportVfs(true, symbols)); // This tells the interpreter to only parse exported symbols. (Functions
-                                        // and variables)
-
-            try {
-                vfsFromFile = ((Vfs) Interpreter.interpret(tks, new Scope(Context.IMPORT, token, scope), newConfig));
-            } catch (JaivaException e) {
-                throw new TseaException(scope,  lineNumber, e);
-            }
-
-            if ((vfsFromFile == null))
-                // error? maybe not yet but throw.
-                throw new CatchAllException(scope,
-                        importPath
-                                + " either had nothing to export or something went horribly wrong.",
-                        lineNumber);
-                // continue;
-
+            vfsFromFile = getVfsFromFile(scope, config, importPath, lineNumber, symbols, token);
+            if (vfsFromFile == null) return null;
         }
 
         if (!symbols.isEmpty())
             vfsFromFile.entrySet().removeIf(e -> !symbols.contains(e.getKey()));
 
+        return vfsFromFile;
+    }
+
+    @Nullable
+    public static Vfs getVfsFromFile(@NotNull Scope scope, @NotNull IConfig<Object> config, @NotNull Path importPath, int lineNumber, ArrayList<String> symbols, TokenDefault<?> token) throws Exception {
+        Vfs vfsFromFile;
+        // Check if the path is not absolute
+        if (!importPath.isAbsolute())
+            // Resolve it relative to the current file's directory,
+            // then normalise to tidy up any relative path elements.
+            importPath = config.getFileDirectory().resolve(importPath).normalize();
+
+        importPath = importPath.toAbsolutePath();
+
+        ArrayList<Token<?>> tks;
+        try {
+            tks = Main.parseTokens(importPath.toString(), true);
+        } catch (JaivaException e) {
+            throw new TseaException(scope, lineNumber, e);
+        }
+
+        if (tks.isEmpty()) return null;
+
+        IConfig<Object> newConfig = new IConfig<>(config.getSanitisedArgs(), importPath.toString());
+
+        newConfig.setImportVfs(new ImportVfs(true, symbols)); // This tells the interpreter to only parse exported symbols. (Functions
+        // and variables)
+
+        try {
+            vfsFromFile = ((Vfs) Interpreter.interpret(tks, new Scope(Context.IMPORT, token, scope), newConfig));
+        } catch (JaivaException e) {
+            throw new TseaException(scope, lineNumber, e);
+        }
+
+        if ((vfsFromFile == null))
+            // error? maybe not yet but throw.
+            throw new CatchAllException(scope,
+                    importPath
+                            + " either had nothing to export or something went horribly wrong.",
+                    lineNumber);
+        // continue;
         return vfsFromFile;
     }
 

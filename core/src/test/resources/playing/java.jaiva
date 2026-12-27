@@ -1,15 +1,7 @@
-tsea "jaiva/arrays"!
+tsea "jaiva/arrays" <- a_find!
 tsea "jaiva/types"!
 tsea "jaiva/debug" <- d_getScope!
 tsea "jaiva/time/zone"!
-
-@* this fuc should proly go in arrs
-kwenza *a_find(arr, F~func) ->
-    colonize (element with arr) ->
-        sif (func(element) = yebo) ?> khutla element!
-    <~
-    khutla idk!
-<~
 
 @* depr  $> lets see if this deprecation message even shows in the warning cuz it from JDoc from a compeltely different file
 kwenza *field(name, prop, accessor?) ->

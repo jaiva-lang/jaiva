@@ -17,7 +17,7 @@ import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.stream.Collectors;
 
-public class VfsToMD {
+public final class VfsToMD {
     MDInputProps props;
     /**
      * the actual lines of the entire Markdown. once its in here its essentially solidified.
@@ -46,7 +46,7 @@ public class VfsToMD {
 
         // create methods will be called here the TOC create last if the property is active
         createHeader();
-        createExportsDeclaration(i, g);
+        createExportsDeclaration();
         createSymbolList();
         createToc();
     }
@@ -112,11 +112,11 @@ public class VfsToMD {
            pathOpt = BaseLibrary.getFromAnnotation(props.libClass().getClass(), BaseLibrary.Metadata.PATH);
            descriptionOpt = BaseLibrary.getFromAnnotation(props.libClass().getClass(), BaseLibrary.Metadata.DESCRIPTION);
         } else {
-            pathOpt = BaseLibrary.getFromSymbol(props.vfs(), BaseLibrary.Metadata.PATH);
-            descriptionOpt = BaseLibrary.getFromSymbol(props.vfs(), BaseLibrary.Metadata.DESCRIPTION);
+            pathOpt = BaseLibrary.getFromSymbol(props.toolingReady().getVfs(), BaseLibrary.Metadata.PATH);
+            descriptionOpt = BaseLibrary.getFromSymbol(props.toolingReady().getVfs(), BaseLibrary.Metadata.DESCRIPTION);
             // further remove them from the vfs.
-            props.vfs().remove("description");
-            props.vfs().remove("path");
+            props.toolingReady().getVfs().remove("description");
+            props.toolingReady().getVfs().remove("path");
         }
 
         path = pathOpt.map(string -> string + (props.isLib() ? " (Library)" : " (File)")).orElse("(Unknown Library, no path specified.)");
@@ -134,43 +134,31 @@ public class VfsToMD {
     /**
      * Does the export header
      */
-    private void createExportsDeclaration(IConfig<Object> i, Globals g) throws JaivaException {
+    private void createExportsDeclaration() {
         ArrayList<String> exports = new ArrayList<>();
         lines.put(MDMap.Key.EXPORTS, exports);
-        if (props.type() != MDInputProps.Type.CLASS) return; // only lasses can have export annotation
+
+        if (!props.toolingReady().hasExports()) return;
+
         if (!fileProps.declareExportedLibraries()) return; // early exit.
 
         exports.add(new MarkDownLiteral("Exports").title(MarkDownLiteral.Title.SUBTITLE).toString());
         exports.add(
-                "This library exports the following libraries: "
+                "This exports the following libraries: "
         );
 
-        props.libClass().getImportPromises().forEach(
-                ip ->
+        props.toolingReady().getPaths().forEach(
+                path ->
                         exports.add(
-                                "- " +
-                                        BaseLibrary.getFromAnnotation(ip.classToImportFrom(), BaseLibrary.Metadata.PATH)
-                                                .orElse("(Unknown Library, no path specified.)")
+                                "- " + path
                         )
         );
 
         if (!fileProps.listExports()) return;
 
-        if (props.libClass().getImportPromises().isEmpty()) return;
-
         exports.add(""); // new ln
 
-        Vfs unique = props.vfs();
-        Vfs all = props.libClass().getVfs(i, g);
-
-        Vfs imported = new Vfs(all.entrySet().stream().filter(
-                set -> !unique.containsValue(set.getValue())
-        ).collect(Collectors.toMap(
-                Map.Entry::getKey,
-                Map.Entry::getValue,
-                (a, b) -> a,
-                LinkedHashMap::new
-        )));
+        Vfs imported = props.toolingReady().getExported();
 
         String s = imported.keySet().stream().reduce(
                 "",
@@ -201,7 +189,7 @@ public class VfsToMD {
         // if its a file, look through the VFS directly
         // otherwise, prefer the symbol list from BaseLibrary
         if (props.type() == MDInputProps.Type.FILE) {
-            for (MapValue symMapValue : props.vfs().values()) {
+            for (MapValue symMapValue : props.toolingReady().getVfs().values()) {
                 Symbol s = symMapValue.getValue();
                 consumeSymbol(s, functions::addAll, variables::addAll, symbols::addAll);
             }

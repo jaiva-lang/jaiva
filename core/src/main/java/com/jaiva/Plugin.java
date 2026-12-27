@@ -2,6 +2,7 @@ package com.jaiva;
 
 import com.jaiva.errors.JaivaException;
 import com.jaiva.errors.load.LibraryAnnotationException;
+import com.jaiva.interpreter.scope.ToolingReady;
 import com.jaiva.interpreter.scope.Vfs;
 import com.jaiva.interpreter.libs.BaseLibrary;
 import com.jaiva.interpreter.libs.LibraryLike;
@@ -106,9 +107,8 @@ public final class Plugin {
 
             try {
                 BaseLibrary library = lib.loadClassLibrary(config, globals);
-                Vfs vfs = library.getUniqueVfs();
                 MDInputProps inputProps = new MDInputProps(
-                        true, MDInputProps.Type.CLASS, vfs, library
+                        true, MDInputProps.Type.CLASS, ToolingReady.adapt(library, config, globals), library
                 );
                 MDOutputProps outputProps = MDOutputProps.from(opts);
 

@@ -1,21 +1,23 @@
 package com.jaiva.interpreter.scope;
 
+import com.jaiva.interpreter.Interpreter;
 import com.jaiva.interpreter.libs.BaseLibrary;
 import com.jaiva.interpreter.libs.LibrarySymbol;
+import com.jaiva.interpreter.runtime.IConfig;
 import com.jaiva.interpreter.symbol.fn.BaseFunction;
-import com.jaiva.interpreter.symbol.BaseVariable;
+import com.jaiva.interpreter.symbol.var.BaseVariable;
 import com.jaiva.interpreter.symbol.Symbol;
 import com.jaiva.tokenizer.tokens.TSymbol;
 import com.jaiva.tokenizer.tokens.Token;
-import com.jaiva.tokenizer.tokens.specific.TokenDefault;
-import com.jaiva.tokenizer.tokens.specific.TArrayVar;
-import com.jaiva.tokenizer.tokens.specific.TFunction;
-import com.jaiva.tokenizer.tokens.specific.TUnknownScalar;
+import com.jaiva.tokenizer.tokens.specific.*;
+import io.github.yetnt.utils.tuple.Pair;
+import io.github.yetnt.utils.tuple.SamePair;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 
 /**
@@ -122,26 +124,44 @@ public final class Vfs extends LinkedHashMap<String, MapValue> {
         symbol.aliases().forEach(alias -> put(alias, symbol.symbol()));
     }
 
+
+
     @NotNull
-    public static Vfs fromFile(@NotNull ArrayList<Token<?>> tokens) {
+    public static ToolingReady fromFile(@NotNull ArrayList<Token<?>> tokens) throws Exception {
         Vfs vfs = new Vfs();
-        tokens.forEach(token -> {
-            if (token.value() instanceof TSymbol) {
+        HashMap<String, Vfs> exportedMap = new HashMap<>();
+        for (Token<?> token : tokens) {
+            if (token.value() instanceof TSymbol || token.value() instanceof TImport) {
                 TokenDefault<?> t = token.value();
                 if (t.isExportSymbol()) {
-                    if (t instanceof TFunction func) {
-                        String name = func.getName().substring(2);
-                        vfs.put(name, BaseFunction.createFunction(name, func));
-                    } else if (t instanceof TUnknownScalar<?, ?> scalar) {
-                        vfs.put(scalar.getName(), new BaseVariable(scalar.getName(), scalar, scalar.getValue()));
-                    } else {
-                        // can only be TArrayVar now
-                        TArrayVar var = (TArrayVar) t;
-                        vfs.put(t.getName(), new BaseVariable(t.getName(), t, var.getContents()));
+                    switch (t) {
+                        case TFunction func -> {
+                            String name = func.getName().substring(2);
+                            vfs.put(name, BaseFunction.createFunction(name, func));
+                        }
+                        case TUnknownScalar<?, ?> scalar ->
+                                vfs.put(scalar.getName(), new BaseVariable(scalar.getName(), scalar, scalar.getValue()));
+                        case TImport t2 when t2.getVisibility() == TImport.ImportVisibility.PUBLIC -> {
+                            IConfig<Object> iconfig = new IConfig<>();
+                            Scope scope = new Scope(iconfig);
+                            Interpreter.handleTImportToken(scope, iconfig, t2, t2);
+                            Vfs other = scope.getVfs();
+                            Vfs actual = new Vfs();
+                            other.forEach((k, v) -> {
+                                if (!scope.getGlobals().getUniqueVfs().containsKey(k))
+                                    actual.put(k, v);
+                            });
+                            exportedMap.put(t2.getOrig(), actual);
+                        }
+                        default -> {
+                            // can only be TArrayVar now
+                            TArrayVar var = (TArrayVar) t;
+                            vfs.put(t.getName(), new BaseVariable(t.getName(), t, var.getContents()));
+                        }
                     }
                 }
             }
-        });
-        return vfs;
+        }
+        return new ToolingReady(vfs, exportedMap);
     }
 }

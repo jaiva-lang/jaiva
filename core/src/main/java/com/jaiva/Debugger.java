@@ -1,13 +1,12 @@
 package com.jaiva;
 
 import com.jaiva.errors.TooLittleArgsException;
-import com.jaiva.errors.tok.TokenizerException;
 import com.jaiva.interpreter.Interpreter;
 import com.jaiva.interpreter.scope.MapValue;
 import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.runtime.DebugController;
 import com.jaiva.interpreter.runtime.IConfig;
-import com.jaiva.interpreter.symbol.BaseVariable.DefinedVariable;
+import com.jaiva.interpreter.symbol.var.DefinedVariable;
 import com.jaiva.interpreter.symbol.fn.DefinedFunction;
 import com.jaiva.interpreter.symbol.Symbol;
 import com.jaiva.tokenizer.TConfig;

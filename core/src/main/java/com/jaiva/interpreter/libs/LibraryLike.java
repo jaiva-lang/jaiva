@@ -46,8 +46,7 @@ public final class LibraryLike {
         return BaseLibrary.instantiate(c, i, globals);
     }
 
-    @NotNull
-    public Vfs load(IConfig<Object> i, Globals globals) throws Exception {
+    public Object load(IConfig<Object> i, Globals globals, boolean loadAsTooling) throws Exception {
         switch (lib) {
             case Class<?> ignored -> {
                 return loadClassLibrary(i, globals).getVfs(i, globals);
@@ -58,13 +57,18 @@ public final class LibraryLike {
             case String s -> {
                 try {
                     ExternalLibraryLoader loader = new ExternalLibraryLoader();
-                    return loader.loadLibrary(s, i);
+                    return loader.loadLibrary(s, i, loadAsTooling);
                 } catch (Exception e) {
                     throw new RuntimeException("Failed to load library: " + s, e);
                 }
             }
             default -> throw new IllegalStateException("Invalid library type: " + lib.getClass().getName());
         }
+    }
+
+    @NotNull
+    public Vfs load(IConfig<Object> i, Globals globals) throws Exception {
+        return (Vfs) load(i, globals, false);
     }
 
     public boolean hasClass() {

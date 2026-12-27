@@ -3,9 +3,8 @@ package com.jaiva.interpreter.libs.math;
 import com.jaiva.interpreter.libBuilders.var.VariableBuilder;
 import com.jaiva.interpreter.libs.BaseLibrary;
 import com.jaiva.interpreter.libs.annotation.JaivaLibrary;
-import com.jaiva.interpreter.symbol.BaseVariable;
+import com.jaiva.interpreter.symbol.var.BaseVariable;
 import com.jaiva.tokenizer.jdoc.JDoc;
-import com.jaiva.tokenizer.tokens.specific.TNumberVar;
 
 /**
  * Container class for mathematical constants.

@@ -9,7 +9,7 @@ import com.jaiva.interpreter.scope.Context;
 import com.jaiva.interpreter.scope.MapValue;
 import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.scope.Vfs;
-import com.jaiva.interpreter.symbol.BaseVariable;
+import com.jaiva.interpreter.symbol.var.BaseVariable;
 import com.jaiva.interpreter.symbol.Symbol;
 import com.jaiva.interpreter.symbol.mod.DefaultModifiers;
 import com.jaiva.lang.EscapeSequence;

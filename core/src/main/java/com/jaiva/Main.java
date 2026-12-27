@@ -9,6 +9,7 @@ import com.jaiva.errors.load.LoadException;
 import com.jaiva.errors.tok.TokenizerException;
 import com.jaiva.interpreter.Interpreter;
 import com.jaiva.interpreter.scope.Scope;
+import com.jaiva.interpreter.scope.ToolingReady;
 import com.jaiva.interpreter.scope.Vfs;
 import com.jaiva.interpreter.libs.BaseLibrary;
 import com.jaiva.interpreter.libs.Globals;
@@ -27,6 +28,7 @@ import com.jaiva.tokenizer.tokens.specific.TExtendParams;
 import com.jaiva.utils.generic.BlockChain;
 import com.jaiva.utils.generic.MultipleLinesOutput;
 import io.github.yetnt.utils.builders.AnsiColour;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -270,7 +272,7 @@ public final class Main {
                         if (args.length < 3)
                             throw new TooLittleArgsException("Markdown output needs an output directory!");
                         BaseLibrary baseLibrary = null;
-                        Vfs vfs = null;
+                        ToolingReady vfs = null;
                         MDInputProps.Type type = MDInputProps.Type.FILE;
                         Globals globals = new Globals(iconfig);
                         boolean isLib = false;
@@ -286,14 +288,16 @@ public final class Main {
                                         ? globals
                                         : globals.builtInGlobals.get(lib)
                                         .loadClassLibrary(iconfig, globals);
-                                vfs = baseLibrary.getUniqueVfs();
+                                vfs = ToolingReady.adapt(baseLibrary, iconfig, globals);
                                 type = MDInputProps.Type.CLASS;
                             } catch (LibraryLikeGetException e) {
-                                vfs = globals.builtInGlobals.get(lib).load(iconfig, globals);
+                                vfs = ToolingReady.adapt(
+                                        globals.builtInGlobals.get(lib).load(iconfig, globals, true),
+                                        iconfig,
+                                        globals
+                                );
                             }
                             isLib = true;
-                            if (vfs == null)
-                                throw new UnknownFileException("jaiva/" + lib);
                         }
                         String out = args[2];
                         Path outDir = Path.of(out);
@@ -331,27 +335,27 @@ public final class Main {
                 throw e; // throw the error as uncaught when debug mode is enabled so that we get the
                          // entire error along with the stack trace.
             switch (e) {
-                case InterpreterException interpreterException -> {
+                case InterpreterException _ -> {
                     System.out.println("Error while interpreting code: ");
                     System.out.println(e.getMessage());
                     System.out.println();
                     System.exit(1);
                 }
-                case TokenizerException tokenizerException -> {
+                case TokenizerException _ -> {
                     System.out.println("Error while parsing code: ");
                     System.out.println(e.getMessage());
 //                    e.printStackTrace(System.out);
                     System.out.println();
                     System.exit(-1);
                 }
-                case LoadException tokenizerException -> {
+                case LoadException _ -> {
                     System.out.println("Error loading something: ");
                     System.out.println(e.getMessage());
 //                    e.printStackTrace(System.out);
                     System.out.println();
                     System.exit(-1);
                 }
-                case JaivaException jaivaException -> {
+                case JaivaException _ -> {
                     // TokenizerException and InterpreterException extend off of JaivaException, so
                     // if we dont catch those, cagtch this one with generic message.
                     System.out.println("Error: ");
@@ -400,8 +404,9 @@ public final class Main {
      *         - Prints the exception message if any other error occurs during
      *         parsing.
      */
+    @NotNull
     @SuppressWarnings("unchecked")
-    public static ArrayList<Token<?>> parseTokens(String filePath, boolean returnVfs) throws Exception {
+    public static ArrayList<Token<?>> parseTokens(@NotNull String filePath, boolean returnVfs) throws Exception {
 
         // here, args[0] is the file name that must end in either .jaiva, .jiv or .jva
         if (!filePath.endsWith(".jaiva") && !filePath.endsWith(".jiv") && !filePath.endsWith(".jva")) {
@@ -464,7 +469,7 @@ public final class Main {
                     b = null;
                     m = null;
                     comment = null;
-                    consumeExtension(extendParams, tokens.isEmpty() ? null : tokens.getLast().value(), lineNum);
+                    consumeExtension(extendParams, tokens.isEmpty() ? null : tokens.getLast().value(), lineNum, returnVfs);
                 }
                 case Token<?> token -> {
                     TokenDefault<?> t = token.value();

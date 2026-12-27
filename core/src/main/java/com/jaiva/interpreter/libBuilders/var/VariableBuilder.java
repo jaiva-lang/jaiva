@@ -1,7 +1,7 @@
 package com.jaiva.interpreter.libBuilders.var;
 
 import com.jaiva.errors.JaivaException;
-import com.jaiva.interpreter.symbol.BaseVariable;
+import com.jaiva.interpreter.symbol.var.VariableType;
 import com.jaiva.tokenizer.jdoc.JDoc;
 import com.jaiva.tokenizer.jdoc.JDocBuilder;
 import com.jaiva.tokenizer.tokens.specific.TokenDefault;
@@ -71,8 +71,8 @@ public class VariableBuilder {
         }
     }
 
-    public BaseVariable.VariableType getType() {
-        return value instanceof ArrayList<?> ? BaseVariable.VariableType.ARRAY : BaseVariable.VariableType.SCALAR;
+    public VariableType getType() {
+        return value instanceof ArrayList<?> ? VariableType.ARRAY : VariableType.SCALAR;
     }
 
 }

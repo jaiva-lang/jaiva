@@ -16,6 +16,8 @@ import com.jaiva.interpreter.symbol.*;
 import com.jaiva.interpreter.symbol.fn.BaseFunction;
 import com.jaiva.interpreter.symbol.fn.CallProperties;
 import com.jaiva.interpreter.symbol.fn.ImplementedFunction;
+import com.jaiva.interpreter.symbol.var.BaseVariable;
+import com.jaiva.interpreter.symbol.var.VariableType;
 import com.jaiva.tokenizer.jdoc.JDoc;
 import com.jaiva.tokenizer.tokens.Token;
 import com.jaiva.tokenizer.tokens.specific.TokenDefault;
@@ -186,7 +188,7 @@ public class Debug extends BaseLibrary {
                 names.add(v);
                 Symbol sym = f.getValue();
                 if (sym instanceof BaseVariable var) {
-                    if (var.variableType == BaseVariable.VariableType.ARRAY)
+                    if (var.variableType == VariableType.ARRAY)
                         symbols.add(var.a_getAll());
                     else
                         symbols.add(var.s_get());

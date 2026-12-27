@@ -3,7 +3,7 @@ package com.jaiva.interpreter.libs.net;
 import com.jaiva.interpreter.libBuilders.var.VariableBuilder;
 import com.jaiva.interpreter.libs.BaseLibrary;
 import com.jaiva.interpreter.libs.annotation.JaivaLibrary;
-import com.jaiva.interpreter.symbol.BaseVariable;
+import com.jaiva.interpreter.symbol.var.BaseVariable;
 import com.jaiva.tokenizer.jdoc.JDoc;
 import io.github.yetnt.utils.tuple.Pair;
 import org.jetbrains.annotations.NotNull;

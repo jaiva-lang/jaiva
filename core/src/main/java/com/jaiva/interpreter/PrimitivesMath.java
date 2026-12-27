@@ -213,17 +213,18 @@ final class PrimitivesMath {
      *                        string calculation.
      */
     @Nullable
-    public static Object resolveOverloadedOperators(Object lhs, Object rhs, String op, TExpression ts, Scope scope, @NotNull IConfig<Object> config)
+    public static Object resolveOverloadedOperators(Object lhs, Object rhs, String op, TExpression ts, Scope scope, IConfig<Object> config)
             throws JaivaException {
 
-        for (Map.Entry<Pair<Class<?>, Class<?>>, CustomMath<Object, Object>> entry : config.hostProvided.getCustomMath().entrySet()) {
-            Pair<Class<?>, Class<?>> tps = entry.getKey();
-            CustomMath<Object, Object> conv = entry.getValue();
-            if (tps.getFirst().isInstance(lhs) && tps.getSecond().isInstance(rhs)) {
-                Object obj = conv.apply(tps.getFirst().cast(lhs), tps.getSecond().cast(rhs), ts, scope, config);
-                if (obj != null) return obj;
+        if (config != null)
+            for (Map.Entry<Pair<Class<?>, Class<?>>, CustomMath<Object, Object>> entry : config.hostProvided.getCustomMath().entrySet()) {
+                Pair<Class<?>, Class<?>> tps = entry.getKey();
+                CustomMath<Object, Object> conv = entry.getValue();
+                if (tps.getFirst().isInstance(lhs) && tps.getSecond().isInstance(rhs)) {
+                    Object obj = conv.apply(tps.getFirst().cast(lhs), tps.getSecond().cast(rhs), ts, scope, config);
+                    if (obj != null) return obj;
+                }
             }
-        }
 
         String I = Integer.class.getSimpleName().charAt(0) + "";
         String S = String.class.getSimpleName().charAt(0) + "";

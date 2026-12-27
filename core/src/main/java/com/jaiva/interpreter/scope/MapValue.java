@@ -2,6 +2,8 @@ package com.jaiva.interpreter.scope;
 
 import com.jaiva.interpreter.symbol.Symbol;
 import com.jaiva.interpreter.symbol.SymbolType;
+import com.jaiva.tokenizer.tokens.specific.TImport;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
@@ -18,25 +20,19 @@ public final class MapValue {
      * it is empty.
      */
     private Symbol value;
+    private TImport.ImportVisibility visibility = TImport.ImportVisibility.PUBLIC;
 
     /**
      * Constructs a new MapValue instance with the specified value.
      *
      * @param v the value to be assigned to this object
      */
-    public MapValue(Symbol v) {
+    public MapValue(@NotNull Symbol v) {
         value = v;
+        if (!v.token.isExportSymbol())
+            visibility = TImport.ImportVisibility.PRIVATE;
     }
 
-    /**
-     * Constructs a MapValue instance without a specified value.
-     * <p>
-     * This constructor is used to createFunction an empty MapValue.
-     *
-     */
-    public MapValue() {
-        value = new Symbol();
-    }
 
     /**
      * Checks if the given MapValue instance is empty.
@@ -68,7 +64,6 @@ public final class MapValue {
         this.value = value;
     }
 
-
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
@@ -86,5 +81,13 @@ public final class MapValue {
         return "MapValue{" +
                 "value=" + value +
                 '}';
+    }
+
+    public TImport.ImportVisibility getVisibility() {
+        return visibility;
+    }
+
+    public void setVisibility(TImport.ImportVisibility visibility) {
+        this.visibility = visibility;
     }
 }

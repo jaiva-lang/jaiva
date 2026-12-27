@@ -3,12 +3,11 @@ package com.jaiva.interpreter.libs.file.bytes;
 import com.jaiva.interpreter.libBuilders.var.VariableBuilder;
 import com.jaiva.interpreter.libs.BaseLibrary;
 import com.jaiva.interpreter.libs.annotation.JaivaLibrary;
-import com.jaiva.interpreter.symbol.BaseVariable;
+import com.jaiva.interpreter.symbol.var.BaseVariable;
 import com.jaiva.tokenizer.jdoc.JDoc;
 import io.github.yetnt.utils.tuple.Pair;
 
 import java.util.ArrayList;
-import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 
 @JaivaLibrary(

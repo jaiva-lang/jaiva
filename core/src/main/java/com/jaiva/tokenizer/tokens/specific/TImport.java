@@ -35,6 +35,11 @@ public final class TImport extends TokenDefault<TImport> implements TStatement {
      */
     private final ArrayList<String> symbols = new ArrayList<>();
 
+    @NotNull
+    private final ImportVisibility visibility;
+
+    private final String orig;
+
     /**
      * Constructor for TImport
      *
@@ -43,11 +48,13 @@ public final class TImport extends TokenDefault<TImport> implements TStatement {
      * @param isLib    Whther this is part of a library or not
      * @param ln       The line number.
      */
-    public TImport(String file, String fileName, boolean isLib, int ln) throws JaivaException {
+    public TImport(String file, String fileName, boolean isLib, int ln, String orig, ImportVisibility visibility) throws JaivaException {
         super("TImport", ln);
         filePath = file;
         this.isLib = isLib;
         this.fileName = fileName;
+        this.visibility = visibility;
+        this.orig = orig;
         json();
     }
 
@@ -60,12 +67,14 @@ public final class TImport extends TokenDefault<TImport> implements TStatement {
      * @param names    The imported symbols.
      * @param ln       The line number.
      */
-    public TImport(String file, String fileName, boolean isLib, ArrayList<String> names, int ln) throws JaivaException {
+    public TImport(String file, String fileName, boolean isLib, ArrayList<String> names, int ln, String orig, ImportVisibility visibility) throws JaivaException {
         super("TImport", ln);
         filePath = file;
         this.isLib = isLib;
         this.fileName = fileName;
         symbols.addAll(names);
+        this.visibility = visibility;
+        this.orig = orig;
         json();
     }
 
@@ -73,7 +82,20 @@ public final class TImport extends TokenDefault<TImport> implements TStatement {
         json.set("filePath", filePath);
         json.set("fileName", fileName);
         json.set("isLib", isLib);
+        json.set("original", orig);
+        json.set("visibility", visibility.name());
         json.set("symbols", symbols);
+
+    }
+
+    /**
+     * @implSpec Technically, this doesn't represent a symbol that can be exported, but this is used in such
+     * a way as to filter stuff
+     * @return
+     */
+    @Override
+    public boolean isExportSymbol() {
+        return visibility == ImportVisibility.PUBLIC;
     }
 
     /**
@@ -101,5 +123,19 @@ public final class TImport extends TokenDefault<TImport> implements TStatement {
 
     public ArrayList<String> getSymbols() {
         return symbols;
+    }
+
+    @NotNull
+    public ImportVisibility getVisibility() {
+        return visibility;
+    }
+
+    public String getOrig() {
+        return orig;
+    }
+
+    public enum ImportVisibility {
+        PRIVATE,
+        PUBLIC
     }
 }

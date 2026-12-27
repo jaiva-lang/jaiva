@@ -157,9 +157,9 @@ kwenza factorial(n) ->
 <~
 ```
 
-### Deprecared
+### Deprecated
 
-`@* deprecared $> (description)`
+`@* deprecated $> (description)`
 
 Aliases: `deprec`, `depr`
 

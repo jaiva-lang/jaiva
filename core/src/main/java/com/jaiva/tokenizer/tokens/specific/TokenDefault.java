@@ -155,4 +155,7 @@ public abstract sealed class TokenDefault<T extends TokenDefault<T>> implements 
         return exportSymbol;
     }
 
+    public void setExportSymbol(boolean b) {
+        exportSymbol = b;
+    }
 }

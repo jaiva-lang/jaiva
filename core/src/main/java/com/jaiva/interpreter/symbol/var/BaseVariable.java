@@ -1,4 +1,4 @@
-package com.jaiva.interpreter.symbol;
+package com.jaiva.interpreter.symbol.var;
 
 import com.jaiva.errors.interp.FrozenSymbolException;
 import com.jaiva.errors.interp.InterpreterException;
@@ -6,6 +6,8 @@ import com.jaiva.errors.JaivaException;
 import com.jaiva.errors.interp.WtfAreYouDoingException;
 import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.libBuilders.var.VariableBuilder;
+import com.jaiva.interpreter.symbol.Symbol;
+import com.jaiva.interpreter.symbol.SymbolType;
 import com.jaiva.interpreter.symbol.mod.DefaultModifiers;
 import com.jaiva.tokenizer.tokens.specific.TArrayVar;
 import com.jaiva.tokenizer.tokens.specific.TUnknownScalar;
@@ -259,57 +261,6 @@ public class BaseVariable extends Symbol {
         return var;
     }
 
-
-    /**
-     * A class that represents a user-defined variable.
-     */
-    public static final class DefinedVariable extends BaseVariable {
-        /**
-         * Constructs a new DefinedVariable instance with the specified name, token,
-         * and scalar value.
-         *
-         * @param name   the name of the variable
-         * @param t      the token associated with the variable
-         * @param scalar the scalar value of the variable
-         */
-        DefinedVariable(String name, TokenDefault<?> t, Object scalar) {
-            super(name, t, scalar);
-        }
-
-        /**
-         * Constructs a new DefinedVariable instance with the specified name, token,
-         * and array value.
-         *
-         * @param name the name of the variable
-         * @param t    the token associated with the variable
-         * @param arr  the array value of the variable
-         */
-        DefinedVariable(String name, TokenDefault<?> t, ArrayList<Object> arr) {
-            super(name, t, arr);
-        }
-    }
-
-    /**
-     * Enum that represents the type of variable.
-     */
-    public enum VariableType {
-        /**
-         * Scalar type.
-         */
-        SCALAR,
-        /**
-         * Array type.
-         */
-        ARRAY,
-        /**
-         * Amalgamation of scalar and array types.
-         */
-        A_FUCKING_AMALGAMATION,
-        /**
-         * Unknown type.
-         */
-        UNKNOWN
-    }
 
     @Override
     public int hashCode() {

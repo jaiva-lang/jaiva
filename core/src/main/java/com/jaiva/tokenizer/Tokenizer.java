@@ -611,15 +611,28 @@ public final class Tokenizer {
         String[] parts = line.split(Chars.ASSIGNMENT);
 
         ArrayList<SamePair<Integer>> quotepairs = Find.quotationPairs(line);
-        if (quotepairs.isEmpty()) {
-            throw new MalformedSyntaxException(
-                    "Bro, the file to take from has to be surrounded by qutoes. Like really idk what you did " +
-                            "cuz like.. what?", lineNumber);
+        if (quotepairs.isEmpty()) throw new MalformedSyntaxException(
+                "Bro, the file to take from has to be surrounded by qutoes. Like really idk what you did " +
+                        "cuz like.. what?", lineNumber
+        );
 
-        }
+
         int stringStart = line.indexOf(Chars.STRING);
         int stringEnd = Find.closingCharIndex(line, Chars.STRING, Chars.STRING);
+        boolean hasVisib = quotepairs.getFirst().getFirst() != 0 && line.charAt(stringStart - 3) == '/' && line.charAt(stringStart - 1) == '/';
+
+        TImport.ImportVisibility visibility = TImport.ImportVisibility.PRIVATE;
+        if (hasVisib) {
+            if (line.charAt(stringStart - 2) == '+')
+                visibility = TImport.ImportVisibility.PUBLIC;
+            else if (line.charAt(stringStart-2) != '-')
+                throw new MalformedSyntaxException(
+                        "Import visibility is either a + or -. Like how do you fuck that up??",
+                        lineNumber);
+        }
+
         String path = line.substring(stringStart + 1, stringEnd);
+        String origPath = path;
 
         // turn other extensions into .jiv, for safety (Only when importing globals)
         if ((path.startsWith("jaiva/") || path.startsWith("jaiva\\"))
@@ -662,9 +675,9 @@ public final class Tokenizer {
             ArrayList<String> args = new ArrayList<>();
             for (String arg : parts[1].trim().split(Character.toString(Chars.ARGS_SEPARATOR)))
                 args.add(arg.trim());
-            return new TImport(path, fileName, isLib, args, lineNumber).toToken();
+            return new TImport(path, fileName, isLib, args, lineNumber, origPath, visibility).toToken();
         } else {
-            return new TImport(path, fileName, isLib, lineNumber).toToken();
+            return new TImport(path, fileName, isLib, lineNumber, origPath, visibility).toToken();
         }
     }
 
@@ -850,7 +863,7 @@ public final class Tokenizer {
                         b = null;
                         m = null;
                         comment = null;
-                        consumeExtension(extendParams, tokens.isEmpty() ? null : tokens.getLast().value(), lineNumber);
+                        consumeExtension(extendParams, tokens.isEmpty() ? null : tokens.getLast().value(), lineNumber, false);
                     }
                     case Token<?> token -> {
                         TokenDefault<?> t = token.value();
@@ -1119,18 +1132,24 @@ public final class Tokenizer {
         return parts[1].trim();
     }
 
-    public static void consumeExtension(TExtendParams tExtendParams, TokenDefault<?> previousToken, int lineNumber)
+    public static void consumeExtension(TExtendParams tExtendParams, TokenDefault<?> previousToken, int lineNumber, boolean returnVfs)
             throws TokenizerException {
-        if (lineNumber == 1 || previousToken == null)
+        if (lineNumber == 1 || previousToken == null) {
+            if (returnVfs) return;
             throw new MalformedSyntaxException("How do you extend the start of a scope bro?", lineNumber);
+        }
         if (previousToken instanceof TParamsExtendable tpe) {
             if (tpe.endsWithFuncCall())
                 tpe.addArguments(tExtendParams);
-            else throw new MalformedSyntaxException(
-                    "Cannot extend the value on line " + (lineNumber - 1) + " as it is not a function call.",
-                    lineNumber
-            );
+            else {
+                if (returnVfs) return;
+                throw new MalformedSyntaxException(
+                        "Cannot extend the value on line " + (lineNumber - 1) + " as it is not a function call.",
+                        lineNumber
+                );
+            }
         } else {
+            if (returnVfs) return;
             throw new MalformedSyntaxException(
                     "Cannot extend the construct on line " + (lineNumber - 1) + " as it is not extendable",
                     lineNumber

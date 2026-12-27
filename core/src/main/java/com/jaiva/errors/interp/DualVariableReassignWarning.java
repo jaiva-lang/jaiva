@@ -1,7 +1,7 @@
 package com.jaiva.errors.interp;
 
 import com.jaiva.interpreter.scope.Scope;
-import com.jaiva.interpreter.symbol.BaseVariable;
+import com.jaiva.interpreter.symbol.var.BaseVariable;
 
 import java.io.Serial;
 

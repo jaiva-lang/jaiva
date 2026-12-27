@@ -2,8 +2,9 @@ package com.jaiva.md;
 
 import com.jaiva.interpreter.libs.LibrarySymbol;
 import com.jaiva.interpreter.symbol.fn.BaseFunction;
-import com.jaiva.interpreter.symbol.BaseVariable;
+import com.jaiva.interpreter.symbol.var.BaseVariable;
 import com.jaiva.interpreter.symbol.Symbol;
+import com.jaiva.interpreter.symbol.var.VariableType;
 import com.jaiva.tokenizer.jdoc.JDoc;
 import com.jaiva.tokenizer.jdoc.tags.DParameter;
 import com.jaiva.tokenizer.tokens.specific.TBooleanVar;
@@ -250,7 +251,7 @@ public class MDSymbol {
         );
         String def = "maak "+v.name+" <-";
 
-        if (v.variableType == BaseVariable.VariableType.ARRAY) {
+        if (v.variableType == VariableType.ARRAY) {
             def = def + "| (array)";
         } else {
             // in this case it could be multiple shiz

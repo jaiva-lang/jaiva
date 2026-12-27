@@ -50,6 +50,7 @@ public non-sealed class ImplementedFunction extends BaseFunction {
     public ImplementedFunction(@NotNull FunctionBuilder functionBuilder) {
         super(functionBuilder);
         builtArguments = functionBuilder.getArguments();
+        finish();
     }
 
     /**
@@ -61,6 +62,12 @@ public non-sealed class ImplementedFunction extends BaseFunction {
     public ImplementedFunction(String name, TFunction token) {
         super(name, token);
         builtArguments = null;
+        finish();
+    }
+
+    private void finish() {
+        freeze();
+        token.setExportSymbol(true);
     }
 
     /**

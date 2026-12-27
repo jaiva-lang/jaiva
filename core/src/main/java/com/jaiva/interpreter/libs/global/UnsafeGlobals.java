@@ -13,6 +13,8 @@ import com.jaiva.interpreter.libs.BaseLibrary;
 import com.jaiva.interpreter.symbol.*;
 import com.jaiva.interpreter.symbol.fn.CallProperties;
 import com.jaiva.interpreter.symbol.fn.ImplementedFunction;
+import com.jaiva.interpreter.symbol.var.BaseVariable;
+import com.jaiva.interpreter.symbol.var.VariableType;
 import com.jaiva.tokenizer.jdoc.JDoc;
 import com.jaiva.tokenizer.tokens.Token;
 import com.jaiva.tokenizer.tokens.specific.TokenDefault;
@@ -243,7 +245,7 @@ public class UnsafeGlobals extends BaseLibrary {
                     .getValue();
 
             if (sym instanceof BaseVariable bv)
-                return bv.variableType == BaseVariable.VariableType.SCALAR
+                return bv.variableType == VariableType.SCALAR
                 ? bv.s_get() : bv.a_getAll();
 
             return sym; // otherwise its a function. meaning we can just return it.

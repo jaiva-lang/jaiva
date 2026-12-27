@@ -3,6 +3,7 @@ package com.jaiva.interpreter.symbol;
 import com.jaiva.interpreter.runtime.DebugController;
 import com.jaiva.interpreter.symbol.mod.DefaultModifiers;
 import com.jaiva.interpreter.symbol.mod.SymbolModifier;
+import com.jaiva.interpreter.symbol.var.BaseVariable;
 import com.jaiva.tokenizer.tokens.TSymbol;
 import com.jaiva.tokenizer.tokens.specific.TokenDefault;
 import org.jetbrains.annotations.NotNull;
