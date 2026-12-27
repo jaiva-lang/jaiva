@@ -33,6 +33,7 @@ class CustomLib extends BaseLibrary {
         public FEcho() throws JaivaException {
             super("echo", new TFunction("echo", new String[] {"arg1"}, null, -1, JDoc.from("d")));
             freeze();
+            this.token.setExportSymbol(true);
         }
 
         @Override
@@ -46,6 +47,7 @@ class CustomLib extends BaseLibrary {
         public VVar() throws JaivaException {
             super("poop", new TStringVar("poop", "factuality", -1, JDoc.from("The best string")), "facuality");
             freeze();
+            this.token.setExportSymbol(true);
         }
     }
 }
@@ -54,7 +56,6 @@ public class BundlerTest {
 
     @Test
     void test1() {
-        ArrayList<Token<?>> tokens = new ArrayList<>();
         try {
             JBundler jb = new JBundler(BUNDLER_JIV.toString(), CustomLib.class);
             jb.run();

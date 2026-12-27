@@ -92,6 +92,7 @@ public class BaseVariable extends Symbol {
 
     public BaseVariable(VariableBuilder builder) {
         super(builder.getVarName(), SymbolType.VARIABLE, builder.toToken());
+        token.setExportSymbol(true);
         if (builder.getType() ==  VariableType.SCALAR) {
             variableType = VariableType.SCALAR;
             this.scalar = builder.getValue();
