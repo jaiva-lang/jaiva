@@ -60,6 +60,7 @@ Now they both call each other to make sure that we are in the correct context, b
 | (Reserved case for lambda) | 1 | 0 | 0 | 1 | 1 | processContext() |
 | (Reserved case for params extendor) | 1 | 0 | 1 | 0 | 0 | processContext() |
 | (Reserved case for snippet string) | 1 | 0 | 1 | 0 | 1 | processContext() |
+| (Reserved case for synthetic function call) | 1 | 0 | 1 | 1 | 0 | processContext() |
 
 The integers we get are:
 
@@ -74,7 +75,7 @@ single brace = 9, 8
 impossible cases = 1, 2, 3, 4, 5, 10, 19 - 31
 
 ---
-Reserved Cases = 17, 18, 19, 20, 21
+Reserved Cases = 17, 18, 19, 20, 21, 22
 > These are hard coded and do not follow the pattern.
 > This is typically for any value higher than 16. Since 16 signifies the string is empty, we can use the other, higher, values for special cases because you cant have an empty string with the other conditions.
 ---

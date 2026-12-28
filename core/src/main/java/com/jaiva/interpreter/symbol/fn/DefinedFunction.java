@@ -15,6 +15,7 @@ import com.jaiva.interpreter.symbol.mod.DefaultModifiers;
 import com.jaiva.lang.EscapeSequence;
 import com.jaiva.tokenizer.tokens.metadata.FunctionArg;
 import com.jaiva.tokenizer.tokens.Token;
+import com.jaiva.tokenizer.tokens.metadata.SyntheticFuncArg;
 import com.jaiva.tokenizer.tokens.specific.*;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -48,6 +49,7 @@ public sealed class DefinedFunction extends BaseFunction permits LinkedFunction,
         ArrayList<FunctionArg> params = ((TFunction) this.token).getArgs();
 //        ArrayList<String> paramNames = ((TFunction) this.token).args.stream().map(FunctionArg::getName).collect(Collectors.toCollection(ArrayList::new));
         Vfs newVfs = callProperties.scope().getVfs().clone();
+        Scope scope = new Scope(Context.FUNCTION, token, callProperties.scope(), newVfs);
         if (((TFunction) this.token).isVarArgs()) {
             ArrayList<Object> varArgsArr = new ArrayList<>();
             // below if because a single null param is, not supposed to be even possible, but here we are.
@@ -77,7 +79,7 @@ public sealed class DefinedFunction extends BaseFunction permits LinkedFunction,
                     value = EscapeSequence.fromEscape((String) value, callProperties.getLineNumber());
                 Object wrappedValue = Token.voidValue(callProperties.getLineNumber());
 
-                if (name.startsWith("F~")) {
+                if (param.isFunctional()) {
                     // value is definitely a TVarRef, so look for the function in vfs, if not found
                     // throw an error
                     // if found, createFunction aq copy of that MapValue, and name it to instead this new
@@ -97,6 +99,16 @@ public sealed class DefinedFunction extends BaseFunction permits LinkedFunction,
                                 callProperties.getLineNumber());
 
                     wrappedValue = Interpreter.cloneAndLink(param, (Symbol) wrappedValue, (Symbol) wrappedValue);
+
+                    if (param instanceof SyntheticFuncArg synth) {
+                        for (TUnknownScalar<?, ?> var : synth.getSymbols()) {
+                            Interpreter.handleSymbols(
+                                    var,
+                                    callProperties.config(),
+                                    scope
+                            );
+                        }
+                    }
 
                 }
                 else if (name.startsWith("V~") || (value instanceof Token<?> && ((Token<?>) value).value() instanceof TVarRef)) {
@@ -130,7 +142,7 @@ public sealed class DefinedFunction extends BaseFunction permits LinkedFunction,
             }
         }
         Object t = Interpreter.interpret(((TFunction) this.token).getBody().lines,
-                new Scope(Context.FUNCTION, token, callProperties.scope(), newVfs), callProperties.config());
+                scope, callProperties.config());
         if (t instanceof ThrowIfGlobalContext) {
             return ((ThrowIfGlobalContext) t).c;
         } else {

@@ -15,7 +15,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.stream.Stream;
@@ -558,8 +557,12 @@ public final class Find {
      */
     @Nullable
     public static SamePair<Integer> lastOutermostBracePair(String line) {
-        BracePairs bp = Find.bracePairs(line);
-        ArrayList<SamePair<Integer>> closed = bp.closedPairs();
+        return lastOutermostBracePair(Find.bracePairs(line));
+    }
+
+    @Nullable
+    public static SamePair<Integer> lastOutermostBracePair(@NotNull BracePairs bracePairs) {
+        ArrayList<SamePair<Integer>> closed = bracePairs.closedPairs();
         if (closed.isEmpty()) return null;
         return closed.getLast();
     }

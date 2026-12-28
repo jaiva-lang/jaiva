@@ -186,7 +186,7 @@ public final class Tokenizer {
                     String[] parts = line.split(Keywords.D_FUNCTION)[1].trim().split(Chars.BLOCK_OPEN);
                     String functionName = parts[0].substring(0, parts[0].indexOf(Chars.STATEMENT_OPEN));
                     String args = parts[0].substring(parts[0].indexOf(Chars.STATEMENT_OPEN) + 1,
-                            parts[0].indexOf(Chars.STATEMENT_CLOSE));
+                            parts[0].lastIndexOf(Chars.STATEMENT_CLOSE));
                     return new String[] { functionName, args };
                 }
                 default: {
@@ -373,7 +373,7 @@ public final class Tokenizer {
                 break;
             }
             case "kwenza": {
-                String[] fArgs = args[1].split(Character.toString(Chars.ARGS_SEPARATOR));
+                String[] fArgs = Find.split(args[1], Chars.ARGS_SEPARATOR).toArray(String[]::new);
                 for (int i = 0; i < fArgs.length; i++)
                     fArgs[i] = fArgs[i].trim();
 
@@ -448,7 +448,7 @@ public final class Tokenizer {
      */
     @NotNull
     @Contract("_, _, _ -> new")
-    private static Token<?> processVariable(@NotNull String line, int lineNumber, TConfig config)
+    public static Token<?> processVariable(@NotNull String line, int lineNumber, TConfig config)
             throws JaivaException {
         boolean isString = false;
         if (line.contains(Chars.ARRAY_ASSIGNMENT)) {
@@ -554,7 +554,14 @@ public final class Tokenizer {
     @NotNull
     @Contract("_, _ -> new")
     public static Pair<String, ArrayList<String>> symbolModifiers(String part, int lineNumber) throws JaivaException {
-        SamePair<Integer> bp = Find.lastOutermostBracePair(part);
+        return symbolModifiers(part, Find.bracePairs(part), lineNumber);
+    }
+
+
+    @NotNull
+    @Contract("_, _, _ -> new")
+    public static Pair<String, ArrayList<String>> symbolModifiers(String part, BracePairs bp1, int lineNumber) throws JaivaException {
+        SamePair<Integer> bp = Find.lastOutermostBracePair(bp1);
         if (bp != null) {
             if (bp.getFirst() != 0)
                 throw new MalformedSyntaxException("What the hell are you doing?? Modifiers go first", lineNumber);

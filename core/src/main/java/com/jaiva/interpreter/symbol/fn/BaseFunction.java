@@ -55,8 +55,10 @@ import java.util.List;
  * @see Primitives
  * @author Lehlogonolo Poole
  */
-public sealed class BaseFunction extends Symbol implements ToJSON<NewJson, Exception>
-permits ImplementedFunction, DefinedFunction {
+public abstract sealed class BaseFunction
+        extends Symbol
+        implements ToJSON<NewJson, Exception>
+        permits ImplementedFunction, DefinedFunction {
 
     /**
      * Whether to evaluate parameters early or delegate to the function itself's job.

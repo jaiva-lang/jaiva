@@ -17,6 +17,7 @@ import com.jaiva.tokenizer.tokens.TConditional;
 import com.jaiva.tokenizer.tokens.TReference;
 import com.jaiva.tokenizer.tokens.TValue;
 import com.jaiva.tokenizer.tokens.Token;
+import com.jaiva.tokenizer.tokens.metadata.SyntheticFuncArg;
 import com.jaiva.tokenizer.tokens.specific.TokenDefault;
 import com.jaiva.tokenizer.tokens.specific.*;
 import io.github.yetnt.utils.builders.AnsiColour;
@@ -303,6 +304,45 @@ public final class Primitives {
                     }
                 }
 
+            }
+            case TSyntheticArgFuncCall syntheticArgCall -> {
+                if (returnName) {
+                    Object t = toPrimitive(syntheticArgCall.getFunctionName(), true, config, scope);
+                    if (t instanceof String) return t;
+                }
+
+                // look at the scopes to find the function this probably is defined in.
+                String name = syntheticArgCall.getFunctionName();
+                TFuncCall funcCall = null;
+                Scope scope1 = scope;
+
+                while (!scope1.isGlobalScope()) {
+                    if (scope1.getToken() instanceof TFunction func) {
+                        // I want the get.
+                        //noinspection SimplifyStreamApiCallChains
+                        if (func.getArgs().stream().filter(SyntheticFuncArg.class::isInstance).findFirst().isPresent()) {
+                            SyntheticFuncArg arg = (SyntheticFuncArg) func.getArgs().stream().filter(
+                                    SyntheticFuncArg.class::isInstance
+                            ).findFirst().get();
+                            if (arg.getName().equals(name)) funcCall = arg.getFuncCall();
+                        }
+                    }
+                    scope1 = scope1.getParent();
+                }
+
+                if (funcCall == null)
+                    throw new WtfAreYouDoingException(
+                            scope,
+                            "Brother in christ, what are you even trying to call??",
+                            syntheticArgCall.getLineNumber()
+                    );
+
+                return toPrimitive(
+                        funcCall,
+                        false,
+                        config,
+                        scope
+                );
             }
             case TFuncCall tFuncCall -> {
                 if (returnName) {

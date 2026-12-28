@@ -13,12 +13,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public final class FunctionArg implements ToJSON<SimpleJSON, Exception>, THasModifiers {
-    private final String originalString;
-    private final String name;
-    private final boolean varArgs;
-    private final boolean optional;
-    private final ArrayList<String> modifiers = new ArrayList<>();
+public sealed class FunctionArg
+        implements ToJSON<SimpleJSON, Exception>, THasModifiers
+        permits SyntheticFuncArg {
+    protected String originalString;
+    protected String name;
+    protected boolean varArgs;
+    protected boolean optional;
+    public boolean functional = false;
+    protected final ArrayList<String> modifiers = new ArrayList<>();
 
     public FunctionArg(@NotNull String arg, int lineNumber) throws JaivaException {
         boolean optional = arg.endsWith("?");
@@ -26,10 +29,18 @@ public final class FunctionArg implements ToJSON<SimpleJSON, Exception>, THasMod
             arg = arg.substring(0, arg.length()-1);
         this.originalString = arg;
         Pair<String,  ArrayList<String>> psi = Tokenizer.symbolModifiers(arg, lineNumber);
-        this.varArgs = psi.getFirst().startsWith(Chars.ASSIGNMENT);
-        this.name = varArgs ? psi.getFirst().substring(2) : psi.getFirst();
+        String first = psi.getFirst();
+        if (first.startsWith("F~")) {
+            functional = true;
+            first = first.substring(2);
+        }
+        this.varArgs = first.startsWith(Chars.ASSIGNMENT);
+        this.name = varArgs ? first.substring(2) : first;
         this.optional = optional || this.varArgs;
         modifiers.addAll(psi.getSecond());
+    }
+
+    protected FunctionArg() {
     }
 
     public String getName() {
@@ -57,6 +68,7 @@ public final class FunctionArg implements ToJSON<SimpleJSON, Exception>, THasMod
     public SimpleJSON toJson() throws Exception {
         SimpleJSON json = new SimpleJSON();
         json.set("name", name);
+        json.set("isFunctional", functional);
         json.set("modifiers", modifiers);
         json.set("optional", optional);
         json.set("originalString", originalString);
@@ -87,7 +99,10 @@ public final class FunctionArg implements ToJSON<SimpleJSON, Exception>, THasMod
         ArrayList<FunctionArg> args = new ArrayList<>();
         for (String arg : argz) {
             if (arg == null || arg.isEmpty()) continue;
-            args.add(new FunctionArg(arg, lineNumber));
+            if (arg.contains("F~") && arg.endsWith(")"))
+                args.add(new SyntheticFuncArg(arg, lineNumber));
+            else
+                args.add(new FunctionArg(arg, lineNumber));
         }
         return args;
     }
@@ -99,5 +114,9 @@ public final class FunctionArg implements ToJSON<SimpleJSON, Exception>, THasMod
     @NotNull
     public static List<Boolean> toIsArgOptionalArr(@NotNull ArrayList<FunctionArg> args) {
         return args.stream().map(FunctionArg::isOptional).toList();
+    }
+
+    public boolean isFunctional() {
+        return functional;
     }
 }

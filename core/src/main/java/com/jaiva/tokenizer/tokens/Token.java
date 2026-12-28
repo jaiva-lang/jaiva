@@ -138,7 +138,18 @@ public record Token<T extends TokenDefault<?>>(T value) {
             return new TExpression(lineNumber).parse(line.substring(1, line.length() - 1), config);
         }
 
-        if (d.bits == ReservedCases.LAMBDA.code()) {
+        if (d.bits == ReservedCases.SYNTH_FUNC.code()) {
+
+                line = line.trim().substring(3);
+                if (line.isEmpty())
+                    throw new MalformedSyntaxException(
+                            "Yeah we gon call nothing. Makes so much sense. mhm.",
+                            lineNumber
+                    );
+
+                return new TSyntheticArgFuncCall(line, lineNumber).toToken();
+
+        } else if (d.bits == ReservedCases.LAMBDA.code()) {
             // 19, It's a lambda!!
             // f~() : "weee"!
             String lambdaName = "__lambda__ln" + lineNumber  + "__" + UUID.randomUUID();

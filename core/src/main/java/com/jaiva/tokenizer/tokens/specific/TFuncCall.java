@@ -17,7 +17,10 @@ import java.util.ArrayList;
  * or {@code func4(10, 20)!}. Any, if not ALL
  * function calls are possible.
  */
-public final class TFuncCall extends TokenDefault<TFuncCall> implements TReference, TParamsExtendable {
+public sealed class TFuncCall
+        extends TokenDefault<TFuncCall>
+        implements TReference, TParamsExtendable
+        permits TSyntheticArgFuncCall {
     /**
      * The name of the function being called.
      * <p>

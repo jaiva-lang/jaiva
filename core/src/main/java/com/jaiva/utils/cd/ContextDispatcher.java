@@ -116,6 +116,10 @@ public class ContextDispatcher {
             bits = 0b10001;
             return;
         }
+        if (line.startsWith("F~>")) {
+            bits = 0b10110;
+            return;
+        }
         if (line.startsWith(Chars.SNIPPET_STRING) && isStr.test(line.substring(Chars.SNIPPET_STRING.length()).trim())) {
             bits = 0b10101;
             return;

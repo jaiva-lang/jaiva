@@ -15,7 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-public class ToolingReady extends Pair<Vfs, Pair<ArrayList<String>, Vfs>> {
+public final class ToolingReady extends Pair<Vfs, Pair<ArrayList<String>, Vfs>> {
     public ToolingReady(Vfs first, @NotNull HashMap<String, Vfs> second) {
         this(
                 first,

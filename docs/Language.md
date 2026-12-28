@@ -1776,7 +1776,10 @@ zama zama ->
 
 ### Error variable
 
-When in a `chaai` block, Jaiva gives you access to a variable named `"error"` which holds the error that ocurred in string form however if there already is a variable named error, it will increment the new error variable by 1.
+When in a `chaai` block, Jaiva gives you access to a variable named 
+`"error"` which holds the error that ocurred in string form however 
+if there already is a variable named error, it will be shadowed and 
+can be accessed via [Shadowing Syntax](#shadowing)
 
 ```jiv
 zama zama ->
