@@ -17,6 +17,7 @@ import com.jaiva.tokenizer.tokens.TConditional;
 import com.jaiva.tokenizer.tokens.TReference;
 import com.jaiva.tokenizer.tokens.TValue;
 import com.jaiva.tokenizer.tokens.Token;
+import com.jaiva.tokenizer.tokens.metadata.FunctionArg;
 import com.jaiva.tokenizer.tokens.metadata.SyntheticFuncArg;
 import com.jaiva.tokenizer.tokens.specific.TokenDefault;
 import com.jaiva.tokenizer.tokens.specific.*;
@@ -25,6 +26,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * The Primitives class is a utility class that provides methods for resolving
@@ -319,12 +321,14 @@ public final class Primitives {
                 while (!scope1.isGlobalScope()) {
                     if (scope1.getToken() instanceof TFunction func) {
                         // I want the get.
-                        //noinspection SimplifyStreamApiCallChains
-                        if (func.getArgs().stream().filter(SyntheticFuncArg.class::isInstance).findFirst().isPresent()) {
-                            SyntheticFuncArg arg = (SyntheticFuncArg) func.getArgs().stream().filter(
-                                    SyntheticFuncArg.class::isInstance
-                            ).findFirst().get();
-                            if (arg.getName().equals(name)) funcCall = arg.getFuncCall();
+                        Optional<FunctionArg> first = func.getArgs().stream().filter(
+                                s ->
+                                        s instanceof SyntheticFuncArg syn && syn.getName().equals(name)
+                        ).findFirst();
+                        if (first.isPresent()) {
+                            SyntheticFuncArg arg = (SyntheticFuncArg) first.get();
+                            funcCall = arg.getFuncCall();
+                            break;
                         }
                     }
                     scope1 = scope1.getParent();
