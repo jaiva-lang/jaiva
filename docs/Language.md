@@ -36,8 +36,9 @@
         -    _[Referencing](#referencing)_
         -   _[Parameters](#parameters)_
             -   [Higher-Order Functions](#higher-order-functions)
+                -   [Synthetic Arguments](#synthetic-arguments)
             -   [Optional Arguments](#optional-arguments)
-            - [Variadic Arguments](#variadic-arguments)
+            -   [Variadic Arguments](#variadic-arguments)
         - _[Lambdas](#lambdas)_
         - _[Argument Extension](#argument-extensions)_
         - _[Continuous Functions](#continuous-functions)_
@@ -745,6 +746,73 @@ kwenza returnNum() ->
 <~
 
 khuluma(function(returnNum))! @ prints 10
+```
+
+##### Synthetic Arguments
+
+Now, lets say you have a higher-order
+function who you know will only be called in a specific way.
+
+e.g.
+
+```jiv
+kwenza func(F~higher) ->
+    maak a <- 10!
+    maak c <- a + 20!
+    maak b <- c / 2d!
+    
+    khutla higher(a, b, c)!
+<~
+```
+
+You can instead, make a synthetic args, where:
+- You pass the shape of the function call right at the parameter definition
+- Any variable or function references (length + spreading allowed) will be automatically made for you
+- you call it via `F~>paramName` syntax, where it can be anywhere like a normal function call.
+
+
+```jiv
+kwenza func(F~higher(a, b, c)) ->
+    @ a, b and c get defined for you.
+    a <- 10!
+    c <- a + 20!
+    b <- c / 2d!
+    
+    @ The function can still be called normally if you like
+    higher(a, b, c)!
+    
+    khutla F~>higher! @ Calls how the signature looks
+<~
+```
+
+Only caveats are currently:
+- It has to be a normal function call (the parameter), it cannot have a length or spread (it can be [Optional](#optional-arguments))
+- The parameters have to be bare references which can be, a function call, or just a reference, with [Spreading](#spread-operator) or length operator. (No expressions or compounded calls like [Chaining](#chaining))
+
+Other than that you can really go wild
+
+```jiv
+kwenza func(F~param(a, b(), c~, c)) ->
+    a <- 19!
+    b <- f~() : "D"!
+    c <- arrLit(1, 2, 3)!
+    khuluma(F~>param)!
+
+    a <- c!
+    b <- f~() : >-"what the fuck %<a>%"!
+    c <- F~>param!
+
+    khuluma(F~>param)!
+<~
+
+func(f~(a, b, c, d) : >-"lol weird ass '%<a>%' '%<b>%' '%<c>%' '%<d>%'")!
+```
+
+Outputs:
+
+```jiv
+lol weird ass '19' 'D' '3' '[1, 2, 3]'
+lol weird ass '[1, 2, 3]' 'what the fuck [1, 2, 3]' '67' 'lol weird ass '[1, 2, 3]' 'what the fuck [1, 2, 3]' '3' '[1, 2, 3]''
 ```
 
 #### Optional Arguments
