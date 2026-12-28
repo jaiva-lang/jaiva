@@ -60,7 +60,7 @@ kwenza [frozen] *a_remove(arr, n) ->
 @* p        $> array <- [] The original array
 @* devn     $> This is just a wrapper for the _a_remove()_ function, it doesn't matter which one you use
 @*          $> Throws if the argument is not an array.
-@* deps     $> a_remove
+@* deps     $> SELF a_remove
 @* returns  $> A new array without the last element of the original array.
 @* since     $> 1.0.0-beta.3
 @* example  $> maak arr <-| 1, 2, 3, 4, 5!
@@ -280,7 +280,7 @@ kwenza [frozen] *a_reverse(arr) ->
 kwenza [frozen] *a_reduce(arr, F~reducer, initial?) ->
     sif (typeOf(arr) != "array") ?> cima <== "a_reduce() only works on arrays"!
     sif (typeOf(reducer) != "function") ?> cima <== "a_reduce()'s second argument must be a function"!
-    maak accumulator <- initial!
+    maak [alt] accumulator <- initial!
     colonize (element with arr) ->
         if (accumulator?) ->
             accumulator <- element!

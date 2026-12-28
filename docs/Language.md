@@ -24,7 +24,6 @@
     -   _[Blocks](#blocks)_
     -   _[Chaining](#chaining)_
 -   **[Keywords](#keywords)**
--   **[Scopes](#scopes)**
 -   **[Symbols](#symbols)**
     -   **[Variables](#variables)**
         -   _[Definition](#definition)_
@@ -62,6 +61,8 @@
 -   **[Error Handling](#error-handling)**
     -   _[Throw an Error](#throw-an-error)_
     -   _[zama zama (Try) chaai (Catch) Block](#zama-zama-try-chaai-catch-block)_
+-   **[Scopes](#scopes)**
+    -   **[Shadowing](#shadowing)** 
 -   **[Tsea (Import) and Exporting Files](#tsea-import-and-exporting-files)**
 -   **[Advanced](#advanced)**
     -   _[Snippet Strings](#snippet-strings)_ 
@@ -477,72 +478,6 @@ here's a cheat table though
 | tsea      | "take"                       | keyword to import symbols from another file                   | Sepedi                | [Tsea](#tsea-import-and-exporting-files)    |
 | idk       | -                            | This is a special keyword, as it also acts as a value. (null) | English               | [idk](#idk)                                 |
 | however   | -                            | (`else` keyword in a ternary)                                 | English               | [Ternary ifs](#ternary-ifs)                 |
-
-# Scopes
-
-Everytime you open a block, you create a new scope. This means that any variables or functions you define in that block are not accessible outside of that block.
-
-```jiv
-maak a <- 10!
-maak b <- 20!
-maak c <- 30!
-
-if (a = 10) ->
-    maak d <- 40!
-    khuluma(d)! @ 40
-    kwenza addition(param1, param2) ->
-        khuluma(param1 + param2 + r)!
-    <~
-    maak r <- 10!
-    addition(10, 30)!   @ Will work. by the time the function is called
-                        @ r is available in it's parent's scope.
-<~ mara ->
-    khuluma(d)! @ This will error, because d isn't defined in this scope.
-    khuluma(a)! @ 10. This works because a is defined in the global scope.
-<~
-
-addition(10, 20)! @ Will also error, because addition() is not defined in this scope.
-```
-
-When a new Jaiva file is run, the global scope is created. This is the outermost scope, and any variables or functions defined here are accessible from any other scope.
-
-When a block is opened, a new scope is created. This new scope has access to all variables and functions defined in its parent scope, but not vice versa.
-
-When a block is closed, the scope is destroyed, and any variables or functions defined in that scope are no longer accessible.
-
-This scoping mechanism allows for encapsulation and prevents naming conflicts between variables and functions defined in different scopes.
-
-The only exception to the conventional scoping rules are [Lambas](#lambdas) which preserve the scope they were created in,
-and also [Adding Modifiers to Symbols](#adding-modifiers-to-existing-symbols)
-
-What makes scoping a vital is that, all Jaiva Errors, throw scope traces, not call traces (because yes.)
-
-Meaning you see the entire execution scope from where the error was raised up until the `global` scope.
-
-Example:
-```jiv
-maak a <- 10!
-maak d!
-if (d?) ->
-    kwenza func(l, b?) ->
-        cima <== "Will always throw."!
-    <~
-    khuluma(func(a, d))!
-<~
-```
-
-will throw
-
-```text
-[line 5] Ight. Stopped program. Reason: Will always throw.
- (file: C:\...\file.jiv)		 [TFunction 4] : F~func() 
-	-> (file: C:\...\file.jiv)	 [TIfStatement 3] 
-	-> global
-```
-
-Where the line number of the error is, in the error obviously, but each line of a new scope is
-literally the scope parent chain up until global. Notice for functions it doesn't point
-to where the function was invoked, but instead the function's definition line.
 
 # Symbols
 
@@ -1510,10 +1445,7 @@ scope.
 
 > _But then how can we access the earlier symbol if it has the same name?_
 
-Fret not, there is special syntax to do just that! Because applying modifiers to symbols
-are the only thing that causes this, this syntax only applies to it.
-
-Append `\` at the start of the reference (can apply multiple) to get it's parent.
+This is simply the exact same syntax as [Shadowing](#shadowing)
 
 > ```jiv
 > maak x <- 10!
@@ -1853,16 +1785,133 @@ zama zama ->
     zama zama ->
         khuluma("an error bruh" - idk)! @ another error
     <~ chaai ->
-        khuluma(error)!     @ This is the (idk - 1) error
-        khuluma(error1)!    @ This is this context's error (So the ("an error bruh" - idk) error)
+        khuluma(\error)!     @ This is the (idk - 1) error
+        khuluma(error)!    @ This is this context's error (So the ("an error bruh" - idk) error)
     <~
 <~
 ```
 
-> [!NOTE]
-> The way the code works, is it looks in it's current context for any variable which contains the exact word "error", so if you have like 4 variables named error, and you decide to open a chaai block, the name of the error variable will be "error4" (it counts the amount of current variables named error, and adds it to the variable name)
-> Just keep this in mind
-> This is defined in [Interpreter.java on line 499](/core/src/main/java/com/jaiva/interpreter/Interpreter.java)
+# Scopes
+
+Everytime you open a block, you create a new scope. This means that any variables or functions you define in that block are not accessible outside of that block.
+
+```jiv
+maak a <- 10!
+maak b <- 20!
+maak c <- 30!
+
+if (a = 10) ->
+    maak d <- 40!
+    khuluma(d)! @ 40
+    kwenza addition(param1, param2) ->
+        khuluma(param1 + param2 + r)!
+    <~
+    maak r <- 10!
+    addition(10, 30)!   @ Will work. by the time the function is called
+                        @ r is available in it's parent's scope.
+<~ mara ->
+    khuluma(d)! @ This will error, because d isn't defined in this scope.
+    khuluma(a)! @ 10. This works because a is defined in the global scope.
+<~
+
+addition(10, 20)! @ Will also error, because addition() is not defined in this scope.
+```
+
+When a new Jaiva file is run, the global scope is created. This is the outermost scope, and any variables or functions defined here are accessible from any other scope.
+
+When a block is opened, a new scope is created. This new scope has access to all variables and functions defined in its parent scope, but not vice versa.
+
+When a block is closed, the scope is destroyed, and any variables or functions defined in that scope are no longer accessible.
+
+This scoping mechanism allows for encapsulation and prevents naming conflicts between variables and functions defined in different scopes.
+
+The only exception to the conventional scoping rules are [Lambas](#lambdas) which preserve the scope they were created in,
+and also [Adding Modifiers to Symbols](#adding-modifiers-to-existing-symbols)
+
+What makes scoping a vital is that, all Jaiva Errors, throw scope traces, not call traces (because yes.)
+
+Meaning you see the entire execution scope from where the error was raised up until the `global` scope.
+
+Example:
+```jiv
+maak a <- 10!
+maak d!
+if (d?) ->
+    kwenza func(l, b?) ->
+        cima <== "Will always throw."!
+    <~
+    khuluma(func(a, d))!
+<~
+```
+
+will throw
+
+```text
+[line 5] Ight. Stopped program. Reason: Will always throw.
+ (file: C:\...\file.jiv)		 [TFunction 4] : F~func() 
+	-> (file: C:\...\file.jiv)	 [TIfStatement 3] 
+	-> global
+```
+
+Where the line number of the error is, in the error obviously, but each line of a new scope is
+literally the scope parent chain up until global. Notice for functions it doesn't point
+to where the function was invoked, but instead the function's definition line.
+
+## Shadowing
+
+When defining symbols which shadow others, like a function parameter,
+the older symbols can be accessed via symbol lineage syntax.
+
+e.g.
+
+```jiv
+
+maak x <- 10!
+
+kwenza func(x) ->
+    khutla x!
+<~
+
+func(20)!
+```
+
+That will print 20, as expected, but now if you append `\` before the x
+
+
+```jiv
+
+maak x <- 10!
+
+kwenza func(x) ->
+    khutla \x!
+<~
+
+func(20)!
+```
+
+It prints 10. As that's it went **once** up the linage that's available.
+
+This is also the same for [Nested Error Handling](#error-handling)
+
+```jiv
+
+zama zama ->
+    khutla 10! @ Errors cuz not in function
+<~ chaai ->
+    zama zama ->
+        yo! @ Errors cuz yo is not defined in this scope.
+    <~ chaai ->
+        zama zama ->
+            6 # "f"! @ Errors cuz you can't apply XOR to a string
+        <~ chaai ->
+            khuluma(error)! @ XOR error
+            khuluma(\error)! @ yo error
+            khuluma(\\error)! @ function return error.
+        <~
+    <~
+<~
+
+```
 
 
 # Tsea (import) and exporting files
@@ -1907,6 +1956,93 @@ tsea "file.jiv" <- addition, subtraction!
 
 > [!NOTE]
 > Omitting the file extension is okay, however it will default to `.jiv`
+
+## Re-exporting Imported Symbols
+
+By default, all imported symbols are **private** in that they
+only exist in context of the current file, and are not re-exported
+when importing said file.
+
+e.g.
+
+`file1.jiv`
+
+```jiv
+kwenza *func() ->
+    khutla idk!
+<~
+```
+
+`file2.jiv`
+
+```jiv
+tsea "file1.jiv"!
+
+maak *x <- 10!
+```
+
+`file3.jiv`
+
+```jiv
+tsea "file2.jiv"!
+
+func()! @ Will fail, as func was imported privately in file2 and isn't re-exported.
+```
+
+To re-export (any) import, use `/-/`(private, default) or `/+/`(public) syntax.
+
+
+`file1.jiv`
+
+```jiv
+kwenza *func() ->
+    khutla idk!
+<~
+```
+
+`file2.jiv`
+
+```jiv
+tsea /+/"file1.jiv"! @ Allows the entire import to be re-exported. (public)
+
+maak *x <- 10!
+```
+
+`file3.jiv`
+
+```jiv
+tsea "file2.jiv"!
+
+func()! @ Works, as if importing from file1.jiv
+```
+
+This works for any import and isn't special to files, this cna also apply to libraries.
+
+### Compounded visibility
+
+They can also be compounded together, in the sense that you can import
+some stuff privately, then others publicly. (depends on order!)
+
+
+`file1.jiv`
+
+```jiv
+tsea "jaiva/math"! @ Private
+tsea /+/"jaiva/math" <- m_pi! @ m_pi is public
+
+@ This file can use anything from jaiva/math
+```
+
+`file2.jiv`
+
+```jiv
+tsea "file1.jiv"!
+
+khuluma(m_pi)! @ Works as m_pi was re-exported publicly.
+khuluma(m_tan(m_pi))! @ m_tan is not available.
+
+@ This file can only use m_pi (and anything else file1.jiv exports)
+```
 
 ## Functional Import
 

@@ -5,17 +5,15 @@ import com.jaiva.errors.tok.TokenizerException;
 import com.jaiva.errors.tok.MalformedJDocException;
 import com.jaiva.lang.Chars;
 import com.jaiva.tokenizer.NewJson;
-import com.jaiva.tokenizer.jdoc.tags.DGeneric;
-import com.jaiva.tokenizer.jdoc.tags.DParameter;
-import com.jaiva.tokenizer.jdoc.tags.Tag;
-import com.jaiva.tokenizer.jdoc.tags.TagType;
+import com.jaiva.tokenizer.jdoc.tags.*;
 import io.github.yetnt.utils.builders.ToJSONList;
 
 import java.util.ArrayList;
+import java.util.Optional;
 import java.util.Scanner;
 import java.util.regex.Pattern;
 
-public class JDoc implements ToJSONList<NewJson, JaivaException> {
+public final class JDoc implements ToJSONList<NewJson, JaivaException> {
 
     public ArrayList<Tag> tags = new ArrayList<>();
 
@@ -146,17 +144,22 @@ public class JDoc implements ToJSONList<NewJson, JaivaException> {
 
             if (tagName.chars().anyMatch(Character::isUpperCase))
                 throw new MalformedJDocException(lineNumber, "A tag cannot contain uppercase letters.");
-            Tag tag = Tag.tagToClass(tagName, args, lineNumber);
+            Optional<Tag> tag = Tag.tagToClass(tagName, args, lineNumber, tags);
 
-            if (tag == null) throw new MalformedJDocException(lineNumber, "An invalid JDoc tag was used! Fix it wena");
+            if (tag.isPresent()) {
+                if (tag.get().tagType == TagType.UNKNOWN)
+                    throw new MalformedJDocException(lineNumber, "An invalid JDoc tag was used! Fix it wena");
 
-            if (tag.tagType == TagType.EMPTY && tags.getLast().tagType == TagType.GENERIC) throw new MalformedJDocException(lineNumber, "You cannot have a random empty tag with a description.");
+                if (tag.get().tagType == TagType.EMPTY && tags.getLast().tagType == TagType.GENERIC)
+                    throw new MalformedJDocException(lineNumber, "You cannot have a random empty tag with a description.");
 
-            if (tag.tagType == TagType.EMPTY) {
-                tags.getLast().addToDescription((String) tag.attributes.get("description"));
-                continue;
+                if (tag.get().tagType == TagType.EMPTY) {
+                    tags.getLast().addToDescription((String) tag.get().attributes.get("description"));
+                    continue;
+                }
+
+                tags.add(tag.get());
             }
-            tags.add(tag);
         }
 
 //        return this;

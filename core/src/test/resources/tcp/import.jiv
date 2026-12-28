@@ -1,0 +1,6 @@
+tsea "jaiva/math"!
+tsea /+/"jaiva/math" <- m_pi!
+
+maak *x <- 10!
+maak *y <- 10!
+maak *z <- 10!

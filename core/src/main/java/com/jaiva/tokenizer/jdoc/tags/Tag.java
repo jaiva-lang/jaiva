@@ -5,8 +5,10 @@ import com.jaiva.errors.tok.MalformedJDocException;
 import com.jaiva.tokenizer.NewJson;
 import io.github.yetnt.utils.builders.ToJSON;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.Optional;
 
 /**
  * The `Tag` class represents a documentation tag with a specific type and associated attributes.
@@ -40,25 +42,32 @@ public sealed class Tag
      * @param content The content associated with the tag.
      * @return A specific subclass of `Tag` corresponding to the tag type, or `null` if the tag type is unrecognized.
      */
-    public static Tag tagToClass(String tag, String content, int lineNumber) throws MalformedJDocException {
+    public static Optional<Tag> tagToClass(String tag, String content, int lineNumber, ArrayList<Tag> tags) throws MalformedJDocException {
         for (TagType t : TagType.values()) {
             if (t.getTag().contains(tag)) {
                 return switch (t) {
-                    case PARAMETER -> new DParameter(content, lineNumber);
-                    case RETURNS -> new DReturns(content);
-                    case DEVNOTE -> new DDevNote(content);
-                    case DEPRECATED -> new DDeprecated(content);
-                    case FROM -> new DFrom(content);
-                    case DEPENDS -> new DDepends(content);
-                    case EMPTY -> new DEmpty(content);
-                    case EXAMPLE -> new DExample(content);
-                    case GENERIC -> new DGeneric(content);
-                    default -> null;
+                    case PARAMETER -> Optional.of(new DParameter(content, lineNumber));
+                    case RETURNS -> Optional.of(new DReturns(content));
+                    case DEVNOTE -> Optional.of(new DDevNote(content));
+                    case DEPRECATED -> Optional.of(new DDeprecated(content));
+                    case FROM -> Optional.of(new DFrom(content));
+                    case DEPENDS -> {
+                        if (tags.stream().anyMatch(te -> te.tagType == TagType.DEPENDS)) {
+                            Optional<Tag> dDepends = tags.stream().filter(te -> te.tagType == TagType.DEPENDS).findFirst();
+                            dDepends.ifPresent(value -> ((DDepends) value).add(content));
+                            yield Optional.empty();
+                        }
+                        yield Optional.of(new DDepends(content));
+                    }
+                    case EMPTY -> Optional.of(new DEmpty(content));
+                    case EXAMPLE -> Optional.of(new DExample(content));
+                    case GENERIC -> Optional.of(new DGeneric(content));
+                    default -> Optional.of(new Tag(TagType.UNKNOWN));
                 };
             }
         }
 
-        return null;
+        return Optional.of(new Tag(TagType.UNKNOWN));
     }
 
     /**

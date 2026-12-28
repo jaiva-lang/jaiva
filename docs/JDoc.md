@@ -113,21 +113,26 @@ kwenza add(a, b?) ->
 
 ### Depends
 
-`@* depends $> function1, function2, function3, ...`
+`@* depends $> path sym1 sym2 sym3 ...`
 
 Aliases: `depend`, `deps`, `dependencies`, `requires`
 
-Used to indicate that use of this function depends on other functions being available within 
-the same scope.
+Used to indicate that use of this function depends on other symbols being available within 
+the same scope (from a specific library/file.)
+
+(The path can be quoted in strings or not.)
 
 This is useful for libraries to indicate that a 
-function will not work without other functions.
+function will not work without other symbols.
 
 Example
 
 ```jaiva
+
+tsea "./stuff.jiv" <- multiplyFunc!
+
 @* This function calculates the area of a rectangle.
-@* dep      $> multiplyFunc
+@* dep      $> "./stuff.jiv" multiplyFunc
 @* param    $> length <- number The length of the rectangle.
 @* param    $> width  <- number The width of the rectangle.
 @* ret      $> The area of the rectangle.
@@ -135,6 +140,40 @@ kwenza area(length, width) ->
     khutla multiplyFunc(length, width)!
 <~
 ```
+
+If use from multiple places, you can add another entry for another library
+
+
+```jaiva
+
+tsea "jaiva/math"!
+tsea "jaiva/time"!
+tsea "./stuff.jiv" <- multiplyFunc!
+
+@* This function calculates the area of a rectangle.
+@* dep      $> "./stuff.jiv" multiplyFunc
+@* dep      $> "jaiva/time" t_now
+@* dep      $> "jaiva/math" m_pi m_tan
+@* param    $> length <- number The length of the rectangle.
+@* param    $> width  <- number The width of the rectangle.
+@* ret      $> The area of the rectangle.
+kwenza area(length, width) ->
+    @ ...
+<~
+```
+
+
+> [!NOTE]
+> If the symbol is one defined within the same file, you can use `SELF`
+> to indicate that
+> ```jiv
+> maak *something <- 10!
+> 
+> @* deps $> SELF something
+> kwenza lol() ->
+>   khutla something + 10!
+> <~
+> ```
 
 ### Developer Notes
 

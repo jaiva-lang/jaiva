@@ -11,7 +11,7 @@ import java.util.Arrays;
  * A builder class for creating {@link JDoc} objects.
  * This class provides a fluent API to add various Javadoc-like tags to a JDoc instance.
  */
-public class JDocBuilder {
+public final class JDocBuilder {
     public ArrayList<Tag> tags = new ArrayList<>();
 
     /**
@@ -74,7 +74,7 @@ public class JDocBuilder {
      * @param dependencies An array of dependency strings.
      * @return This JDocBuilder instance for method chaining.
      */
-    public JDocBuilder addDependencies(String... dependencies) {
+    public JDocBuilder addDependencies(DDepends.InputType... dependencies) {
         tags.add(new DDepends(dependencies));
         return this;
     }

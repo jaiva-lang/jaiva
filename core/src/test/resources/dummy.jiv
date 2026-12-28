@@ -1,4 +1,33 @@
-@ tsea "jaiva/arrays"!
-tsea "./playing/java.jaiva"!
+tsea "./tcp/import.jiv"!
+tsea /+/"./tcp/import.jiv" <- x!
 
-khuluma(t_str)!
+maak x <- 10!
+
+khuluma(m_pi)!
+
+@* Fake deps tag just for JSON output
+@* deps $> jaiva/arrays something something2 another
+@* deps $> t lol sjd defined
+@* deps $> ./tcp/import.jiv x
+kwenza disj(x) ->
+    khuluma(x)! @ 100
+    khuluma(\x)!@ 10
+<~
+
+disj(100)!
+
+zama zama ->
+    khutla 10! @ Errors cuz not in function
+<~ chaai ->
+    zama zama ->
+        yo! @ Errors cuz yo is not defined in this scope.
+    <~ chaai ->
+        zama zama ->
+            6 # "f"! @ Errors cuz you can't apply XOR to a string
+        <~ chaai ->
+            khuluma(error)! @ XOR error
+            khuluma(\error)! @ yo error
+            khuluma(\\error)! @ function return error.
+        <~
+    <~
+<~

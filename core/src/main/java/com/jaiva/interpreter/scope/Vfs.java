@@ -66,7 +66,17 @@ public final class Vfs extends LinkedHashMap<String, MapValue> {
      * @return The previous value associated with the key or null. See documentation for {@link HashMap#put(Object, Object)}
      */
     public MapValue put(String key, Symbol sym) {
-        return super.put(key, new MapValue(sym));
+        return put(key, new MapValue(sym));
+    }
+
+    @Override
+    public MapValue put(String key, MapValue value) {
+        if (containsKey(key)) {
+            Symbol oldSym = get(key).getValue();
+            Symbol newSym = value.getValue();
+            Interpreter.link(oldSym, newSym);
+        }
+        return super.put(key, value);
     }
 
     @Override

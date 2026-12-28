@@ -291,9 +291,13 @@ public final class Interpreter {
         return null; // return null because we are not returning anything.
     }
 
+    public static void link(@NotNull Symbol old, @NotNull Symbol newVar) {
+        newVar.setParentSymbol(old);
+    }
+
     public static Symbol cloneAndLink(@NotNull THasModifiers modifierHolder, Symbol var, Symbol oldSym) throws CloneNotSupportedException {
         if (!modifierHolder.getModifiers().isEmpty()) {
-            var.setParentSymbol(oldSym.equals(var) ? var.clone() : oldSym);
+            link(oldSym.equals(var) ? var.clone() : oldSym, var);
         }
         return var;
     }
@@ -542,10 +546,10 @@ public final class Interpreter {
                 // for loop
             } else if (token instanceof TTryCatch throwError && !config.getImportVfs().active) {
 
-                Vfs errorVfs = ((Vfs) scope.getVfs().clone());
-                errorVfs.entrySet().removeIf(vf -> !vf.getKey().contains("error"));
+                Vfs errorVfs = scope.getVfs().clone();
+//                errorVfs.entrySet().removeIf(vf -> !vf.getKey().contains("error"));
 
-                String varName = "error" + (!errorVfs.isEmpty() ? errorVfs.size() : "");
+                String varName = "error";
 
                 try {
                     Object out = Interpreter.interpret(throwError.getTryBlock().lines,

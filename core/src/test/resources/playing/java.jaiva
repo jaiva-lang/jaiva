@@ -30,6 +30,7 @@ kwenza *getClassProperties(class, prop?) ->
     <~
 <~
 
+@* deps $> jaiva/arrays a_find, a_from
 kwenza *get(class, prop) ->
     maak split <- a_from(prop, ".")!
 
