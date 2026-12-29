@@ -1,13 +1,12 @@
 package com.jaiva.interpreter.scope;
 
 import com.jaiva.errors.JaivaException;
-import com.jaiva.errors.interp.ImplementationException;
 import com.jaiva.errors.load.LoadException;
 import com.jaiva.interpreter.libs.BaseLibrary;
 import com.jaiva.interpreter.libs.Globals;
 import com.jaiva.interpreter.runtime.IConfig;
-import io.github.yetnt.utils.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -15,38 +14,50 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-public final class ToolingReady extends Pair<Vfs, Pair<ArrayList<String>, Vfs>> {
+public final class ToolingReady {
+    Vfs unique;
+    Vfs exported;
+    ArrayList<String> paths;
+    @Nullable
+    Vfs meta;
+
+    public ToolingReady(Vfs unique, Vfs exported, ArrayList<String> paths) {
+        this.unique = unique;
+        this.exported = exported;
+        this.paths = paths;
+    }
+
     public ToolingReady(Vfs first, @NotNull HashMap<String, Vfs> second) {
         this(
                 first,
-                new Pair<>(
-                        new ArrayList<>(second.keySet()),
-                        second.values().stream().reduce(new Vfs(), (v, v2) -> {
-                            v.putAll(v2);
-                            return v;
-                        })
-                )
+                second.values().stream().reduce(new Vfs(), (v, v2) -> {
+                    v.putAll(v2);
+                    return v;
+                }),
+                new ArrayList<>(second.keySet())
         );
     }
 
-    public ToolingReady(Vfs first, Pair<ArrayList<String>, Vfs> second) {
-        super(first, second);
+    @Nullable
+    public Vfs getMeta() {
+        return meta;
     }
 
-    public ToolingReady(Vfs unique, ArrayList<String> paths, Vfs imported) {
-        this(unique, new Pair<>(paths, imported));
+    public ToolingReady setMeta(@NotNull Vfs meta) {
+        this.meta = meta;
+        return this;
     }
 
     public Vfs getVfs() {
-        return getFirst();
+        return unique;
     }
 
     public ArrayList<String> getPaths() {
-        return getSecond().getFirst();
+        return paths;
     }
 
     public Vfs getExported() {
-        return getSecond().getSecond();
+        return exported;
     }
 
     public boolean hasExports() {
@@ -71,7 +82,7 @@ public final class ToolingReady extends Pair<Vfs, Pair<ArrayList<String>, Vfs>> 
                 LinkedHashMap::new
         )));
 
-        return new ToolingReady(unique, paths, imported);
+        return new ToolingReady(unique, imported, paths);
     }
 
     @NotNull

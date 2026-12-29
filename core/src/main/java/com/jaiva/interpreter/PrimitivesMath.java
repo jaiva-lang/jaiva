@@ -15,6 +15,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -225,6 +226,13 @@ final class PrimitivesMath {
                     if (obj != null) return obj;
                 }
             }
+
+        // cuz this accpts any type
+        if (op.equals("><")) {
+            int out = ThreadLocalRandom.current().nextInt(1, 3);
+            if (out == 1) return lhs;
+            else return rhs;
+        }
 
         String I = Integer.class.getSimpleName().charAt(0) + "";
         String S = String.class.getSimpleName().charAt(0) + "";

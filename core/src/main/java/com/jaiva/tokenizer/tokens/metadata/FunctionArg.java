@@ -83,7 +83,7 @@ public sealed class FunctionArg
 
     @Override
     public String toString() {
-        String name = getName();
+        String name = (isFunctional() ? "F~" : "") + getName();
         if (varArgs) return "<-" + name + "?";
         return name + (isOptional() ? "?" : "");
     }

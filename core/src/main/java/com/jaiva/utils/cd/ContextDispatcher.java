@@ -117,7 +117,7 @@ public class ContextDispatcher {
             return;
         }
         if (
-                line.startsWith("F~>") &&
+                line.startsWith("F~~") &&
                         !line.contains(" ") &&
                         Character.isAlphabetic(line.charAt(line.length() - 1))
         ) {

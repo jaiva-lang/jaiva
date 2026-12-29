@@ -165,6 +165,11 @@ public final class SyntheticFuncArg extends FunctionArg {
         return j;
     }
 
+    @Override
+    public String toString() {
+        return "F~" + funcCall.getOriginalCall();
+    }
+
     public TFuncCall getFuncCall() {
         return funcCall;
     }

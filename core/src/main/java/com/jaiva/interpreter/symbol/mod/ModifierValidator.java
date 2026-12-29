@@ -5,6 +5,7 @@ import com.jaiva.errors.interp.NoWarningsException;
 import com.jaiva.errors.interp.SymbolModifiersException;
 import com.jaiva.interpreter.scope.Scope;
 import com.jaiva.interpreter.runtime.IConfig;
+import com.jaiva.tokenizer.tokens.THasModifiers;
 import com.jaiva.tokenizer.tokens.TSymbol;
 import org.jetbrains.annotations.NotNull;
 
@@ -13,6 +14,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 public final class ModifierValidator {
+    public static boolean tokenHasMod(THasModifiers token, @NotNull SymbolModifier modifier) {
+        return modifier.getAllAliases().stream().anyMatch(
+                s -> token.getModifiers().contains(s)
+        );
+    }
     public static void validateModifiers(IConfig<Object> config, Scope sc, int lineNumber, @NotNull TSymbol symbol)
             throws SymbolModifiersException, NoWarningsException {
         ArrayList<String> mods = symbol.getModifiers();

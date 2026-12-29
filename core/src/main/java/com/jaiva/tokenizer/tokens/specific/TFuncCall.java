@@ -143,4 +143,8 @@ public sealed class TFuncCall
     public ArrayList<Object> getArgs() {
         return args;
     }
+
+    public String getOriginalCall() {
+        return originalCall;
+    }
 }

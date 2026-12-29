@@ -167,7 +167,7 @@ kwenza [frozen] *a_filter(arr, F~predicate(element#, i#, arr#)) ->
     maak empty <-|!
     colonize (i <- 0 <| i < arr~ <| +) ->
         maak element <- arr[i]!
-        sif (F~>predicate;) ?> empty <- arrLit(empty:::, element)!
+        sif (F~~predicate;) ?> empty <- arrLit(empty:::, element)!
     <~
     khutla empty!
 <~
@@ -290,7 +290,7 @@ kwenza [frozen] *a_reduce(arr, F~reducer(accumulator#, element#), initial?) ->
             accumulator <- element!
             nevermind!
         <~ mara ->
-            accumulator <- F~>reducer!
+            accumulator <- F~~reducer!
         <~
     <~
     khutla accumulator!
@@ -315,7 +315,7 @@ kwenza [frozen] *a_map(arr, F~mapperFunction(el#, i#, arr#)) ->
     maak new <-|!
     colonize (i <- 0 <| i < arr~ <| +) ->
         maak el <- arr[i]!
-        new <- arrLit(new:::, F~>mapperFunction)!
+        new <- arrLit(new:::, F~~mapperFunction)!
     <~
     khutla new!
 <~
@@ -383,7 +383,7 @@ kwenza [frozen] *a_forEach(arr, F~function(el#, i#, arr#)) ->
     sif (typeOf(function) != "function") ?> cima <== "a_forEach()'s second argument must be a function"!
     colonize (i <- 0 <| i < arr~ <| +) ->
         maak el <- arr[i]!
-        F~>function!
+        F~~function!
     <~
     @ No khutla, implicit returns idk anyways.
 <~
@@ -448,7 +448,7 @@ kwenza [frozen] *a_findFirst(arr, F~predicate(element#, i#, arr#)) ->
     sif (typeOf(predicate) != "function") ?>  cima <== "a_findFirst()'s second argument must be a function"!
     colonize (i <- 0 <| i < arr~ <| +) ->
         maak element <- arr[i]!
-        sif (F~>predicate;) ?> khutla element!
+        sif (F~~predicate;) ?> khutla element!
     <~
 <~
 
@@ -471,7 +471,7 @@ kwenza [frozen] *a_findLast(arr, F~predicate(element#, i#, arr#)) ->
     sif (typeOf(predicate) != "function") ?>  cima <== "a_findLast()'s second argument must be a function"!
     colonize (i <- arr~ - 1 <| i >= 0 <| -) ->
         maak element <- arr[i]!
-        sif (F~>predicate;) ?> khutla element!
+        sif (F~~predicate;) ?> khutla element!
     <~
 <~
 
@@ -496,7 +496,7 @@ kwenza [frozen] *a_find(arr, F~predicate(element#, i#, arr#)) ->
     maak collect <-|!
     colonize (i <- 0 <| i < arr~ <| +) ->
         maak element <- arr[i]!
-        sif (F~>predicate;) ?> collect <- arrLit(collect:::, element)!
+        sif (F~~predicate;) ?> collect <- arrLit(collect:::, element)!
     <~
     khutla collect!
 <~

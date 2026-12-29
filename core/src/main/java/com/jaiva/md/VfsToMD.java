@@ -112,11 +112,11 @@ public final class VfsToMD {
            pathOpt = BaseLibrary.getFromAnnotation(props.libClass().getClass(), BaseLibrary.Metadata.PATH);
            descriptionOpt = BaseLibrary.getFromAnnotation(props.libClass().getClass(), BaseLibrary.Metadata.DESCRIPTION);
         } else {
-            pathOpt = BaseLibrary.getFromSymbol(props.toolingReady().getVfs(), BaseLibrary.Metadata.PATH);
-            descriptionOpt = BaseLibrary.getFromSymbol(props.toolingReady().getVfs(), BaseLibrary.Metadata.DESCRIPTION);
+            pathOpt = BaseLibrary.getFromSymbol(props.toolingReady().getMeta(), BaseLibrary.Metadata.PATH);
+            descriptionOpt = BaseLibrary.getFromSymbol(props.toolingReady().getMeta(), BaseLibrary.Metadata.DESCRIPTION);
             // further remove them from the vfs.
-            props.toolingReady().getVfs().remove("description");
-            props.toolingReady().getVfs().remove("path");
+//            props.toolingReady().getVfs().remove("description");
+//            props.toolingReady().getVfs().remove("path");
         }
 
         path = pathOpt.map(string -> string + (props.isLib() ? " (Library)" : " (File)")).orElse("(Unknown Library, no path specified.)");

@@ -260,6 +260,7 @@ khuluma(func())! @ Prints idk, as the parameter t did not get a value.
 | bitshift right                                     | `>>`     |
 | hexshift left                                      | `<x`     |
 | hexshift right                                     | `>x`     |
+| gamble (picks either left or right, 50/50)         | `><`     |
 | String/Array containment check/[idk](#idk) check   | `?`      |
 
 > [!NOTE]
@@ -270,6 +271,12 @@ khuluma(func())! @ Prints idk, as the parameter t did not get a value.
 
 > [!NOTE]
 > Similarly. Jaiva uses `^` for exponentiation. and `#` for XOR
+
+> [!NOTE]
+> For the gamble operator, the actual chance of certain expressions depends on
+> whether you brace them up or not. e.g. `a >< b >< c` gets parsed as `(a >< b) >< c`
+> Where, a and b have a 25% chance and c has a 50% chance. It's not uniform and doesnt
+> try to be.
 
 ### Special Operators
 
@@ -768,7 +775,7 @@ kwenza func(F~higher) ->
 You can instead, make a synthetic args, where:
 - You pass the shape of the function call right at the parameter definition
 - Any variable or function references (length + spreading allowed) will be automatically made for you
-- you call it via `F~>paramName` syntax, where it can be anywhere like a normal function call.
+- you call it via `F~~paramName` syntax, where it can be anywhere like a normal function call.
 
 
 ```jiv
@@ -781,7 +788,7 @@ kwenza func(F~higher(a, b, c)) ->
     @ The function can still be called normally if you like
     higher(a, b, c)!
     
-    khutla F~>higher! @ Calls how the signature looks
+    khutla F~~higher! @ Calls how the signature looks
 <~
 ```
 
@@ -798,13 +805,13 @@ kwenza func(F~param(a, b(), c~, c)) ->
     a <- 19!
     b <- f~() : "D"!
     c <- arrLit(1, 2, 3)!
-    khuluma(F~>param)!
+    khuluma(F~~param)!
 
     a <- c!
     b <- f~() : >-"what the fuck %<a>%"!
-    c <- F~>param!
+    c <- F~~param!
 
-    khuluma(F~>param)!
+    khuluma(F~~param)!
 <~
 
 func(f~(a, b, c, d) : >-"lol weird ass '%<a>%' '%<b>%' '%<c>%' '%<d>%'")!
@@ -819,7 +826,7 @@ lol weird ass '[1, 2, 3]' 'what the fuck [1, 2, 3]' '67' 'lol weird ass '[1, 2, 
 
 > [!NOTE]
 > I highly recommend against it (confusion), but if you do end up nesting synthetic params, you can
-> call the shadowed parameter via `F~>\shadowed`. See [Shadowing](#shadowing)
+> call the shadowed parameter via `F~~\shadowed`. See [Shadowing](#shadowing)
 
 If you don't want the interpreter to create the variables for you, you can append a `#` at the end of the parameter
 it shouldn't autocreate.
@@ -831,13 +838,13 @@ kwenza func(F~param(a#, b()#, c~#, c#)) ->
     maak [alt] a <- 19!
     maak b <- f~() : "D"!
     maak [alt] c <- arrLit(1, 2, 3)!
-    khuluma(F~>param)!
+    khuluma(F~~param)!
 
     a <- c!
     b <- f~() : >-"what the fuck %<a>%"!
-    c <- F~>param!
+    c <- F~~param!
 
-    khuluma(F~>param)!
+    khuluma(F~~param)!
 <~
 
 func(f~(a, b, c, d) : >-"lol weird ass '%<a>%' '%<b>%' '%<c>%' '%<d>%'")!
@@ -854,7 +861,7 @@ kwenza [frozen] *a_filter(arr, F~predicate(element#, i#, arr#)) ->
     maak empty <-|!
     colonize (i <- 0 <| i < arr~ <| +) ->
         maak element <- arr[i]!
-        sif (F~>predicate;) ?> empty <- arrLit(empty:::, element)!
+        sif (F~~predicate;) ?> empty <- arrLit(empty:::, element)!
     <~
     khutla empty!
 <~
@@ -2245,6 +2252,7 @@ Just a nice list since if you havent noticed, i looove arrows
 | `<<`   | left shift                         | [Operators](#operators)                       |
 | `>x`   | right (hex) shift                  | [Operators](#operators)                       |
 | `<x`   | left (hex) shit                    | [Operators](#operators)                       |
+| `><`    | gamble | [Operators](#operators) |
 | `<-`   | Assignment                         | [Assignment Operators](#assignment-operators) |
 | `<-\|` | Array Variable Assignment          | [Assignment Operators](#assignment-operators) |
 | `<==`  | Error Output Assignment            | [Assignment Operators](#assignment-operators) |
@@ -2259,6 +2267,5 @@ Just a nice list since if you havent noticed, i looove arrows
 | `%<`   | Snippet String Expression Start    | [Snippet Strings](#snippet-strings)           |
 | `>%`   | Snippet String Expression End      | [Snippet Strings](#snippet-strings)           |
 | `<=>`  | Symbol Swapping                    | [Symbol Swapping](#swapping)                  | 
-| `F~>` | Synthetic Function Argument Call | [Synthetic Arguments](#synthetic-arguments) |
 
 damn you made it to the end?

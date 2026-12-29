@@ -5,19 +5,20 @@ import com.jaiva.interpreter.libs.BaseLibrary;
 import com.jaiva.interpreter.libs.LibrarySymbol;
 import com.jaiva.interpreter.runtime.IConfig;
 import com.jaiva.interpreter.symbol.fn.BaseFunction;
+import com.jaiva.interpreter.symbol.fn.DefinedFunction;
+import com.jaiva.interpreter.symbol.mod.DefaultModifiers;
+import com.jaiva.interpreter.symbol.mod.ModifierValidator;
 import com.jaiva.interpreter.symbol.var.BaseVariable;
 import com.jaiva.interpreter.symbol.Symbol;
+import com.jaiva.tokenizer.tokens.THasModifiers;
 import com.jaiva.tokenizer.tokens.TSymbol;
 import com.jaiva.tokenizer.tokens.Token;
 import com.jaiva.tokenizer.tokens.specific.*;
-import io.github.yetnt.utils.tuple.Pair;
-import io.github.yetnt.utils.tuple.SamePair;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 
 /**
@@ -139,18 +140,35 @@ public final class Vfs extends LinkedHashMap<String, MapValue> {
     @NotNull
     public static ToolingReady fromFile(@NotNull ArrayList<Token<?>> tokens) throws Exception {
         Vfs vfs = new Vfs();
+        Vfs meta = new Vfs();
         HashMap<String, Vfs> exportedMap = new HashMap<>();
         for (Token<?> token : tokens) {
             if (token.value() instanceof TSymbol || token.value() instanceof TImport) {
                 TokenDefault<?> t = token.value();
-                if (t.isExportSymbol()) {
+                if (t.isExportSymbol() || (t instanceof THasModifiers th && th.getModifiers().contains("meta"))) {
                     switch (t) {
                         case TFunction func -> {
                             String name = func.getName().substring(2);
-                            vfs.put(name, BaseFunction.createFunction(name, func));
+                            DefinedFunction function = BaseFunction.createFunction(name, func);
+                            if (
+                                    ModifierValidator.tokenHasMod(
+                                            func,
+                                            DefaultModifiers.META.getInstance()
+                                    )
+                            ) meta.put(name, function);
+                            else vfs.put(name, function);
                         }
-                        case TUnknownScalar<?, ?> scalar ->
-                                vfs.put(scalar.getName(), new BaseVariable(scalar.getName(), scalar, scalar.getValue()));
+                        case TUnknownScalar<?, ?> scalar -> {
+
+                            BaseVariable sym = new BaseVariable(scalar.getName(), scalar, scalar.getValue());
+                            if (
+                                    ModifierValidator.tokenHasMod(
+                                            scalar,
+                                            DefaultModifiers.META.getInstance()
+                                    )
+                            ) meta.put(scalar.getName(), sym);
+                            else vfs.put(scalar.getName(), sym);
+                        }
                         case TImport t2 when t2.getVisibility() == TImport.ImportVisibility.PUBLIC -> {
                             IConfig<Object> iconfig = new IConfig<>();
                             Scope scope = new Scope(iconfig);
@@ -166,12 +184,19 @@ public final class Vfs extends LinkedHashMap<String, MapValue> {
                         default -> {
                             // can only be TArrayVar now
                             TArrayVar var = (TArrayVar) t;
-                            vfs.put(t.getName(), new BaseVariable(t.getName(), t, var.getContents()));
+                            BaseVariable sym = new BaseVariable(t.getName(), t, var.getContents());
+                            if (
+                                    ModifierValidator.tokenHasMod(
+                                            var,
+                                            DefaultModifiers.META.getInstance()
+                                    )
+                            ) meta.put(t.getName(), sym);
+                            else vfs.put(t.getName(), sym);
                         }
                     }
                 }
             }
         }
-        return new ToolingReady(vfs, exportedMap);
+        return new ToolingReady(vfs, exportedMap).setMeta(meta);
     }
 }

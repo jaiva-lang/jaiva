@@ -15,6 +15,7 @@ import com.jaiva.tokenizer.tokens.specific.TokenDefault;
 import io.github.yetnt.utils.builders.SimpleJSON;
 import io.github.yetnt.utils.collection.HashMultiMap;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Constructor;
@@ -236,7 +237,8 @@ public class BaseLibrary {
         return Optional.empty();
     }
 
-    public static Optional<String> getFromSymbol(@NotNull Vfs vfs, Metadata metadata) throws LibraryMetadataException {
+    public static Optional<String> getFromSymbol(@Nullable Vfs vfs, Metadata metadata) throws LibraryMetadataException {
+        if (vfs == null) return Optional.empty();
         String str = metadata == Metadata.DESCRIPTION ? "description" : "path";
         Optional<Map.Entry<String, MapValue>> symEntry = vfs.entrySet()
                 .stream()
