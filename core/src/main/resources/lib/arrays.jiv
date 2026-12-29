@@ -24,6 +24,8 @@
         tseaf global function for importing a single symbol
         symbol modifiers
         snippet strings (replacing string concat where it can)
+    v8.0.0
+        higher order synthetic function parameters
 }
 
 @* arrays
@@ -158,13 +160,13 @@ kwenza [frozen] *a_shift(arr, n) ->
 @*          $> khuluma(a_filter(arr, isEven))! @ Returns [2, 4, 6]
 @*          $> @ Filter for elements who's index is even.
 @*          $> khuluma(a_filter(arr, f~(num, index) : index % 2 = 0)!
-kwenza [frozen] *a_filter(arr, F~predicate) ->
+kwenza [frozen] *a_filter(arr, F~predicate(element#, i#, arr#)) ->
     sif (typeOf(arr) != "array") ?> cima <== "a_filter() only works on arrays"!
     sif (typeOf(predicate) != "function") ?> cima <== "a_filter()'s second argument must be a function"!
     maak empty <-|!
     colonize (i <- 0 <| i < arr~ <| +) ->
         maak element <- arr[i]!
-        sif (predicate(element, i, arr);) ?> empty <- arrLit(empty:::, element)!
+        sif (F~>predicate;) ?> empty <- arrLit(empty:::, element)!
     <~
     khutla empty!
 <~
@@ -277,7 +279,7 @@ kwenza [frozen] *a_reverse(arr) ->
 @*          $> a_reduce(arr, sumReducer, 0)! @ Returns 10
 @*          $> a_reduce(arr)!
 @*          $> |> sumReducer! @ Returns 10
-kwenza [frozen] *a_reduce(arr, F~reducer, initial?) ->
+kwenza [frozen] *a_reduce(arr, F~reducer(accumulator#, element#), initial?) ->
     sif (typeOf(arr) != "array") ?> cima <== "a_reduce() only works on arrays"!
     sif (typeOf(reducer) != "function") ?> cima <== "a_reduce()'s second argument must be a function"!
     maak [alt] accumulator <- initial!
@@ -286,7 +288,7 @@ kwenza [frozen] *a_reduce(arr, F~reducer, initial?) ->
             accumulator <- element!
             nevermind!
         <~ mara ->
-            accumulator <- reducer(accumulator, element)!
+            accumulator <- F~>reducer!
         <~
     <~
     khutla accumulator!
@@ -305,13 +307,13 @@ kwenza [frozen] *a_reduce(arr, F~reducer, initial?) ->
 @* example  $> maak arr <-| 1, 2, 3, 4!
 @*          $> maak square <- f~(num) : num * num! @ A lambda function to square a number
 @*          $> khuluma(a_map(arr, square))! @ Returns [1, 4, 9, 16]
-kwenza [frozen] *a_map(arr, F~mapperFunction) ->
+kwenza [frozen] *a_map(arr, F~mapperFunction(el#, i#, arr#)) ->
     sif (typeOf(arr) != "array") ?> cima <== "a_map() only works on arrays"!
     sif (typeOf(mapperFunction) != "function") ?> cima <== "a_map()'s second argument must be a function"!
     maak new <-|!
     colonize (i <- 0 <| i < arr~ <| +) ->
         maak el <- arr[i]!
-        new <- arrLit(new:::, mapperFunction(el, i, arr))!
+        new <- arrLit(new:::, F~>mapperFunction)!
     <~
     khutla new!
 <~
@@ -374,12 +376,12 @@ kwenza [frozen] *a_from(input, split?) ->
 @* example  $> maak arr <-| 1, 2, 3, 4!
 @*          $> maak square <- f~(num) : khuluma(num * num)! @ A lambda function to print the square a number
 @*          $> a_forEach(arr, square)! @ Will print the squares.
-kwenza [frozen] *a_forEach(arr, F~function) ->
+kwenza [frozen] *a_forEach(arr, F~function(el#, i#, arr#)) ->
     sif (typeOf(arr) != "array") ?>  cima <== "a_forEach() only works on arrays"!
     sif (typeOf(function) != "function") ?> cima <== "a_forEach()'s second argument must be a function"!
     colonize (i <- 0 <| i < arr~ <| +) ->
         maak el <- arr[i]!
-        function(el, i, arr)!
+        F~>function!
     <~
     @ No khutla, implicit returns idk anyways.
 <~
@@ -439,12 +441,12 @@ kwenza [frozen] *a_apply(<-params) ->
 @*          $> { (At the time of writing this) the output should be
 @*          $> "yebo"
 @*          $> }
-kwenza [frozen] *a_findFirst(arr, F~predicate) ->
+kwenza [frozen] *a_findFirst(arr, F~predicate(element#, i#, arr#)) ->
     sif (typeOf(arr) != "array") ?> cima <== "a_findFirst() only works on arrays"!
     sif (typeOf(predicate) != "function") ?>  cima <== "a_findFirst()'s second argument must be a function"!
     colonize (i <- 0 <| i < arr~ <| +) ->
         maak element <- arr[i]!
-        sif (predicate(element, i, arr);) ?> khutla element!
+        sif (F~>predicate;) ?> khutla element!
     <~
 <~
 
@@ -462,12 +464,12 @@ kwenza [frozen] *a_findFirst(arr, F~predicate) ->
 @*          $> { (At the time of writing this) the output should be
 @*          $> "false"
 @*          $> }
-kwenza [frozen] *a_findLast(arr, F~predicate) ->
+kwenza [frozen] *a_findLast(arr, F~predicate(element#, i#, arr#)) ->
     sif (typeOf(arr) != "array") ?> cima <== "a_findLast() only works on arrays"!
     sif (typeOf(predicate) != "function") ?>  cima <== "a_findLast()'s second argument must be a function"!
     colonize (i <- arr~ - 1 <| i >= 0 <| -) ->
         maak element <- arr[i]!
-        sif (predicate(element, i, arr);) ?> khutla element!
+        sif (F~>predicate;) ?> khutla element!
     <~
 <~
 
@@ -486,13 +488,13 @@ kwenza [frozen] *a_findLast(arr, F~predicate) ->
 @*          $> { (At the time of writing this) the output should be
 @*          $> ["yebo", "kwenza", "colonize", "voetsek", "nevermind", "tsea", "tšea", "however", "true", "false"]
 @*          $> }
-kwenza [frozen] *a_find(arr, F~predicate) ->
+kwenza [frozen] *a_find(arr, F~predicate(element#, i#, arr#)) ->
     sif (typeOf(arr) != "array") ?> cima <== "a_find() only works on arrays"!
     sif (typeOf(predicate) != "function") ?>  cima <== "a_find()'s second argument must be a function"!
     maak collect <-|!
     colonize (i <- 0 <| i < arr~ <| +) ->
         maak element <- arr[i]!
-        sif (predicate(element, i, arr);) ?> collect <- arrLit(collect:::, element)!
+        sif (F~>predicate;) ?> collect <- arrLit(collect:::, element)!
     <~
     khutla collect!
 <~

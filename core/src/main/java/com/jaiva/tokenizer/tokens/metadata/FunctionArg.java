@@ -1,6 +1,7 @@
 package com.jaiva.tokenizer.tokens.metadata;
 
 import com.jaiva.errors.JaivaException;
+import com.jaiva.errors.tok.MalformedSyntaxException;
 import com.jaiva.lang.Chars;
 import com.jaiva.tokenizer.Tokenizer;
 import com.jaiva.tokenizer.tokens.THasModifiers;
@@ -28,6 +29,11 @@ public sealed class FunctionArg
         if (optional)
             arg = arg.substring(0, arg.length()-1);
         this.originalString = arg;
+        if (arg.contains("("))
+            throw new MalformedSyntaxException(
+                    "If you're 1. Trying a synthetic arg, don't forget F~, 2. Using ( in a modifier, dont.",
+                    lineNumber
+            );
         Pair<String,  ArrayList<String>> psi = Tokenizer.symbolModifiers(arg, lineNumber);
         String first = psi.getFirst();
         if (first.startsWith("F~")) {

@@ -9,6 +9,7 @@ import com.jaiva.tokenizer.tokens.specific.TFuncCall;
 import com.jaiva.tokenizer.tokens.specific.TUnknownScalar;
 import com.jaiva.tokenizer.tokens.specific.TVarRef;
 import com.jaiva.utils.Find;
+import com.jaiva.utils.generic.BracePairs;
 import io.github.yetnt.utils.builders.SimpleJSON;
 import io.github.yetnt.utils.tuple.Pair;
 import io.github.yetnt.utils.tuple.SamePair;
@@ -21,7 +22,7 @@ public final class SyntheticFuncArg extends FunctionArg {
 
     private final TFuncCall funcCall;
     private final int lineNumber;
-    private LinkedHashSet<TUnknownScalar<?, ?>> symbols = new LinkedHashSet<>();
+    private ArrayList<TUnknownScalar<?, ?>> symbols = new ArrayList<>();
 
     public SyntheticFuncArg(String str, int lineNumber) throws JaivaException {
         super();
@@ -48,14 +49,39 @@ public final class SyntheticFuncArg extends FunctionArg {
         }
 
         SamePair<Integer> pairs = Find.lastOutermostBracePair(str);
-        if (pairs == null)
+        SamePair<Integer> last = Find.lastOutermostBracePair(
+                Find.bracePairs(actual, new SamePair<>("(", ")"))
+        );
+        if (pairs == null || last == null)
             throw new MalformedSyntaxException(
                     "So your synthetic function argument has no () braces..?",
                     lineNumber
             );
 
+
+        StringBuilder finalStr = new StringBuilder();
+        String nme = actual.substring(0, last.getFirst());
+        finalStr.append(nme).append("(");
+        String args = actual.substring(last.getFirst()+1, last.getSecond());
+        ArrayList<Boolean> ignore = new ArrayList<>();
+
+        ArrayList<String> s2 = Find.split(args, ',');
+
+        for (int i = 0; i < s2.size(); i++) {
+            String s = s2.get(i);
+            ignore.add(s.endsWith("#"));
+            if (s.endsWith("#")) {
+                s = s.substring(0, s.length() - 1);
+            }
+            finalStr.append(s);
+            if (i != s2.size() - 1)
+                finalStr.append(", ");
+            else
+                finalStr.append(")");
+        }
+
         Object obj = Token.processContext(
-                actual,
+                finalStr.toString(),
                 lineNumber,
                 new TConfig("")
         );
@@ -67,7 +93,9 @@ public final class SyntheticFuncArg extends FunctionArg {
                         lineNumber
                 );
 
-            for (Object obj2 : tFuncCall.getArgs()) {
+            ArrayList<Object> tFuncCallArgs = tFuncCall.getArgs();
+            for (int i = 0; i < tFuncCallArgs.size(); i++) {
+                Object obj2 = tFuncCallArgs.get(i);
                 if (obj2 instanceof Token<?>)
                     obj2 = ((Token<?>) obj2).value();
                 if (obj2 instanceof TFuncCall tFuncCallArg) {
@@ -76,7 +104,10 @@ public final class SyntheticFuncArg extends FunctionArg {
                                 "... Not supporting nested calls in synthetic args yet.",
                                 lineNumber
                         );
-                    if (symbols.stream().noneMatch(s -> s.getName().equals(name2)))
+                    if (
+                            symbols.stream().noneMatch(s -> s.getName().equals(name2))
+                                    && !ignore.get(i)
+                    )
                         symbols.add(makeFrom(name2));
                 } else if (obj2 instanceof TVarRef tVarRef) {
                     if (!(tVarRef.getVarName() instanceof String name2))
@@ -84,7 +115,10 @@ public final class SyntheticFuncArg extends FunctionArg {
                                 "... Not supporting nested calls in synthetic args yet.",
                                 lineNumber
                         );
-                    if (symbols.stream().noneMatch(s -> s.getName().equals(name2)))
+                    if (
+                            symbols.stream().noneMatch(s -> s.getName().equals(name2))
+                                    && !ignore.get(i)
+                    )
                         symbols.add(makeFrom(name2));
                 } else {
                     throw new MalformedSyntaxException(
@@ -135,7 +169,7 @@ public final class SyntheticFuncArg extends FunctionArg {
         return funcCall;
     }
 
-    public LinkedHashSet<TUnknownScalar<?, ?>> getSymbols() {
+    public ArrayList<TUnknownScalar<?, ?>> getSymbols() {
         return symbols;
     }
 }

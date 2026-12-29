@@ -116,7 +116,11 @@ public class ContextDispatcher {
             bits = 0b10001;
             return;
         }
-        if (line.startsWith("F~>")) {
+        if (
+                line.startsWith("F~>") &&
+                        !line.contains(" ") &&
+                        Character.isAlphabetic(line.charAt(line.length() - 1))
+        ) {
             bits = 0b10110;
             return;
         }

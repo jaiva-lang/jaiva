@@ -5,7 +5,6 @@ import com.jaiva.lang.Chars;
 import com.jaiva.tokenizer.tokens.TParamsExtendable;
 import com.jaiva.tokenizer.tokens.TReference;
 import com.jaiva.tokenizer.tokens.Token;
-import com.jaiva.utils.Find;
 import io.github.yetnt.utils.tuple.Pair;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -28,7 +27,7 @@ public sealed class TFuncCall
      * retrns a function, or another function that returns a function or any other
      * case like that.
      */
-    private final Object functionName;
+    protected Object functionName;
     /**
      * The arguments of the function call.
      * <p>
@@ -45,7 +44,7 @@ public sealed class TFuncCall
      */
     private boolean spreadArr;
     private String originalCall;
-    private final int lineageIndexAmount;
+    protected int lineageIndexAmount;
 
     /**
      * Constructor for TFuncCall
@@ -59,7 +58,7 @@ public sealed class TFuncCall
         super("TFuncCall", ln);
 
         if (name instanceof String n && n.startsWith(String.valueOf(Chars.SYMBOL_LINEAGE))) {
-            Pair<String, Integer> name2 = Find.countAndTruncateStart(n, String.valueOf(Chars.SYMBOL_LINEAGE));
+            Pair<String, Integer> name2 = TReference.getNameFromSymbolLineage(n, ln);
             this.lineageIndexAmount = name2.getSecond();
             this.functionName = name2.getFirst();
         } else {

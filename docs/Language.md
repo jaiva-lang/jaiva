@@ -785,6 +785,8 @@ kwenza func(F~higher(a, b, c)) ->
 <~
 ```
 
+The variables that are created will always have the `alt` modifier. See [Modifiers](#modifiers)
+
 Only caveats are currently:
 - It has to be a normal function call (the parameter), it cannot have a length or spread (it can be [Optional](#optional-arguments))
 - The parameters have to be bare references which can be, a function call, or just a reference, with [Spreading](#spread-operator) or length operator. (No expressions or compounded calls like [Chaining](#chaining))
@@ -814,6 +816,50 @@ Outputs:
 lol weird ass '19' 'D' '3' '[1, 2, 3]'
 lol weird ass '[1, 2, 3]' 'what the fuck [1, 2, 3]' '67' 'lol weird ass '[1, 2, 3]' 'what the fuck [1, 2, 3]' '3' '[1, 2, 3]''
 ```
+
+> [!NOTE]
+> I highly recommend against it (confusion), but if you do end up nesting synthetic params, you can
+> call the shadowed parameter via `F~>\shadowed`. See [Shadowing](#shadowing)
+
+If you don't want the interpreter to create the variables for you, you can append a `#` at the end of the parameter
+it shouldn't autocreate.
+
+
+```jiv
+kwenza func(F~param(a#, b()#, c~#, c#)) ->
+    @ Due to the hashtags, we need to create the references.
+    maak [alt] a <- 19!
+    maak b <- f~() : "D"!
+    maak [alt] c <- arrLit(1, 2, 3)!
+    khuluma(F~>param)!
+
+    a <- c!
+    b <- f~() : >-"what the fuck %<a>%"!
+    c <- F~>param!
+
+    khuluma(F~>param)!
+<~
+
+func(f~(a, b, c, d) : >-"lol weird ass '%<a>%' '%<b>%' '%<c>%' '%<d>%'")!
+```
+
+This is useful when you need to input into constructs that create variables itself.
+
+Take the source code for [](libs/arrays.md#a_filter)
+
+```jiv
+kwenza [frozen] *a_filter(arr, F~predicate(element#, i#, arr#)) ->
+    sif (typeOf(arr) != "array") ?> cima <== "a_filter() only works on arrays"!
+    sif (typeOf(predicate) != "function") ?> cima <== "a_filter()'s second argument must be a function"!
+    maak empty <-|!
+    colonize (i <- 0 <| i < arr~ <| +) ->
+        maak element <- arr[i]!
+        sif (F~>predicate;) ?> empty <- arrLit(empty:::, element)!
+    <~
+    khutla empty!
+<~
+```
+
 
 #### Optional Arguments
 
@@ -1984,6 +2030,15 @@ zama zama ->
 
 ```
 
+You append as many `\` as much as you want to go up. However if it's too far up you can
+instead use the explicit syntax.
+
+```jiv
+@ You can say
+\\\\\\\\x!
+@ or rather
+\8\x!
+```
 
 # Tsea (import) and exporting files
 
@@ -2204,5 +2259,6 @@ Just a nice list since if you havent noticed, i looove arrows
 | `%<`   | Snippet String Expression Start    | [Snippet Strings](#snippet-strings)           |
 | `>%`   | Snippet String Expression End      | [Snippet Strings](#snippet-strings)           |
 | `<=>`  | Symbol Swapping                    | [Symbol Swapping](#swapping)                  | 
+| `F~>` | Synthetic Function Argument Call | [Synthetic Arguments](#synthetic-arguments) |
 
 damn you made it to the end?

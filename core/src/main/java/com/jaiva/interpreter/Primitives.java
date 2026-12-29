@@ -316,6 +316,7 @@ public final class Primitives {
                 // look at the scopes to find the function this probably is defined in.
                 String name = syntheticArgCall.getFunctionName();
                 TFuncCall funcCall = null;
+                int lineage = syntheticArgCall.getLineageIndexAmount();
                 Scope scope1 = scope;
 
                 while (!scope1.isGlobalScope()) {
@@ -326,9 +327,13 @@ public final class Primitives {
                                         s instanceof SyntheticFuncArg syn && syn.getName().equals(name)
                         ).findFirst();
                         if (first.isPresent()) {
-                            SyntheticFuncArg arg = (SyntheticFuncArg) first.get();
-                            funcCall = arg.getFuncCall();
-                            break;
+                            if (lineage != 0) {
+                                lineage = lineage - 1;
+                            } else {
+                                SyntheticFuncArg arg = (SyntheticFuncArg) first.get();
+                                funcCall = arg.getFuncCall();
+                                break;
+                            }
                         }
                     }
                     scope1 = scope1.getParent();
@@ -398,9 +403,9 @@ public final class Primitives {
                                     "You are trying to use the variable " + bn.name + " as a function.",
                                     tFuncCall.getLineNumber());
                     } else
-                    throw new WtfAreYouDoingException(scope,
-                            "You are trying to use the variable " + bn.name + " as a function.",
-                            tFuncCall.getLineNumber());
+                        throw new WtfAreYouDoingException(scope,
+                                "You are trying to use the variable " + bn.name + " as a function.",
+                                tFuncCall.getLineNumber());
                 }
 
                 function = function != null ? function : (BaseFunction) v.getValue();

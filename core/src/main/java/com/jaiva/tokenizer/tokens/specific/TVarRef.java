@@ -55,7 +55,7 @@ public final class TVarRef extends TokenDefault<TVarRef> implements TReference {
             if (n.endsWith(Chars.SPREAD))
                 n = n.substring(0, n.length() - Chars.SPREAD.length());
             if (n.startsWith(String.valueOf(Chars.SYMBOL_LINEAGE))) {
-                Pair<String, Integer> nam = Find.countAndTruncateStart(n, String.valueOf(Chars.SYMBOL_LINEAGE));
+                Pair<String, Integer> nam = TReference.getNameFromSymbolLineage(n, ln);
                 lineageIndexAmount1 = nam.getSecond();
                 n = nam.getFirst();
             }
