@@ -268,7 +268,7 @@ final class PrimitivesMath {
         ArrayList<String> AA = new ArrayList<>(List.of("&&", "=", "!="));
         ArrayList<String> SS = new ArrayList<>(Arrays.asList("+", "-", "=", "!=", "/", "?"));
         ArrayList<String> idk = new ArrayList<>(Arrays.asList("+", "=", "!="));
-        ArrayList<String> FF = new ArrayList<>(List.of("||", "&&"));
+        ArrayList<String> FF = new ArrayList<>(List.of("||", "&&", "="));
 
         if (op.equals("+")) {
             if (lhs instanceof String l) {
@@ -290,7 +290,7 @@ final class PrimitivesMath {
                     return op.equals("||") || op.equals("&&") ?
                             new LinkedFunction("f", (BaseFunction)lhs, (BaseFunction) rhs,
                                     op.equals("||") ? LinkedFunction.LinkedFuncType.OR : LinkedFunction.LinkedFuncType.AND
-                                    ) : null;
+                                    ) : op.equals("=") ? lhs.equals(rhs) : null;
                 }
                 case "AI" -> {
                     if (!ArrI.contains(op))
