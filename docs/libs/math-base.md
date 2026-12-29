@@ -1,8 +1,7 @@
 # math/base (Library)
 
 _Contains the math functions like sqrt or ceil which don't really have their own home unique to them..._
-## Exports
-This library exports the following libraries: 
+
 ## Table of Contents
 | Alias | Link |
 | --- | --- |

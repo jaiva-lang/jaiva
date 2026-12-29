@@ -199,7 +199,7 @@ public final class Chars {
          * Only difference being that {@code !} is not a valid operator, while every
          * other case is.
          */
-        public static final List<String> Comparison = Arrays.asList("=", "!=", ">=", "<=", "<", ">", "!", "?");
+        public static final List<String> Comparison = Arrays.asList("=", "!=", ">=", "<=", "<", ">", "><", "!", "?");
 
         /**
          * Logical operators

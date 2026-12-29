@@ -1,8 +1,7 @@
 # types/numbers (Library)
 
 _More complicated converters_
-## Exports
-This library exports the following libraries: 
+
 ## Table of Contents
 | Alias | Link |
 | --- | --- |

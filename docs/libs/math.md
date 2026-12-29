@@ -2,7 +2,7 @@
 
 _All the math stuff, not really sure what else to tell you._
 ## Exports
-This library exports the following libraries: 
+This exports the following libraries: 
 - math/base
 - math/const
 - math/trig

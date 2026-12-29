@@ -1,8 +1,7 @@
 # file/bytes/const (Library)
 
 _constants to input into the reader and writer_
-## Exports
-This library exports the following libraries: 
+
 ## Table of Contents
 | Alias | Link |
 | --- | --- |

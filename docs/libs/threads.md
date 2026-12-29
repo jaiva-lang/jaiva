@@ -1,8 +1,7 @@
 # threads (Library)
 
 _Enables threading via function scopes executing on their own thread. Don't ask me about 2 threads mutating the same variable... That's ur problem bro._
-## Exports
-This library exports the following libraries: 
+
 ## Table of Contents
 | Alias | Link |
 | --- | --- |
@@ -19,7 +18,7 @@ _**Executes the given function in it's own separate thread. If the function augh
 #### Definition
 
 ```jaiva
-F~thread(F~threaded, F~cleanup?)
+F~thread(threaded, cleanup?)
 ```
 
 - **_threaded_**  **`<-`** _**F~any**_

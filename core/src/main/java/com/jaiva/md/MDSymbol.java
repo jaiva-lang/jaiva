@@ -13,8 +13,11 @@ import com.jaiva.tokenizer.tokens.specific.TNumberVar;
 import com.jaiva.tokenizer.tokens.specific.TStringVar;
 import io.github.yetnt.utils.builders.MarkDownLiteral;
 import io.github.yetnt.utils.tuple.SamePair;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class MDSymbol {
@@ -39,6 +42,8 @@ public class MDSymbol {
         }
     }
 
+    @NotNull
+    @Contract("_ -> new")
     public static GetMarkdown get(Object sym) {
         ArrayList<String> lines = new ArrayList<>();
         ArrayList<String> aliasList = new ArrayList<>();
@@ -232,12 +237,20 @@ public class MDSymbol {
         // write depends
         if (!doc.getDependencies().isEmpty()) {
             lines.add("");
+            lines.add("> [!"+ MarkDownLiteral.GithubBlockQuote.WARNING.getText() +"]");
+            ArrayList<String> str = new ArrayList<>();
+            str.add("This symbol depends on the following being in the current scope: ");
+            doc.getDependencies().forEach(dep -> {
+                String stp = "\tFrom `" +
+                        (dep.path().equals("SELF") ? "THIS" : dep.path()) +
+                        "`: " +
+                        new MarkDownLiteral(Arrays.stream(dep.syms()).reduce("", (a, b) -> a + ", " + b)).bold().italics();
+                str.add(stp);
+            });
+            str.add("Failure to import the listed symbols may result in this not working!");
             lines.addAll(
-                    MarkDownLiteral.GithubBlockQuote(
-                            MarkDownLiteral.GithubBlockQuote.WARNING,
-                            "This symbol depends on the following symbols: " +
-                                    new MarkDownLiteral(String.join(", ", doc.getDependencies())).bold()
-                            + ". If not imported this call may fail!!"
+                    MarkDownLiteral.asBlockQuote(
+                            str
                     )
             );
         }

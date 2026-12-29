@@ -26,6 +26,7 @@
         snippet strings (replacing string concat where it can)
     v8.0.0
         higher order synthetic function parameters
+        dependency JDoc tag format
 }
 
 @* arrays
@@ -64,7 +65,7 @@ kwenza [frozen] *a_remove(arr, n) ->
 @*          $> Throws if the argument is not an array.
 @* deps     $> SELF a_remove
 @* returns  $> A new array without the last element of the original array.
-@* since     $> 1.0.0-beta.3
+@* since    $> 1.0.0-beta.3
 @* example  $> maak arr <-| 1, 2, 3, 4, 5!
 @*          $> khuluma(a_pop(arr))! @ Returns [1, 2, 3, 4]
 kwenza [frozen] *a_pop(array) ->
@@ -76,7 +77,7 @@ kwenza [frozen] *a_pop(array) ->
 @* p        $> arr <- [] The original array
 @* p        $> element <- any Element to add
 @* returns  $> A new array with the element appended at the end of the array.
-@* since     $> 1.0.0-beta.3
+@* since    $> 1.0.0-beta.3
 @* devn     $> Throws if the first argument is not an array.
 @* example  $> maak arr <-| 1, 2, 3!
 @*          $> khuluma(a_push(arr, 4))! @ Returns [1, 2, 3, 4]
@@ -91,7 +92,7 @@ kwenza [frozen] *a_push(arr, element) ->
 @* p        $> params <- idk A variable number of arguments where the first argument is the original array
 @*          $> and the rest are the elements to add
 @* returns  $> A new array with the elements appended at the end of the array.
-@* since     $> 5.0.0
+@* since    $> 5.0.0
 @* devn     $> Throws if the first argument is not an array.
 @* example  $> maak arr <-| 1, 2, 3!
 @*          $> khuluma(a_pushAll(arr, 4, 5, 6))! @ Returns [1, 2, 3, 4, 5, 6]
@@ -185,6 +186,7 @@ kwenza [frozen] *a_replace(arr, i, el?) ->
     if (typeOf(i) != "number" || i < 0 || i >= arr~) ->
         @ I mean the entirety of str var could go into the snippet
         @ but its FAR too long.
+        @ |\\[0-9]*\\|\\*(?=([a-zA-Z_][a-zA-Z0-9_]))
         maak str <- (typeOf(i) = "number" => ( i >= arr~ => "i >= arr~" however "i < 0" ) however "i != number")!
         cima <== >-"a_replace()'s second argument must be a valid index %<str>%"!
     <~

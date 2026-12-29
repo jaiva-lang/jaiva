@@ -1,8 +1,7 @@
 # net/interf/query (Library)
 
 _instead of querying data yourself you can use these helper functions lol_
-## Exports
-This library exports the following libraries: 
+
 ## Table of Contents
 | Alias | Link |
 | --- | --- |

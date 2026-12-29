@@ -1,8 +1,7 @@
 # time/api (Library)
 
 _The time api where the relevant things such as parsing dates are._
-## Exports
-This library exports the following libraries: 
+
 ## Table of Contents
 | Alias | Link |
 | --- | --- |

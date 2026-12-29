@@ -2,7 +2,7 @@
 
 _The file text api for actually creating files and stuff yknow_
 ## Exports
-This library exports the following libraries: 
+This exports the following libraries: 
 - file/text/query
 
 Exported Symbols Include: `f_nameOf`, `f_dirOf`, `f_contentOf`, `f_permsOf`

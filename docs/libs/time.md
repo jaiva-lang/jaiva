@@ -2,7 +2,7 @@
 
 _Contains every single function and variable related to working with time that's available_
 ## Exports
-This library exports the following libraries: 
+This exports the following libraries: 
 - time/api
 - time/zone
 

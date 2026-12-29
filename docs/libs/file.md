@@ -2,7 +2,7 @@
 
 _All the file related stuff, sorta all not sure if i did all while writing this annotation lololol_
 ## Exports
-This library exports the following libraries: 
+This exports the following libraries: 
 - file/bytes
 - file/text
 

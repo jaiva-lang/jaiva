@@ -1,8 +1,7 @@
 # time/zone (Library)
 
 _Contains all the timezone constants as variables._
-## Exports
-This library exports the following libraries: 
+
 ## Table of Contents
 | Alias | Link |
 | --- | --- |
@@ -632,7 +631,7 @@ Since Version: _5.0.0_
 #### Example: 
 
 ```jaiva
-tsea "jaiva/timezone"!
+tsea "jaiva/time/zone"!
 
 @ Get all timezone constants
 maak list <- tz_getAll()!

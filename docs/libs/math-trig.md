@@ -1,8 +1,7 @@
 # math/trig (Library)
 
 _All the (basic) math functions related to the illusive triangle (trig)_
-## Exports
-This library exports the following libraries: 
+
 ## Table of Contents
 | Alias | Link |
 | --- | --- |

@@ -1,8 +1,7 @@
 # globals (Library)
 
 _The globals, These functions and variables are available in any scope without an explicit import._
-## Exports
-This library exports the following libraries: 
+
 ## Table of Contents
 | Alias | Link |
 | --- | --- |
@@ -257,7 +256,7 @@ _**Returns:**_ **idk**
 >     "ew" to elevate all warnings. 
 >     "constant" to make all symbols given constant. and 
 >     "strict" which toggles "ew" and "constant" 
->     "nidc" disable perfect doubles converting to integers.
+>     "pd" enable perfect doubles converting to integers.
 
 
 Since Version: _4.1.1_
@@ -487,6 +486,7 @@ _**Returns:**_ **idk**
 > However when a is changed, b will stay the value you set earlier. This function fixes that where it will
 > link the exact MapValue from a into b, discarding b's old MapValue. such that editing any one of the symbols
 > via the reassignment syntax will update the linked variable. In the case that the "b" parameter does not actually exist in the symbol table, linker will try to make it, itself.
+> Also note, that you can't "unlink". Once it's done. it's done. You've paid the price.
 
 
 Since Version: _5.0.4_

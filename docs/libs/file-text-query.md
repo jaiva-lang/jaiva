@@ -1,8 +1,7 @@
 # file/text/query (Library)
 
 _Allows querying of file stuff from the structured array instead of manual indexing_
-## Exports
-This library exports the following libraries: 
+
 ## Table of Contents
 | Alias | Link |
 | --- | --- |

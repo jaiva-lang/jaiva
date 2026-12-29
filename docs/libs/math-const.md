@@ -1,8 +1,7 @@
 # math/const (Library)
 
 _The math constants that'll never change_
-## Exports
-This library exports the following libraries: 
+
 ## Table of Contents
 | Alias | Link |
 | --- | --- |

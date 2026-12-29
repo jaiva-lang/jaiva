@@ -2,7 +2,7 @@
 
 _Allows byte level reading and writing of files onto disk. This makes use of continuous functions to do so._
 ## Exports
-This library exports the following libraries: 
+This exports the following libraries: 
 - file/bytes/const
 
 Exported Symbols Include: `F_R_INTEGER`, `F_R_INT`, `F_W_INTEGER`, `F_W_INT`, `F_R_JAVA_UTF8`, `F_R_MOD_UTF8`, `F_W_JAVA_UTF8`, `F_W_MOD_UTF8`, `F_W_UTF8`, `F_W_STRING`, `F_W_UTF_8`, `F_R_DOUBLE`, `F_W_DOUBLE`, `F_R_LONG`, `F_W_LONG`, `F_R_BOOLEAN`, `F_R_BOOL`, `F_W_BOOLEAN`, `F_W_BOOL`, `F_R_BYTE`, `F_W_BYTE`, `F_R_BYTES`

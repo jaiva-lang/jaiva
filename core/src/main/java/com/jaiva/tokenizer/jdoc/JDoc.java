@@ -87,10 +87,10 @@ public final class JDoc implements ToJSONList<NewJson, JaivaException> {
         return "";
     }
 
-    public ArrayList<String> getDependencies() {
+    public ArrayList<DDepends.InputType> getDependencies() {
         for (Tag tag : tags) {
             if (tag.tagType == TagType.DEPENDS) {
-                return (ArrayList<String>) tag.attributes.get("symbols");
+                return (ArrayList<DDepends.InputType>) tag.attributes.get("dependencies");
             }
         }
         return new ArrayList<>();

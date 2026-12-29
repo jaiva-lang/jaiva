@@ -1,8 +1,7 @@
 # continuous (Library)
 
 _Contains constants for providing input into continuous functions. A continuous function, is one which closes over some form of system resources whether it be a file or some networking socket. See [Continuous Function](../Continuous-Functions.md)_
-## Exports
-This library exports the following libraries: 
+
 ## Table of Contents
 | Alias | Link |
 | --- | --- |

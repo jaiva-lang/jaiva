@@ -2,7 +2,7 @@
 
 _Networking_
 ## Exports
-This library exports the following libraries: 
+This exports the following libraries: 
 - net/const
 - net/interf
 - net/tcp

@@ -2,7 +2,7 @@
 
 _Library for working with network interfaces._
 ## Exports
-This library exports the following libraries: 
+This exports the following libraries: 
 - net/interf/query
 
 Exported Symbols Include: `net_iName`, `net_iDisplayName`, `net_iAddrIpv4List`, `net_iAddrIpv6List`, `net_iActive`, `net_iLoopback`, `net_iVirtual`, `net_iAddrMac`

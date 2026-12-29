@@ -80,6 +80,8 @@ public final class ToolingReady extends Pair<Vfs, Pair<ArrayList<String>, Vfs>> 
             return adapt((BaseLibrary) object, i, g);
         } else if (object instanceof Vfs vfs) {
             return new ToolingReady(vfs, new HashMap<>());
+        } else if (object instanceof ToolingReady tr) {
+            return tr;
         }
         throw new LoadException("Cannot adapt tooling");
     }
