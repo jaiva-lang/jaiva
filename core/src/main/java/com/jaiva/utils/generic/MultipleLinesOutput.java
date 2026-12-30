@@ -83,6 +83,8 @@ public class MultipleLinesOutput {
      */
     public int lineNumber = -1;
 
+    public String acc = "";
+
     /**
      * The constructor for the MultipleLinesOutput class. (Specifically, for blocks
      * that contain code.)

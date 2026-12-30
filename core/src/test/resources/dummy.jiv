@@ -1,20 +1,13 @@
-
-kwenza randElement(arr) ->
-    sif (arr~ < 1) ?> cima <== "come on"!
-    sif (arr~ = 1) ?> khutla arr[0]!
-
-    colonize (i <- 1 <| i < arr~ <| +) ->
-        maak next <- f~() : idk!
-
-        maak choice <- arr[i] >< next!
-
-        if (choice = next) ->
-            sif (i = arr~ - 1) ?> khutla arr[i]!
-        <~ mara ->
-            khutla choice!
-        <~
-    <~
-
+kwenza funct(
+    h,
+    p,
+    r
+) ->
+    x <- 10!
 <~
 
-khuluma(randElement(reservedKeywords))!
+funct(6)!
+
+@ kwenza funct(h) ->
+@     maak x <- 10!
+@ <~

@@ -44,6 +44,7 @@ public class TConfig extends Config {
      * configuring the behavior of the tokenizer.
      */
     public static class Flags {
+        public boolean FUNC_DEF = false;
         /**
          * Flag used by the tokeniser to indicate, that the subsequent handling of the "imaginary" block
          * made by {@code sif} statement, being its {@link com.jaiva.tokenizer.tokens.specific.TIfStatement} representation

@@ -228,21 +228,18 @@ public final class Tokenizer {
         type = multipleLinesOutput == null ? type : multipleLinesOutput.b_type;
         args = multipleLinesOutput == null ? args : multipleLinesOutput.b_args;
         int newLineNumber = multipleLinesOutput == null ? lineNumber : multipleLinesOutput.lineNumber;
-        Object output = handleBlocks(isComment, line + "\n",
+        MultipleLinesOutput finalMOutput = handleBlocks(isComment, line + "\n",
                 multipleLinesOutput,
                 tokenizerLine, type, args, multipleLinesOutput != null ? multipleLinesOutput.specialArg : blockChain,
                 newLineNumber);
-        if (output == null)
+        if (finalMOutput == null)
             return null;
 
-        if (output instanceof MultipleLinesOutput) {
-            int endCount = ((MultipleLinesOutput) output).endCount;
-            int startCount = ((MultipleLinesOutput) output).startCount;
-            if (endCount != startCount)
-                return output;
-        }
-        assert output instanceof MultipleLinesOutput;
-        MultipleLinesOutput finalMOutput = ((MultipleLinesOutput) output);
+        int endCount = finalMOutput.endCount;
+        int startCount = finalMOutput.startCount;
+        if (endCount != startCount)
+            return finalMOutput;
+
         Pair<String, Boolean> formattedPreLine = formatPreline(finalMOutput);
         String preLine = formattedPreLine.getFirst();
         ArrayList<Token<?>> nestedTokens = new ArrayList<>();
@@ -907,6 +904,33 @@ public final class Tokenizer {
          * multi line comment}
          * and block stuff
          */
+        if (
+                config.flags.FUNC_DEF || (Objects.equals(type, "kwenza") &&
+                        !Find.bracePairs(line, new SamePair<>("(", ")")).unclosedBraces().isEmpty())
+        ) {
+            if (multipleLinesOutput != null) {
+                    multipleLinesOutput.acc += line;
+                    if (line.endsWith("->")) {
+                        multipleLinesOutput.endCount++;
+                        type = "kwenza";
+                        line = multipleLinesOutput.acc;
+                        tokenizerLine = multipleLinesOutput.preLine + multipleLinesOutput.acc;
+                        multipleLinesOutput = null;
+                        cont = false;
+                        isCodeBlock = true;
+                        config.flags.FUNC_DEF = false;
+                    } else
+                        return multipleLinesOutput;
+            } else {
+                config.flags.FUNC_DEF = true;
+                MultipleLinesOutput kwenza = new MultipleLinesOutput(
+                        1, 0, previousLine, "kwenza", new String[]{}, null, lineNumber
+                );
+                kwenza.acc = line;
+                return kwenza;
+            }
+        }
+
         if (cont || isComment || isCodeBlock) {
             return type == null
                     ? processBlockLines(
