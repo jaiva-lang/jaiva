@@ -1,10 +1,13 @@
-kwenza funct(
+kwenza funct(q, w,
     h,
     p,
-    r
-) ->
+    r, q,
+z, w) ->
     x <- 10!
 <~
+
+@ Above correctly outputs for LineNumberRetriever
+@ LineNumberRetriever{lines={1=Pair{first=2, second=q, w,}, 2=Pair{first=1, second=h,}, 3=Pair{first=1, second=p,}, 4=Pair{first=2, second=r, q,}, 5=Pair{first=2, second=z, w}}}
 
 funct(6)!
 

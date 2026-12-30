@@ -36,7 +36,7 @@ public abstract sealed class TokenDefault<T extends TokenDefault<T>> implements 
     /**
      * The line number associated with the token.
      */
-    private final int lineNumber;
+    private int lineNumber;
     /**
      * The JSON representation of the token.
      */
@@ -139,6 +139,10 @@ public abstract sealed class TokenDefault<T extends TokenDefault<T>> implements 
      */
     public int getLineNumber() {
         return lineNumber;
+    }
+
+    protected void setLineNumber(int lineNumber) {
+        this.lineNumber = lineNumber;
     }
 
     /**

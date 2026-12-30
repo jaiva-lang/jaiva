@@ -223,7 +223,7 @@ public final class Tokenizer {
     private static Object processBlockLines(boolean isComment, String line,
             @Nullable MultipleLinesOutput multipleLinesOutput,
             String tokenizerLine, ArrayList<Token<?>> tokens, String type, String[] args,
-            Token<?> blockChain, int lineNumber, TConfig config)
+            Token<?> blockChain, int lineNumber, TConfig config, LineNumberRetriever lnr)
             throws Exception {
         type = multipleLinesOutput == null ? type : multipleLinesOutput.b_type;
         args = multipleLinesOutput == null ? args : multipleLinesOutput.b_args;
@@ -348,7 +348,7 @@ public final class Tokenizer {
                     }
                     specific = new TForLoop(
                             var, obj,
-                            finalOp,
+                            Objects.requireNonNull(finalOp),
                             codeblock, finalMOutput.lineNumber).toToken();
                 } else {
                     TUnknownScalar<?, ?> variable = (TUnknownScalar<?, ?>) ((ArrayList<Token<?>>) Objects.requireNonNull(readLine(
@@ -904,21 +904,28 @@ public final class Tokenizer {
          * multi line comment}
          * and block stuff
          */
+        LineNumberRetriever lnr = null;
         if (
                 config.flags.FUNC_DEF || (Objects.equals(type, "kwenza") &&
                         !Find.bracePairs(line, new SamePair<>("(", ")")).unclosedBraces().isEmpty())
         ) {
             if (multipleLinesOutput != null) {
+                    lnr = LineNumberRetriever.forFuncArg(
+                            multipleLinesOutput.lnr,
+                            line,
+                            lineNumber
+                    );
                     multipleLinesOutput.acc += line;
                     if (line.endsWith("->")) {
                         multipleLinesOutput.endCount++;
                         type = "kwenza";
                         line = multipleLinesOutput.acc;
                         tokenizerLine = multipleLinesOutput.preLine + multipleLinesOutput.acc;
-                        multipleLinesOutput = null;
                         cont = false;
                         isCodeBlock = true;
                         config.flags.FUNC_DEF = false;
+                        lnr = multipleLinesOutput.lnr;
+                        multipleLinesOutput = null;
                     } else
                         return multipleLinesOutput;
             } else {
@@ -927,9 +934,16 @@ public final class Tokenizer {
                         1, 0, previousLine, "kwenza", new String[]{}, null, lineNumber
                 );
                 kwenza.acc = line;
+                kwenza.lnr = LineNumberRetriever.forFuncArg(
+                        kwenza.lnr,
+                        line,
+                        lineNumber
+                );
                 return kwenza;
             }
         }
+
+        System.out.println(lnr);
 
         if (cont || isComment || isCodeBlock) {
             return type == null
@@ -937,13 +951,13 @@ public final class Tokenizer {
                             isComment, line, (MultipleLinesOutput) multipleLinesOutput,
                             tokenizerLine,
                             tokens, null,
-                            new String[] { "" }, null, lineNumber, config)
+                            new String[] { "" }, null, lineNumber, config, null)
                     : processBlockLines(
                             isComment, line, (MultipleLinesOutput) multipleLinesOutput, tokenizerLine,
                             tokens, type,
                             multipleLinesOutput == null ? handleArgs(type, line, lineNumber) : null,
                             (blockChain != null ? blockChain.initialIf() : null),
-                            lineNumber, config);
+                            lineNumber, config, lnr);
         }
 
         // if its anything after this the line has to end in a ! or else invalid syntax.
@@ -1002,7 +1016,8 @@ public final class Tokenizer {
                     new MultipleLinesOutput(
                             1, 0, preLine, b_type, b_args, null, lineNumber
                     ),
-                    tokL, tokens, null, new String[]{""}, null, lineNumber, config
+                    tokL, tokens, null, new String[]{""}, null, lineNumber, config,
+                    null
             );
         }
 

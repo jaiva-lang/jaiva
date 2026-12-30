@@ -1,5 +1,6 @@
 package com.jaiva.utils.generic;
 
+import com.jaiva.tokenizer.LineNumberRetriever;
 import com.jaiva.tokenizer.tokens.Token;
 
 import java.util.Arrays;
@@ -84,6 +85,7 @@ public class MultipleLinesOutput {
     public int lineNumber = -1;
 
     public String acc = "";
+    public LineNumberRetriever lnr;
 
     /**
      * The constructor for the MultipleLinesOutput class. (Specifically, for blocks
