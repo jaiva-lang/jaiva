@@ -39,6 +39,8 @@
                 -   [Synthetic Arguments](#synthetic-arguments)
             -   [Optional Arguments](#optional-arguments)
             -   [Variadic Arguments](#variadic-arguments)
+            -   [Default Arguments](#default-arguments)
+        - _[Multi-line Function Definitions](#multiline-functions)
         - _[Lambdas](#lambdas)_
         - _[Argument Extension](#argument-extensions)_
         - _[Continuous Functions](#continuous-functions)_
@@ -210,7 +212,12 @@ Table of escape characters
 
 ### idk
 
-This is a constant and value which is used to represent nothingness.
+This is a constant and value which is itself, the universal Jaiva representation of nothing.
+
+While it is, a value, it is the absence of a value. Many constructs whether it receives idk
+implicitly or explicitly, treat it the exact same (there is no difference), and further more 
+[Library Symbols](Libraries.md) such as things like `m_log`, instead of returning something to
+represent `NaN` or likewise, will return idk. (Always read the docs it specifies. Sometimes. lol.)
 
 [See Operators](#operators)
 
@@ -596,6 +603,14 @@ kwenza addition(param1, param2) ->
 <~
 ```
 
+If no value is present after the keyword, it is equivalent to returning [idk](#idk)
+
+```jiv
+khutla!
+@ is identical to
+khutla idk!
+```
+
 ### Calling
 
 Just like any other language, you can call a function by just using the name of the function and passing in the parameters.
@@ -906,6 +921,124 @@ function()! @ prints an empty array
 maak a <- 10!
 function(10, 20, "string", aowa, a)! @ prints [10, 20, "string", false, 10]
 ```
+
+
+#### Default Arguments
+
+If you'd like to set a value to a parameter when it isn't given, you can use your normal [Assignment](#assignment-operators)
+syntax, to denote a default parameter
+
+```jiv
+
+kwenza fibonacci(max, a <- 0, b <- 1) ->
+    sif (a > max) ?> khutla!
+    khuluma(a)!
+    fibonacci(max, b, a + b)!
+<~
+
+@ You can call
+fibonacci(5, 0, 1)!
+
+@ But thats also the same as
+fibonacci(5)!
+
+@ Both output
+@ 0 1 1 2 3 5
+```
+
+The value, can be any singular value such as:
+- ternary
+- lambda
+- snippet string
+- string/int/long/double/boolean
+- An unresolved reference (Forward referencing) (It is only evaluated when the function is called. See [Scopes](#scopes))
+
+```jiv
+kwenza greet(name <- existing) ->
+    khuluma(>-"Hello %<name>%!")!
+<~
+maak existing <- "Bob!"!
+greet()!
+
+@ Hello Bob!!
+```
+
+However keep these in mind:
+- Defualt Parameters are optional (by nature)
+- You can append the `F~` sigil before the param name for normal errors if not given function input.
+- Writing `param <- idk` is identical to just `param?`. Neither is special, but `param?` is shorter.
+- Default parameters can have [Modifiers](#modifiers)
+- Passing [idk](#idk) to a default parameter, will prefer it's default value.
+    ```jiv
+      kwenza another(param <- 10) ->
+          khuluma(param)!
+      <~
+      
+      another()! @ Prints 10
+      another(idk)! @ Prints 10
+      another(100)! @ Prints 100
+   ```
+- You can't mix [Synthetic Arguments](#synthetic-arguments) with default parameters.
+
+### Multiline Functions
+
+Since function definitions can get preeettty long, it's the ONLY construct who's arguments
+can be spread across multiple lines.
+
+where you have a function such as:
+
+```jiv
+kwenza func(a, [const] b?, F~c(\r~), [alt] g <- 100, cd) ->
+    @... code
+<~
+```
+
+it can isntead be
+
+```jiv
+kwenza func(
+    a, 
+    [const] b?, 
+    F~c(\r~), 
+    [alt] g <- 100, 
+    cd
+) ->
+    @... code
+<~
+```
+
+With some VERY specific caveats:
+
+1. The header of the definition `kwenza name(` and the footer `) ->` have to both be together. They cannot
+   be separated across lines.
+2. The tokenizer, (if you forget a comma) will just simply add a space
+    ```jiv
+       kwenza f(
+           a
+           b
+       ) ->
+           @ ...
+       <~
+       
+       @ Is actually just
+       
+       kwenza f(a b) ->
+           @ ....
+       <~
+    ```
+3. Line numbers for parameters are always the very first line the parameter starts, not where it's name is.
+    ```jiv
+       kwenza f(
+           [const, hot, lol]
+           b
+       ) ->
+           @ ...
+       <~
+       
+       @ The line number of parameter b, is line 2 and not 3.
+    ```
+4. While you can have like multiple arguments in the same line, I'd rather not. What was the point
+    of me making it multi line if you gon do that dawg?
 
 ### Lambdas
 

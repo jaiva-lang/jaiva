@@ -15,7 +15,7 @@ kwenza use(<-mods) ->
     tsea "jaiva/strings" <- s_split!
 
     maak [alt] proc <- getProc(mods:::)!
-    sif (proc?) ?> khutla idk!
+    sif (proc?) ?> khutla!
 
     proc <- proc[0]!
     maak split <- s_split(proc, "=")!

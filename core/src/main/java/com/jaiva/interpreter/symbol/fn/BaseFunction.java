@@ -13,7 +13,7 @@ import com.jaiva.interpreter.symbol.SymbolType;
 import com.jaiva.interpreter.symbol.mod.DefaultModifiers;
 import com.jaiva.lang.EscapeSequence;
 import com.jaiva.tokenizer.NewJson;
-import com.jaiva.tokenizer.tokens.metadata.FunctionArg;
+import com.jaiva.tokenizer.tokens.metadata.farg.FunctionArg;
 import com.jaiva.tokenizer.tokens.TReference;
 import com.jaiva.tokenizer.tokens.Token;
 import com.jaiva.tokenizer.tokens.specific.TokenDefault;

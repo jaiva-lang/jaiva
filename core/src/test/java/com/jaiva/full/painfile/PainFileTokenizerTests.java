@@ -6,7 +6,7 @@ import com.jaiva.tokenizer.jdoc.JDoc;
 import com.jaiva.tokenizer.jdoc.tags.DParameter;
 import com.jaiva.tokenizer.tokens.metadata.CodeRegion;
 import com.jaiva.tokenizer.tokens.Token;
-import com.jaiva.tokenizer.tokens.metadata.FunctionArg;
+import com.jaiva.tokenizer.tokens.metadata.farg.FunctionArg;
 import com.jaiva.tokenizer.tokens.specific.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -71,7 +71,7 @@ public class PainFileTokenizerTests{
         Assertions.assertTrue(replaceOddChar.isExportSymbol());
 
         Jaiva.assertFunctionDefinition(
-                replaceOddChar, FunctionArg.from(1, "original", "[const] c"),
+                replaceOddChar, FunctionArg.from(1, null, "original", "[const] c"),
                 false,
                 (actual) -> actual.equals("F~replaceOddChar(original, c)")
         );
@@ -398,7 +398,7 @@ public class PainFileTokenizerTests{
             TFuncCall a_filterFuncCall = Jaiva.assertLambdaDefinitionAndValue(
                     50,
                     lambda,
-                    FunctionArg.from(50, "arr"),
+                    FunctionArg.from(50, null, "arr"),
                     false,
                     TFuncCall.class
             );
@@ -420,7 +420,7 @@ public class PainFileTokenizerTests{
             TExpression expr = Jaiva.assertLambdaDefinitionAndValue(
                     50,
                     nestedLambda,
-                    FunctionArg.from(50, "str"),
+                    FunctionArg.from(50, null, "str"),
                     false,
                     TExpression.class
             );

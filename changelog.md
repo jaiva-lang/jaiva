@@ -8,7 +8,9 @@
 
 ## New
 
-- Synthetic Function calls
+- Synthetic Function Arguments
+- Default Function Arguments
+- Function Definition spread across multiple lines
 - Symbol Lineage is now general
 - Re-export visibility.
 - `><` Operator.

@@ -13,9 +13,10 @@ import com.jaiva.interpreter.symbol.var.BaseVariable;
 import com.jaiva.interpreter.symbol.Symbol;
 import com.jaiva.interpreter.symbol.mod.DefaultModifiers;
 import com.jaiva.lang.EscapeSequence;
-import com.jaiva.tokenizer.tokens.metadata.FunctionArg;
+import com.jaiva.tokenizer.tokens.metadata.farg.DefaultFuncArg;
+import com.jaiva.tokenizer.tokens.metadata.farg.FunctionArg;
 import com.jaiva.tokenizer.tokens.Token;
-import com.jaiva.tokenizer.tokens.metadata.SyntheticFuncArg;
+import com.jaiva.tokenizer.tokens.metadata.farg.SyntheticFuncArg;
 import com.jaiva.tokenizer.tokens.specific.*;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -38,7 +39,7 @@ public sealed class DefinedFunction extends BaseFunction permits LinkedFunction,
     }
 
     @Override
-    public Object call(CallProperties callProperties)
+    public Object call(@NotNull CallProperties callProperties)
             throws Exception {
         // tFuncCall contains the the token, we pass it for any extra checks we need to
         // do later.
@@ -74,6 +75,14 @@ public sealed class DefinedFunction extends BaseFunction permits LinkedFunction,
                 } catch (IndexOutOfBoundsException e) {
                     // optional as we checked params above, so set it to TVoidValue
                     value = Token.voidValue(callProperties.getLineNumber());
+                }
+                if (param instanceof DefaultFuncArg defaultFuncArg) {
+                    if (value instanceof TVoidValue) {
+                        value = Primitives.toPrimitive(
+                                defaultFuncArg.getDefaultValue(),
+                                false, callProperties.config(), callProperties.scope()
+                        );
+                    }
                 }
                 if (value instanceof String)
                     value = EscapeSequence.fromEscape((String) value, callProperties.getLineNumber());

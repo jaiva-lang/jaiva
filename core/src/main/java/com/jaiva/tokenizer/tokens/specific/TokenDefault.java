@@ -141,7 +141,11 @@ public abstract sealed class TokenDefault<T extends TokenDefault<T>> implements 
         return lineNumber;
     }
 
-    protected void setLineNumber(int lineNumber) {
+    /**
+     * @implSpec This is only to be used by {@link com.jaiva.tokenizer.LineNumberRetriever} users.
+     * Otherwise, the lineNumber field is to be treated as essentially final.
+     */
+    public void setLineNumber(int lineNumber) {
         this.lineNumber = lineNumber;
     }
 

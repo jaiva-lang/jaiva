@@ -604,17 +604,21 @@ public final class Find {
 
 
     /**
-     * Splits a string by a given character, ignoring delimiters within quotation marks or brace pairs.
-     * This method handles nested braces and quotes.
+     * Splits a string by a given delimiter string, ignoring delimiters within quotation marks or brace pairs.
+     * This method handles nested braces, quotes, and multi-character delimiters.
      *
-     * @param input The string to be split.
-     * @param c The character to split the string by.
+     * @param input      The string to be split.
+     * @param delimiter  The non-empty delimiter string to split the input by.
      * @param quotePairs Already parsed quote pairs
      * @param bracePairs Already parsed brace pairs
      * @return An {@link ArrayList} of strings, where each string is a segment of the input string.
+     * @throws IllegalArgumentException If {@code delimiter} is empty.
      */
     @NotNull
-    public static ArrayList<String> split(@NotNull String input, char c, ArrayList<SamePair<Integer>> quotePairs, BracePairs bracePairs) {
+    public static ArrayList<String> split(@NotNull String input, @NotNull String delimiter, ArrayList<SamePair<Integer>> quotePairs, BracePairs bracePairs) {
+        if (delimiter.isEmpty())
+            throw new IllegalArgumentException("Delimiter cannot be empty.");
+
         StringBuilder acc = new StringBuilder();
         ArrayList<String> content = new ArrayList<>();
         BiFunction<Stream<SamePair<Integer>>, Integer, Boolean> contains = (s, i)
@@ -627,7 +631,18 @@ public final class Find {
             char ch = input.charAt(i);
             boolean inBrace = contains.apply(bracePairs.closedPairs().stream(), i);
             boolean inQuote = contains.apply(quotePairs.stream(), i);
-            if (ch != c || dangling || (inBrace || inQuote)) {
+            boolean matches = input.startsWith(delimiter, i);
+            boolean delimiterProtected = inBrace || inQuote;
+            if (matches && !delimiterProtected) {
+                for (int j = i + 1; j < i + delimiter.length(); j++) {
+                    if (contains.apply(bracePairs.closedPairs().stream(), j)
+                            || contains.apply(quotePairs.stream(), j)) {
+                        delimiterProtected = true;
+                        break;
+                    }
+                }
+            }
+            if (!matches || dangling || delimiterProtected) {
                 if ((ch == '\"' || ch == '(') && !(inBrace || inQuote))
                     dangling = true;
                 acc.append(ch);
@@ -638,11 +653,41 @@ public final class Find {
                 content.add(acc.toString());
                 acc = new StringBuilder();
             }
+            i += delimiter.length() - 1;
         }
 
         if (!acc.isEmpty()) content.add(acc.toString());
 
         return content;
+    }
+
+    /**
+     * Splits a string by a given delimiter string, ignoring delimiters within quotation marks or brace pairs.
+     * This method handles nested braces, quotes, and multi-character delimiters.
+     *
+     * @param input     The string to be split.
+     * @param delimiter The non-empty delimiter string to split the input by.
+     * @return An {@link ArrayList} of strings, where each string is a segment of the input string.
+     * @throws IllegalArgumentException If {@code delimiter} is empty.
+     */
+    @NotNull
+    public static ArrayList<String> split(@NotNull String input, @NotNull String delimiter) {
+        return split(input, delimiter, quotationPairs(input), bracePairs(input));
+    }
+
+    /**
+     * Splits a string by a given character, ignoring delimiters within quotation marks or brace pairs.
+     * This method handles nested braces and quotes.
+     *
+     * @param input The string to be split.
+     * @param c The character to split the string by.
+     * @param quotePairs Already parsed quote pairs
+     * @param bracePairs Already parsed brace pairs
+     * @return An {@link ArrayList} of strings, where each string is a segment of the input string.
+     */
+    @NotNull
+    public static ArrayList<String> split(@NotNull String input, char c, ArrayList<SamePair<Integer>> quotePairs, BracePairs bracePairs) {
+        return split(input, String.valueOf(c), quotePairs, bracePairs);
     }
 
     /**

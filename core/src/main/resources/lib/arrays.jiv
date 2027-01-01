@@ -27,6 +27,7 @@
     v8.0.0
         higher order synthetic function parameters
         dependency JDoc tag format
+        default parameters
 }
 
 @* arrays
@@ -39,7 +40,7 @@ maak [meta] description!
 
 @* Remove n elements from the end of an array
 @* p        $> arr <- [] The original array
-@* p        $> n <- number Amount of elements to remove
+@* p        $> n? <- number Amount of elements to remove. Defaults to 1 if not given.
 @* returns  $> An array which contains the original array with n amount of elements removed from the end.
 @* since    $> 1.0.0-beta.3
 @* devn     $> Throws if the first argument is not an array or if the second argument is not a non-negative number.
@@ -47,8 +48,9 @@ maak [meta] description!
 @* example  $> maak arr <-| 1, 2, 3, 4, 5!
 @*          $> khuluma(a_remove(arr, 2))! @ Returns [1, 2, 3]
 @*          $> khuluma(a_remove(arr, 0))! @ Returns [1, 2, 3, 4, 5]
+@*          $> khuluma(a_remove(arr))!    @ Returns [1, 2, 3, 4]
 @*          $> khuluma(a_remove(arr, 5))! @ Returns []
-kwenza [frozen] *a_remove(arr, n) ->
+kwenza [frozen] *a_remove(arr, n <- 1) ->
     sif (typeOf(arr) != "array") ?> cima <== "a_remove() only works on arrays"!
     sif (typeOf(n) != "number" || n < 0) ?> cima <== "a_remove()'s second argument must be a non-negative number"!
     maak returnValue <-|!
@@ -66,6 +68,8 @@ kwenza [frozen] *a_remove(arr, n) ->
 @* deps     $> SELF a_remove
 @* returns  $> A new array without the last element of the original array.
 @* since    $> 1.0.0-beta.3
+@* depr     $> Since v8, you can instead jsut call a_remove(arr), as the amount parameter
+@*          $> defaults to 1
 @* example  $> maak arr <-| 1, 2, 3, 4, 5!
 @*          $> khuluma(a_pop(arr))! @ Returns [1, 2, 3, 4]
 kwenza [frozen] *a_pop(array) ->
@@ -75,7 +79,7 @@ kwenza [frozen] *a_pop(array) ->
 
 @* Appends an element to the end of an array and returns the new array.
 @* p        $> arr <- [] The original array
-@* p        $> element <- any Element to add
+@* p        $> element? <- any Element to add
 @* returns  $> A new array with the element appended at the end of the array.
 @* since    $> 1.0.0-beta.3
 @* devn     $> Throws if the first argument is not an array.
@@ -83,7 +87,7 @@ kwenza [frozen] *a_pop(array) ->
 @*          $> khuluma(a_push(arr, 4))! @ Returns [1, 2, 3, 4]
 @* depr     $> Whilst this function works, rather use arrLit + array spreading with :::
 @*          $> which is ultimately cleaner and more expressive syntax. `arrLit(arr:::, element)`
-kwenza [frozen] *a_push(arr, element) ->
+kwenza [frozen] *a_push(arr, element?) ->
     sif (typeOf(arr) != "array") ?> cima <== "a_push() only works on arrays"!
     khutla arrLit(arr:::, element)!
 <~
@@ -110,7 +114,7 @@ kwenza [frozen] *a_pushAll(<-params) ->
 
 @* Appends an element to the start of an array and returns the new array.
 @* p        $> arr <- [] The original array
-@* p        $> element <- any Element to add
+@* p        $> element? <- any Element to add
 @* returns  $> A new array with the element appended at the start of the array.
 @* since    $> 1.0.0-beta.3
 @* devn     $> Throws if the first argument is not an array.
@@ -118,7 +122,7 @@ kwenza [frozen] *a_pushAll(<-params) ->
 @*          $> khuluma(a_unshift(arr, 1))! @ Returns [1, 2, 3, 4]
 @* depr     $> Whilst this function works, rather use arrLit + array spreading with :::
 @*          $> which is ultimately cleaner and more expressive syntax. `arrLit(element, arr:::)`
-kwenza [frozen] *a_unshift(arr, element) ->
+kwenza [frozen] *a_unshift(arr, element?) ->
     sif (typeOf(arr) != "array") ?> cima <== "a_unshift() only works on arrays"!
     khutla arrLit(element, arr:::)!
 <~
@@ -126,7 +130,7 @@ kwenza [frozen] *a_unshift(arr, element) ->
 
 @* Removes n elements from the start of an array
 @* p        $> arr <- [] The original array
-@* p        $> n <- number Amount of elements to remove
+@* p        $> n? <- number Amount of elements to remove. Defaults to 1 if not given.
 @* returns  $> An array which contains the original array with n amount of elements removed from the start.
 @* devn     $> This uses a colonize loop to iterate through the array and skip the first n elements.
 @*          $> It may not be the most efficient way to do this, but it works.
@@ -136,7 +140,7 @@ kwenza [frozen] *a_unshift(arr, element) ->
 @*          $> khuluma(a_shift(arr, 2))! @ Returns [3, 4, 5]
 @*          $> khuluma(a_shift(arr, 0))! @ Returns [1, 2, 3, 4, 5]
 @*          $> khuluma(a_shift(arr, 5))! @ Returns []
-kwenza [frozen] *a_shift(arr, n) ->
+kwenza [frozen] *a_shift(arr, n <- 1) ->
     sif (typeOf(arr) != "array") ?> cima <== "a_shift() only works on arrays"!
     sif (typeOf(n) != "number" || n < 0) ?> cima <== "a_shift()'s second argument must be a non-negative number"!
     maak returnValue <-|!
@@ -186,6 +190,7 @@ kwenza [frozen] *a_replace(arr, i, el?) ->
     if (typeOf(i) != "number" || i < 0 || i >= arr~) ->
         @ I mean the entirety of str var could go into the snippet
         @ but its FAR too long.
+        @ Ignore this regex its for jaiva-lang/syntax repo for tmLanguageJson shenaigans. Why is it here? yeah.
         @ |\\[0-9]*\\|\\*(?=([a-zA-Z_][a-zA-Z0-9_]))
         maak str <- (typeOf(i) = "number" => ( i >= arr~ => "i >= arr~" however "i < 0" ) however "i != number")!
         cima <== >-"a_replace()'s second argument must be a valid index %<str>%"!

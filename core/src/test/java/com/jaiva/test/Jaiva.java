@@ -2,7 +2,7 @@ package com.jaiva.test;
 
 import com.jaiva.tokenizer.tokens.*;
 import com.jaiva.tokenizer.tokens.metadata.CodeRegion;
-import com.jaiva.tokenizer.tokens.metadata.FunctionArg;
+import com.jaiva.tokenizer.tokens.metadata.farg.FunctionArg;
 import com.jaiva.tokenizer.tokens.specific.*;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Assertions;

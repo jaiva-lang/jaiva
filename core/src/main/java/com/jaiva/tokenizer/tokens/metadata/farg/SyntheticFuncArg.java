@@ -1,4 +1,4 @@
-package com.jaiva.tokenizer.tokens.metadata;
+package com.jaiva.tokenizer.tokens.metadata.farg;
 
 import com.jaiva.errors.JaivaException;
 import com.jaiva.errors.tok.MalformedSyntaxException;
@@ -9,24 +9,20 @@ import com.jaiva.tokenizer.tokens.specific.TFuncCall;
 import com.jaiva.tokenizer.tokens.specific.TUnknownScalar;
 import com.jaiva.tokenizer.tokens.specific.TVarRef;
 import com.jaiva.utils.Find;
-import com.jaiva.utils.generic.BracePairs;
 import io.github.yetnt.utils.builders.SimpleJSON;
 import io.github.yetnt.utils.tuple.Pair;
 import io.github.yetnt.utils.tuple.SamePair;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 
 public final class SyntheticFuncArg extends FunctionArg {
 
     private final TFuncCall funcCall;
-    private final int lineNumber;
-    private ArrayList<TUnknownScalar<?, ?>> symbols = new ArrayList<>();
+    private final ArrayList<TUnknownScalar<?, ?>> symbols = new ArrayList<>();
 
     public SyntheticFuncArg(String str, int lineNumber) throws JaivaException {
-        super();
-        this.lineNumber = lineNumber;
+        super(lineNumber, FArgType.SYNTHETIC);
         Pair<String, ArrayList<String>> psi = Tokenizer.symbolModifiers(
                 str,
                 Find.bracePairs(str, new SamePair<>("[", "]")),
@@ -161,7 +157,6 @@ public final class SyntheticFuncArg extends FunctionArg {
         SimpleJSON j = super.toJson();
         j.set("symbols", symbols);
         j.set("funcCall", funcCall);
-        j.set("lineNumber", lineNumber);
         return j;
     }
 

@@ -2,12 +2,14 @@ package com.jaiva.tokenizer.tokens.specific;
 
 import com.jaiva.errors.JaivaException;
 import com.jaiva.lang.Chars;
+import com.jaiva.tokenizer.LineNumberRetriever;
 import com.jaiva.tokenizer.jdoc.JDoc;
 import com.jaiva.tokenizer.tokens.*;
 import com.jaiva.tokenizer.tokens.metadata.CodeRegion;
-import com.jaiva.tokenizer.tokens.metadata.FunctionArg;
+import com.jaiva.tokenizer.tokens.metadata.farg.FunctionArg;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,15 +50,20 @@ public sealed class TFunction extends TokenDefault<TFunction>
      * @param body The body of the function.
      * @param ln   The line number.
      */
-    public TFunction(@NotNull String name, @NotNull String[] args, CodeRegion body, ArrayList<String> mods, int ln) throws JaivaException {
+    public TFunction(
+            @NotNull String name,
+            @NotNull String[] args,
+            CodeRegion body, ArrayList<String> mods,
+            int ln, @Nullable LineNumberRetriever lnr
+    ) throws JaivaException {
         super(name.startsWith(Character.toString(Chars.EXPORT_SYMBOL)),
                 "F~" + (name.startsWith(Character.toString(Chars.EXPORT_SYMBOL)) ? name
                         .replaceFirst(Pattern.quote(Character.toString(Chars.EXPORT_SYMBOL)),
                                 Matcher.quoteReplacement(""))
                         : name),
-                ln);
+                lnr == null ? ln : lnr.getStartingLine());
         modifiers = mods;
-        this.args = FunctionArg.from(ln, args);
+        this.args = FunctionArg.from(ln, lnr, args);
         this.varArgs = FunctionArg.isVarArgs(this.args);
         this.body = body;
         json();
@@ -73,7 +80,7 @@ public sealed class TFunction extends TokenDefault<TFunction>
      */
     public TFunction(String name, String[] args, CodeRegion body, int ln, JDoc customToolTip) throws JaivaException {
         super("F~" + name, ln, customToolTip);
-        this.args = FunctionArg.from(ln, args);
+        this.args = FunctionArg.from(ln, null, args);
         this.varArgs = FunctionArg.isVarArgs(this.args);
         this.body = body;
         json();

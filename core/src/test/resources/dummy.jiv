@@ -1,16 +1,18 @@
-kwenza funct(q, w,
-    h,
-    p,
-    r, q,
-z, w) ->
-    x <- 10!
+kwenza funct(
+    F~d(r, t#),
+    [const] x?,
+    [proprietary] y,
+    @ a nice comment
+    F~e <- f~([const] <-a) : (a? => >-"empty %< a? >%" however (f~(k <- \x~ / 2) : k))
+) ->
+    idk!
 <~
 
-@ Above correctly outputs for LineNumberRetriever
-@ LineNumberRetriever{lines={1=Pair{first=2, second=q, w,}, 2=Pair{first=1, second=h,}, 3=Pair{first=1, second=p,}, 4=Pair{first=2, second=r, q,}, 5=Pair{first=2, second=z, w}}}
 
-funct(6)!
+kwenza greet(name <- existing) ->
+    khuluma(>-"Hello %<name>%!")!
+<~
 
-@ kwenza funct(h) ->
-@     maak x <- 10!
-@ <~
+maak existing <- "Bob!"!
+
+greet()!

@@ -46,9 +46,8 @@ public class Comments {
             return line;
         if (commentIdx > 0 && line.charAt(commentIdx - 1) == Chars.ESCAPE)
             return line;
-        String out = line.substring(0, commentIdx);
         // Replace comment with a newline to preserve line structure
-        return out/* + ' '*/;
+        return line.substring(0, commentIdx)/* + ' '*/;
     }
 
     /**

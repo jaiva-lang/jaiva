@@ -6,6 +6,7 @@ import com.jaiva.interpreter.libBuilders.func.FunctionBuilder;
 import com.jaiva.interpreter.libBuilders.func.arg.AVarArgument;
 import com.jaiva.tokenizer.tokens.specific.TFunction;
 import io.github.yetnt.utils.collection.SetDeque;
+import org.jetbrains.annotations.NotNull;
 
 public final class LinkedFunction extends DefinedFunction {
 
@@ -29,7 +30,7 @@ public final class LinkedFunction extends DefinedFunction {
     }
 
     @Override
-    public Object call(CallProperties callProperties) throws Exception {
+    public Object call(@NotNull CallProperties callProperties) throws Exception {
         SetDeque<BaseFunction> deque = new SetDeque<>();
 
         deque.add(this.first);

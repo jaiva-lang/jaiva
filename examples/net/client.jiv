@@ -62,7 +62,7 @@ kwenza client(F~con, conAddress, conPort, F~close) ->
 
         @ if the connection closed, then this is a false alarm.
         @ EOF is supposed to
-        sif (conn_closed() || conn_eof()) ?> khutla idk!
+        sif (conn_closed() || conn_eof()) ?> khutla!
 	    khuluma(>-"Connection to %<conAddress>% fucking died...: %<error>%")!
 
 	<~

@@ -10,10 +10,7 @@ kwenza *facorial(n) ->
 <~
 
 kwenza *fibonacci(n) ->
-    if (n = 0) ->
-        khutla 0!
-    <~ mara if (n = 1) ->
-        khutla 1!
-    <~
+    sif (n = 0) ?> khutla 0!
+    sif (n = 1) ?> khutla 1!
     khutla fibonacci(n - 1) + fibonacci(n - 2)!
 <~

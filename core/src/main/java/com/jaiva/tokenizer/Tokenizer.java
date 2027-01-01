@@ -87,8 +87,8 @@ public final class Tokenizer {
 
     @Nullable
     private static MultipleLinesOutput handleBlocks(boolean isComment, String line,
-                                       @Nullable MultipleLinesOutput multipleLinesOutput, String entireLine, String t, String[] args,
-                                       Token<?> blockChain, int lineNumber) {
+                                                    @Nullable MultipleLinesOutput multipleLinesOutput, String t, String[] args,
+                                                    Token<?> blockChain, int lineNumber, @Nullable LineNumberRetriever lnr) {
         MultipleLinesOutput m;
         if (multipleLinesOutput != null) {
             // multiple lines output exists. So we need to keep going until we find }
@@ -108,11 +108,15 @@ public final class Tokenizer {
                             t, args, blockChain, lineNumber);
         }
 
+        if (!isComment && lnr != null) m.lnr = lnr;
+        if (multipleLinesOutput != null && multipleLinesOutput.lnr != null) m.lnr = multipleLinesOutput.lnr;
+
         if (m.endCount == m.startCount && m.startCount != 0 && m.startCount != -1) {
             return isComment ? null : m;
         } else {
             return m;
         }
+
     }
 
     /**
@@ -230,8 +234,8 @@ public final class Tokenizer {
         int newLineNumber = multipleLinesOutput == null ? lineNumber : multipleLinesOutput.lineNumber;
         MultipleLinesOutput finalMOutput = handleBlocks(isComment, line + "\n",
                 multipleLinesOutput,
-                tokenizerLine, type, args, multipleLinesOutput != null ? multipleLinesOutput.specialArg : blockChain,
-                newLineNumber);
+                type, args, multipleLinesOutput != null ? multipleLinesOutput.specialArg : blockChain,
+                newLineNumber, lnr);
         if (finalMOutput == null)
             return null;
 
@@ -380,7 +384,7 @@ public final class Tokenizer {
                 if (!IVSN.isValid)
                     throw new MalformedSyntaxException(
                             IVSN.op + " cannot be used in a variable name zawg.", finalMOutput.lineNumber);
-                specific = new TFunction(name, fArgs, codeblock, def.getSecond(), finalMOutput.lineNumber).toToken();
+                specific = new TFunction(name, fArgs, codeblock, def.getSecond(), finalMOutput.lineNumber, finalMOutput.lnr).toToken();
                 break;
             }
             case "nikhil": {
@@ -915,7 +919,8 @@ public final class Tokenizer {
                             line,
                             lineNumber
                     );
-                    multipleLinesOutput.acc += line;
+
+                    multipleLinesOutput.acc += (String) Comments.safeDecimate(line) + " ";
                     if (line.endsWith("->")) {
                         multipleLinesOutput.endCount++;
                         type = "kwenza";
@@ -1055,8 +1060,9 @@ public final class Tokenizer {
             };
 
         if (line.startsWith(Keywords.RETURN)) {
+            String replace = line.replace(Keywords.RETURN, "").trim();
             tokens.add(
-                    new TFuncReturn(Token.processContext(line.replace(Keywords.RETURN, ""),
+                    new TFuncReturn(replace.isEmpty() ? null : Token.processContext(replace,
                             lineNumber, config),
                             lineNumber)
                             .toToken());
