@@ -27,11 +27,13 @@ kwenza connectionHandler(F~con, conAddress, conPort, F~close) ->
 
         @ If its SELF, then this side was the one that close via invoking the close() function
         if (type != "SELF") ->
-            @ if i ever introduce a switch, itd naturally replace this.
-            sif (type = "CONNECTION") ?> khuluma(>-"%<identifier>% closed gracefully.")!
-            sif (type = "ERR") ?> khuluma(>-"%<identifier>% crashed suddenly!")!
-            sif (type = "INPUT") ?> khuluma(>-"%<identifier>% closed it's input stream!")!
-            sif (type = "OUTPUT") ?> khuluma(>-"%<identifier>% closed it's output stream!")!
+            cav (type <| khuluma(>-"%<identifier>% %<$_cav>%") ) ->
+                when "CONNECTION"   ==>* "closed gracefully."!
+                when "ERR"          ==>* "crashed suddenly!"!
+                when "INPUT"        ==>* "closed it's input stream!"!
+                when "OUTPUT"       ==>* "closed its output stream!"!
+                however             ==>* >-"closed! (Unhandled case:%<type>%)"!
+            <~
         <~
 
 	    close()!

@@ -324,6 +324,8 @@ public record Token<T extends TokenDefault<?>>(T value) {
                             if (line.startsWith("V~") || line.startsWith("F~")) {
                                 return line.substring(2);
                             } else {
+                                if (line.equals("$_cav"))
+                                    return new TSwitchReplacement(lineNumber).toToken();
                                 return new TVarRef(line, lineNumber, line.charAt(line.length() - 1) == '~',
                                         line.endsWith(Chars.SPREAD)
                                 ).toToken();

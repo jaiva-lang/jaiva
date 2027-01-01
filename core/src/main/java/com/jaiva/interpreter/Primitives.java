@@ -17,6 +17,7 @@ import com.jaiva.tokenizer.tokens.TConditional;
 import com.jaiva.tokenizer.tokens.TReference;
 import com.jaiva.tokenizer.tokens.TValue;
 import com.jaiva.tokenizer.tokens.Token;
+import com.jaiva.tokenizer.tokens.metadata.THasLineage;
 import com.jaiva.tokenizer.tokens.metadata.farg.FunctionArg;
 import com.jaiva.tokenizer.tokens.metadata.farg.SyntheticFuncArg;
 import com.jaiva.tokenizer.tokens.specific.TokenDefault;
@@ -27,6 +28,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 /**
  * The Primitives class is a utility class that provides methods for resolving
@@ -367,9 +369,9 @@ public final class Primitives {
                 BaseFunction function = null;
                 MapValue v = null;
 
-                if (funcName instanceof BaseFunction f) {
+                if (funcName instanceof BaseFunction f)
                     function = f;
-                } else {
+                else {
                     if (!(funcName instanceof String name))
                         throw new WeirdAhhFunctionException(scope, tFuncCall);
                     if (!(tFuncCall.getFunctionName() instanceof String)) {
@@ -434,6 +436,18 @@ public final class Primitives {
                         ? EscapeSequence.fromEscape((String) returnValue, tFuncCall.getLineNumber()).length()
                         : returnValue instanceof ArrayList && tFuncCall.getLength() ? ((ArrayList<?>) returnValue).size()
                         : returnValue;
+            }
+            case TSwitchReplacement tSwitchReplacement -> {
+                // see if replacement exist
+                if (!config.getiState().isUsableReplacement())
+                    throw new WtfAreYouDoingException(
+                            scope, "Why are you use $_cav?",
+                            tSwitchReplacement.getLineNumber()
+                    );
+                return toPrimitive(
+                        config.getiState().getSwitchStatementReplacement(),
+                        false, config, scope
+                );
             }
             case TTernary ternary -> {
                 // parse the condition.

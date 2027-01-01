@@ -87,15 +87,26 @@ public class Keywords {
 
     /**
      * The keyword used to define the else section in a ternary.
+     * This is also used as the fallback case in a cav statement
      */
     public static final String TERNARY = "however";
+
+    /**
+     * The keyword to start a switch statement
+     */
+    public static final String SWITCH = "cav";
+
+    /**
+     * The keyword used as a case in a switch statement
+     */
+    public static final String CASE = "when";
 
     /*
      * All keywords in JAIVA.
      */
     public static final String[] all = { D_VAR, WHILE, IF, ELSE, FALSE, TRUE, D_FUNCTION, RETURN, FOR,
             TRY, CATCH, THROW, LC_BREAK, LC_CONTINUE, UNDEFINED, IMPORT.getFirst(), IMPORT.getLast(), FOR_EACH, TERNARY, "true", "false",
-    SHORTHAND_IF };
+    SHORTHAND_IF, SWITCH, CASE };
 
     /**
      * LoopControl is an enum that represents the control flow of a loop.

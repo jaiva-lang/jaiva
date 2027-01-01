@@ -7,6 +7,7 @@ import com.jaiva.interpreter.runtime.IConfig;
 import com.jaiva.interpreter.symbol.fn.BaseFunction;
 import com.jaiva.tokenizer.tokens.specific.TokenDefault;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.FileSystems;
 import java.nio.file.Path;
@@ -28,6 +29,8 @@ public final class Scope {
     private final TokenDefault<?> token;
     private final int lineNumber;
     private final Scope parent;
+    @Nullable
+    private Object contextSensitive;
 
     private Vfs vfs;
     private final Globals globals;
@@ -111,6 +114,15 @@ public final class Scope {
         this.vfs = vfs;
         this.globals = parent.getGlobals();
         this.config = parent.getConfig();
+    }
+
+    public void setContextSensitive(@NotNull Object contextSensitive) {
+        this.contextSensitive = contextSensitive;
+    }
+
+    @Nullable
+    public Object getContextSensitive() {
+        return contextSensitive;
     }
 
     public Globals getGlobals() {

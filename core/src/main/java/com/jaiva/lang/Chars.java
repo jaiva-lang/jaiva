@@ -156,6 +156,11 @@ public final class Chars {
      * Represents the string sequence for swapping 2 variables/symbols.
      */
     public static final String VAR_SWAP = "<=>";
+    /**
+     * Represents the seprator for the value to compare and the statement to execute
+     * @implSpec This can appear either as {@code ==>} or {@code '=>} or {@code ~=>}
+     */
+    public static final String SWITCH_STATEMENT_SEPARATOR = "==>";
 
 
     /**
@@ -390,6 +395,7 @@ public final class Chars {
                 FOR_SEPARATOR +
                 SHORTHAND_IF_SEPARATOR +
                 STRING +
+                SNIPPET_STRING_QUOTE_ESCAPE +
                 SPREAD;
         return new ArrayList<>(new HashSet<>(Arrays.asList(all.split(""))));
     }

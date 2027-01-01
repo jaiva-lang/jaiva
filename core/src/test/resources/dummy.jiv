@@ -8,11 +8,71 @@ kwenza funct(
     idk!
 <~
 
+@ cav block 1 : Statement executing
 
-kwenza greet(name <- existing) ->
-    khuluma(>-"Hello %<name>%!")!
+@ This first block is just for showcase, i doubt it'd actually run.
+cav (x) ->
+    maak r <- 10!
+    when "str"              ==>* khuluma("its equal to 10")!
+    when "Hello", "World"   ==> khuluma("its equal to 34 or 12")!
+    when r+1                ==>* khuluma("its equal to r+1")!
+    when r+2                '=>* khuluma("it's NOT equal to r+2")!
+    maak yo <- 1!
+    when 100                ~=> khuluma("It's length is 100")!
+    when idk                ==>* khuluma("its idk")!
+    however                 ==> khuluma("literally anything else")!
 <~
 
-maak existing <- "Bob!"!
+maak type <- "ERR"!
+maak identifier <- "dsjfvsd"!
 
-greet()!
+if (a = 1) ->
+    idk!
+<~
+
+@ cav block 2 : Value producing
+
+cav (type <| khuluma(>-"%<identifier>% %<$_cav>%") ) ->
+    when "CONNECTION"   ==>* "closed gracefully."!
+    when "ERR"          ==>* "crashed suddenly!"!
+    when "INPUT"        ==>* "closed it's input stream!"!
+    when "OUTPUT"       ==>* "closed its output stream!"!
+    however             ==>* >-"closed! (Unhandled case:%<type>%)"!
+<~
+
+@ Notes:
+{
+Cuz its just a block, and the stuff are execute din order
+you can do whatever before or after cases.
+
+ANy type with any other type
+Any expression or unresolved thing.
+Output is always a statement
+
+==> is direct equality
+'=> inverse equality
+~=> length of input must match the given int/long(s)
+
+Append * at the tail end of the operator to short circuit that case
+
+however is fallback case
+Separate cases with a comma for multiple cases with the same output
+
+however isnt needed. it can appear anywhere and amtch
+the case statemets are jsut statements, they dont return values at all.
+if no match then nothing happens.
+
+The second version, instead forces all cases to reduce to a value.
+$_cav is a special "hole" in that when
+1. No cases short circuit and the block finishes or
+2. A case short circuits
+The second argument of the cav block, is executed (it has to be a statement) where $_cav
+placeholder is where the case value will go. If no case, or however handling is done, it just
+gets idk.
+The statement's scope is the parent scope of the cav and not the cav's scope itself.
+
+The semantics of however are that it isn't special. It is literally just a case that always matches.
+So order matters. If all your cases short circuit, put however case last. And if you dont want
+an idk value into $_cav, add a final however statement.
+}
+

@@ -14,3 +14,4 @@
 - Symbol Lineage is now general
 - Re-export visibility.
 - `><` Operator.
+- `cav` blocks

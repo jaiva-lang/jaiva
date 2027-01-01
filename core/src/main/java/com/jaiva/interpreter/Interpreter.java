@@ -302,6 +302,14 @@ public final class Interpreter {
         return var;
     }
 
+    public static Object interpret(
+            @NotNull ArrayList<Token<?>> tokens,
+            @NotNull Scope scope,
+            @NotNull IConfig<Object> config
+    ) throws Exception {
+        return interpret(tokens, scope, config, false);
+    }
+
     /**
      * The interpret method is the main method which handles the interpretation of
      * Jaiva code.
@@ -323,14 +331,17 @@ public final class Interpreter {
     public static Object interpret(
             @NotNull ArrayList<Token<?>> tokens,
             @NotNull Scope scope,
-            @NotNull IConfig<Object> config
+            @NotNull IConfig<Object> config,
+            boolean useOldScopeVfs
     ) throws Exception {
         // prepare a new vfs.
-        scope.setVfs(
-                config.getImportVfs().active && scope.getCurrent() == Context.GLOBAL
-                        ? new Vfs()
-                        : scope.getVfs()
-        );
+        if (!useOldScopeVfs) {
+            scope.setVfs(
+                    config.getImportVfs().active && scope.getCurrent() == Context.GLOBAL
+                            ? new Vfs()
+                            : scope.getVfs()
+            );
+        }
 
         scope.setFilePath(config.getFilePath());
 
@@ -466,6 +477,97 @@ public final class Interpreter {
                     }
                 }
                 // if statement handling above
+            } else if (token instanceof TSwitch ts && !config.getImportVfs().active) {
+
+                Object value = Primitives.toPrimitive(
+                        ts.getValue(), false,
+                        config, scope
+                );
+
+                config.getiState().setUsableReplacement(true);
+
+                Scope scope1 = new Scope(Context.SWITCH, token, scope);
+                scope1.setContextSensitive(value);
+                Object out = Interpreter.interpret(ts.getCases().lines,
+                        scope1, config);
+                if (ts.isShouldProduceValue() && ts.getEndStatement() instanceof Token<?> t2)
+                    interpret(new ArrayList<>(List.of(t2)), scope, config);
+
+                config.getiState().setUsableReplacement(false);
+
+                if (out instanceof ThrowIfGlobalContext g)
+                    return throwIfGlobalContext(scope, out, g.lineNumber);
+
+            } else if (token instanceof TSwitchCase tSwitchCase && !config.getImportVfs().active) {
+
+                if (scope.getCurrent()!=Context.SWITCH||scope.getContextSensitive() == null)
+                    throw new WtfAreYouDoingException(scope, "u aint even in like cav", tSwitchCase.getLineNumber());
+
+                Object v = scope.getContextSensitive();
+                boolean success = false;
+                ArrayList<Object> parsed = new ArrayList<>();
+                for (Object obj : tSwitchCase.getCompareWith()) {
+                    Object primitive = Primitives.toPrimitive(obj, false, config, scope);
+                    if (tSwitchCase.getEqualityType() == TSwitchCase.EqualityType.LENGTH_EQUALS) {
+                        if (!(primitive instanceof Long || primitive instanceof Integer))
+                            throw new WtfAreYouDoingException(
+                                    scope,
+                                    "Length version uses a, you guessed it, integer!",
+                                    tSwitchCase.getLineNumber()
+                            );
+                    }
+                    parsed.add(primitive);
+                }
+
+                if (!tSwitchCase.isDefaultCase()) {
+                    success = switch (tSwitchCase.getEqualityType()) {
+                        case EQUALS -> parsed.stream().anyMatch(s -> s.equals(v));
+                        case NOT_EQUALS -> parsed.stream().anyMatch(s -> !s.equals(v));
+                        case LENGTH_EQUALS -> {
+                            if (v instanceof ArrayList<?> a) {
+                                yield parsed.stream().anyMatch(s -> s.equals(a.size()));
+                            } else if (v instanceof String str) {
+                                yield parsed.stream().anyMatch(s -> s.equals(str.length()));
+                            } else {
+                                throw new WtfAreYouDoingException(
+                                        scope,
+                                        "Yeah we can get the length of a " + InterpreterException.friendlyName(v.getClass()),
+                                        tSwitchCase.getLineNumber()
+                                );
+                            }
+                        }
+                    };
+                } else success = true;
+
+                if (success) {
+                    if (tSwitchCase.getExecute() instanceof TAtomicValue || Primitives.isPrimitive(tSwitchCase.getExecute()))
+                        config.getiState().setSwitchStatementReplacement(
+                                Primitives.toPrimitive(
+                                        tSwitchCase.getExecute(),
+                                        false,
+                                        config, scope
+                                )
+                        );
+                    else {
+
+                        ArrayList<Token<?>> toks = null;
+                        try {
+                            toks = tSwitchCase.getExecute() instanceof ArrayList<?> t2
+                                    && t2.getFirst() instanceof Token
+                                    ? (ArrayList<Token<?>>) tSwitchCase.getExecute()
+                                    : new ArrayList<>(List.of((Token<?>) tSwitchCase.getExecute()));
+                        } catch (Exception e) {
+                            throw new WtfAreYouDoingException(
+                                    scope, "Brother You should put a statement in the when neh.",
+                                    tSwitchCase.getLineNumber()
+                            );
+                        }
+                        Interpreter.interpret(toks, scope, config);
+                    }
+
+                    if (tSwitchCase.isShortCircuit()) break;
+                }
+
             } else if (token instanceof TForLoop tForLoop && !config.getImportVfs().active) {
                 // for loop
                 handleSymbols(tForLoop.getVariable(), config, scope);

@@ -72,6 +72,7 @@ public enum Context {
      * Represents an import context.
      */
     IMPORT,
+    SWITCH,
     /**
      * Represents the end of a file.
      * <p>

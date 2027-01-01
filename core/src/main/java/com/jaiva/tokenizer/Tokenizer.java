@@ -166,6 +166,27 @@ public final class Tokenizer {
                             line.substring(line.indexOf(Chars.STATEMENT_OPEN) + 1, line.lastIndexOf(Chars.STATEMENT_CLOSE)),
                             "" };
                 }
+                case "cav": {
+                    checkForMalformedConstruct(type, line, lineNumber);
+                    // cav (value) ->
+                    // cav (x) ->
+                    // or
+                    // cav (value <| next) ->
+                    // cav (x <| $_cav) ->
+                    if (line.contains(Chars.FOR_SEPARATOR)) {
+                        String[] parts = line.split(Keywords.SWITCH, 2)[1].trim().split(Chars.BLOCK_OPEN)[0].split("<\\|");
+                        return new String[] {
+                                parts[0].trim()
+                                        .substring(1).trim(),
+                                parts[1].trim()
+                                        .substring(0, parts[1].trim().length()-1)
+                                        .trim()
+                        };
+                    } else
+                        return new String[] {
+                            line.substring(line.indexOf(Chars.STATEMENT_OPEN) + 1, line.lastIndexOf(Chars.STATEMENT_CLOSE)),
+                            "" };
+                }
                 case "colonize": {
                     checkForMalformedConstruct(type, line, lineNumber);
                     // colonize declaration | condition | increment ->
@@ -249,7 +270,13 @@ public final class Tokenizer {
         ArrayList<Token<?>> nestedTokens = new ArrayList<>();
         config.flags.SKIP_READLINE_TRIM = true;
         boolean shorthandIf = config.flags.SHORTHAND_IF;
-        Object stuff = readLine(preLine, (formattedPreLine.getSecond() == true ? null : ""), null, null, finalMOutput.lineNumber + 1, config);
+        Object stuff = readLine(
+                preLine,
+                (formattedPreLine.getSecond() == true ? null : ""),
+                null, null,
+                finalMOutput.lineNumber + 1,
+                config.copy(fromString(type, lineNumber))
+        );
 //        line = Comments.decimate(line);
         try {
             if (stuff instanceof ArrayList) {
@@ -387,6 +414,26 @@ public final class Tokenizer {
                 specific = new TFunction(name, fArgs, codeblock, def.getSecond(), finalMOutput.lineNumber, finalMOutput.lnr).toToken();
                 break;
             }
+            case "cav": {
+                Object obj = Token.processContext(args[0], finalMOutput.lineNumber, config);
+                Token<?> token = null;
+                if (args.length > 1 && !args[1].isEmpty()) {
+                    Object obj2 = readLine(
+                            args[1] + "!",
+                            "",
+                            null, null,
+                            finalMOutput.lineNumber, config
+                    );
+                    token = switch (obj2) {
+                        case Token<?> t -> t;
+                        case TokenDefault<?> t -> t.toToken();
+                        case ArrayList<?> l when l.getFirst() instanceof Token<?> t -> t;
+                        case null, default -> null;
+                    };
+                }
+                specific = new TSwitch(obj, token, codeblock, finalMOutput.lineNumber).toToken();
+                break;
+            }
             case "nikhil": {
                 Object obj = new TExpression(finalMOutput.lineNumber).parse(args[0], config);
                 if (Validate.isValidBoolInput(obj)) {
@@ -409,6 +456,19 @@ public final class Tokenizer {
         return tokens;
     }
 
+    @Contract(pure = true)
+    private static Class<? extends TokenDefault<?>> fromString(@NotNull String type, int lineNumber) throws CatchAllException {
+        return switch (type) {
+            case "mara", "mara if", "if" -> TIfStatement.class;
+            case "zama zama", "chaai" -> TTryCatch.class;
+            case "kwenza" -> TFunction.class;
+            case "colonize" -> TForLoop.class;
+            case "nikhil" -> TWhileLoop.class;
+            case "cav" -> TSwitch.class;
+            default -> throw new CatchAllException("Unrecognized block", lineNumber);
+        };
+    }
+
     @NotNull
     @Contract("_ -> new")
     private static Pair<String, Boolean> formatPreline(@NotNull MultipleLinesOutput finalMOutput)
@@ -422,6 +482,7 @@ public final class Tokenizer {
         preLine = preLine.startsWith(Keywords.ELSE) ? preLine.replaceFirst(Keywords.ELSE, "") : preLine;
         preLine = preLine.startsWith(Keywords.CATCH) ? preLine.replaceFirst(Keywords.CATCH, "") : preLine;
         preLine = preLine.startsWith(Keywords.TRY) ? preLine.replaceFirst(Keywords.TRY, "") : preLine;
+        preLine = preLine.startsWith(Keywords.SWITCH) ? preLine.replaceFirst(Keywords.SWITCH, "") : preLine;
         preLine = preLine.replace("$Nn", "").trim();
         preLine = preLine.substring(preLine.indexOf(Chars.BLOCK_OPEN) + 2);
         preLine = preLine.substring(0, preLine.lastIndexOf(Chars.BLOCK_CLOSE));
@@ -803,7 +864,7 @@ public final class Tokenizer {
                 || (line.startsWith(Keywords.IF) || line.startsWith(Keywords.D_FUNCTION)
                         || line.startsWith(Keywords.FOR))
                 || line.startsWith(Keywords.WHILE) || line.startsWith(Keywords.ELSE) || line.startsWith(Keywords.TRY)
-                || line.startsWith(Keywords.CATCH);
+                || line.startsWith(Keywords.CATCH) || line.startsWith(Keywords.SWITCH);
 
         String type = getType(line, multipleLinesOutput, lineNumber);
 
@@ -1026,6 +1087,17 @@ public final class Tokenizer {
             );
         }
 
+        if (line.startsWith(Keywords.CASE) || line.startsWith("however")) {
+            if (config.getParentToken() != null && config.getParentToken() != TSwitch.class)
+                throw new MalformedSyntaxException(
+                        "brother what are you doing the block ur in aint a cav typa shi yknow.",
+                        lineNumber
+                );
+            line = line.trim();
+            tokens.add(new TSwitchCase(line, lineNumber).toToken());
+            return tokens;
+        }
+
         if (line.startsWith(Chars.PARAM_EXTENDER)) {
             line = line.trim();
             return Token.processContext(line, lineNumber, config);
@@ -1139,7 +1211,8 @@ public final class Tokenizer {
             assert multipleLinesOutput instanceof MultipleLinesOutput;
             type = ((MultipleLinesOutput) multipleLinesOutput).b_type;
         } else {
-            type = line.startsWith(Keywords.IF) ? Keywords.IF
+            type = line.startsWith(Keywords.SWITCH) ? Keywords.SWITCH
+                    : line.startsWith(Keywords.IF) ? Keywords.IF
                     : line.startsWith(Keywords.D_FUNCTION) ? Keywords.D_FUNCTION
                             : line.startsWith(Keywords.FOR) ? Keywords.FOR
                                     : line.startsWith(Keywords.WHILE) ? Keywords.WHILE

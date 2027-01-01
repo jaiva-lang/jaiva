@@ -56,6 +56,11 @@
     -   _[mara (else) with if](#mara-else-with-if)_
     -   _[Ternary Ifs](#ternary-ifs)_
     -   _[Shorthand Ifs](#shorthand-ifs)_
+-   **[Cav Statements](#cav-statements)**
+    -   _[Basic Shape](#basic-shape)_
+    -   _[Equality](#equality)_
+    -   _[Short Circuiting](#short-circuiting)_
+    -   _[Value Producing](#value-producing)_
 -   **[Loops](#loops)**
     -   _[Nikhil Loops (While Loops)](#nikhil-loops-while-loops)_
     -   _[Colonize Loops (For Loops)](#colonize-loops-for-loops)_
@@ -1878,6 +1883,186 @@ if (CONDITION) ->
 > **_value_** with both a `true` case and a `false` case. A Shorthand-If however, is purely
 > used to execute a **_statement_** only if, the condition is `true`
 
+# Cav Statements
+
+Think of them like, dispatch on value, (similar to a switch in other
+languages, but you'll quickly see why it is not a switch).
+
+## Basic Shape
+
+The normal version has the format of
+
+```jiv
+cav (x) ->
+    when 10 ==> khuluma("It's 10")!
+<~
+```
+
+where, the print will only print if `x = 10`. This comes helpful for shortening things such as
+
+> [!NOTE]
+> The input doesnt have to particularly be a reference. It can be any expression or anything
+> really. For the sake of simplicity's sake, all my examples will use a reference.
+
+```jiv
+sif (x = 1) ?> khuluma("x is 1")!
+sif (x = 10) ?> khuluma("x is 10")!
+sif (x = 100) ?> khuluma("x is 100")!
+
+@ Into
+
+cav (x) ->
+    when 1      ==> khuluma("x is 1")!
+    when 10     ==> khuluma("x is 10")!
+    when 100    ==> khuluma("x is 100")!
+<~
+```
+
+If you want to match multiple cases to one input, you can seprate them via a comma
+
+```jiv
+cav (x) ->
+    when 1, 3, 5, 7, 9 ==> khuluma("x is a pretty small odd number.")!
+<~
+```
+
+This is a normal block, meaning you can do whatever the hell you wish inside
+
+```jiv
+cav (x) ->
+    kwenza func() ->
+        khutla 100!
+    <~
+    
+    when func() ==> khuluma("its pretty equal to the output of func")!
+    
+    x <- 1!
+    
+    when x ==> khuluma("x is x, this will always pass lol")!
+<~
+```
+
+And finally, you can use `however` keyword with no input, to always match. It isn't particularly
+special as it is just a always true case, but it becomes useful later
+
+```jiv
+cav (x) ->
+    when 10 ==> khuluma("10")!
+    when 11 ==> khuluma("11")!
+    however ==> khuluma("i dont know")!
+<~
+```
+
+## Equality
+
+The `==>` operator denotes that, the given input to the `cav` statement, has to be **equal** to 
+any one of the given input cases.
+
+The use of 2 other operators can change this semantic
+
+`'=>` operator denotes that, if the input is **NOT equal** to any one of the given input cases, the
+case matches.
+
+```jiv
+cav (x) ->
+    when 10, 4    '=> khuluma("x is NOT 10 OR 4.")!
+<~
+```
+
+`~=>` operator denotes that, if the input's **length** is equal to any of the given input cases,
+the case matches. (Only works if, the cav input is an array or string, and the case input resolves
+to an integer or long).
+
+```jiv
+cav ("Hello World!") ->
+    when 11, 12 ~=> khuluma("Hello World is 11 characters long (I've chosen to ignore the exclamation mark if its there. otherwise 12.)")!
+<~
+```
+
+> [!NOTE]
+> When using the `however` case, it always uses `==>` operator.
+
+## Short-Circuiting
+
+All the above examples, continue to execute code even after a case matches.
+
+To immediately exit the block after the case matches, you can append `*` at the end
+of the `==>`/`'=>`/`~=>` operator.
+
+```jiv
+cav (x) ->
+    when 1 ==>* khuluma("x is 1")!
+    when 4 ==>* khuluma("x is 4")!
+    however ==>* khuluma("x is x")!
+<~
+
+@ If x = 1, it prints "x is 1" and does not attempt anything else.
+```
+
+The semantics of equality are the same, just with `*` appended for short-circuiting or not.
+
+## Value Producing
+
+Most use cases actually require you to pass a value. 
+
+In that case you can use the **value producing** version, which has the syntax
+
+```jiv
+cav (x <| maak r <- $_cav) ->
+    when 10 ==>* x + 10 / 2!
+    when 12 ==>* x % 2!
+    however ==>* 10!
+<~
+```
+
+Where: 
+- The second argument, is a statement that is to be executed **the moment the cav block finishes**
+- The arguments are separated by `<|`
+- The replacement string for where the value must go should be called `$_cav`
+- All cases produce a value.
+
+Let's look at this example:
+
+> [!NOTE]
+> This example contains [Snippet Strings](#snippet-strings)
+
+```jiv
+if (type != "SELF") ->
+    sif (type = "CONNECTION") ?> khuluma(>-"%<identifier>% closed gracefully.")!
+    sif (type = "ERR") ?> khuluma(>-"%<identifier>% crashed suddenly!")!
+    sif (type = "INPUT") ?> khuluma(>-"%<identifier>% closed it's input stream!")!
+    sif (type = "OUTPUT") ?> khuluma(>-"%<identifier>% closed it's output stream!")!
+<~
+```
+
+It's not wrong, but the `khuluma` call is called 4 different times with almost the same input.
+
+We can instead use a `cav` statement, which instead **produces a value** instead of
+executing a statement
+
+```jiv
+if (type != "SELF") ->
+    cav (type <| khuluma(>-"%<identifier>% %<$_cav>%") ) ->
+        when "CONNECTION"   ==>* "closed gracefully."!
+        when "ERR"          ==>* "crashed suddenly!"!
+        when "INPUT"        ==>* "closed it's input stream!"!
+        when "OUTPUT"       ==>* "closed its output stream!"!
+        however             ==>* >-"closed! (Unhandled case: %<type>%)"!
+    <~
+<~
+```
+
+Where all the common logic is now abstracted into the actual call and the differences are in
+the cav statement itself.
+
+Not only that, the however also provides a default, unhandled case. (Provided none of the other
+cases short-circuited.)
+
+> [!NOTE]
+> You can also use non short-circuiting cases, my examples use them because that's what I
+> personally prefer. It doesn't feel as wasteful as checking everything.
+
+
 # Loops
 
 ## Nikhil loops (while loops)
@@ -2400,5 +2585,11 @@ Just a nice list since if you havent noticed, i looove arrows
 | `%<`   | Snippet String Expression Start    | [Snippet Strings](#snippet-strings)           |
 | `>%`   | Snippet String Expression End      | [Snippet Strings](#snippet-strings)           |
 | `<=>`  | Symbol Swapping                    | [Symbol Swapping](#swapping)                  | 
+ | `==>` | Cav Statements | [Cav Statement](#cav-statements) | 
+| `'=>` | Cav Statements | [Cav Statement](#cav-statements) | 
+| `~=>` | Cav Statements | [Cav Statement](#cav-statements) | 
+| `==>*` | Cav Statements | [Cav Statement](#cav-statements) | 
+| `'=>*` | Cav Statements | [Cav Statement](#cav-statements) | 
+| `~=>*` | Cav Statements | [Cav Statement](#cav-statements) |
 
 damn you made it to the end?

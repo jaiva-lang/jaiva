@@ -3,6 +3,7 @@ package com.jaiva.interpreter.runtime;
 import com.jaiva.Config;
 import com.jaiva.Main;
 import com.jaiva.errors.Warnings;
+import com.jaiva.interpreter.IState;
 import com.jaiva.interpreter.symbol.mod.SymbolModifier;
 import org.jetbrains.annotations.NotNull;
 
@@ -31,6 +32,7 @@ public final class IConfig<T> extends Config {
     public final Flags flags = new Flags();
     private final ArrayList<Warnings.Warning> warnings = new ArrayList<>();
     private ArrayList<SymbolModifier> customModifiers = new ArrayList<>();
+    private IState iState = new IState();
 
     // ...add more interpreter settings.
 
@@ -236,5 +238,9 @@ public final class IConfig<T> extends Config {
 
     public void addCustomModifier(SymbolModifier modifier) {
         customModifiers.add(modifier);
+    }
+
+    public IState getiState() {
+        return iState;
     }
 }

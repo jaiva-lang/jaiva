@@ -45,7 +45,7 @@ public abstract sealed class InterpreterException extends JaivaException permits
      * @param c the class
      * @return a user-friendly string representing the type
      */
-    protected static String friendlyName(Class<?> c) {
+    public static String friendlyName(Class<?> c) {
 
         if (c.isAssignableFrom(BaseFunction.class))      return "function";
         else if (c.isAssignableFrom(BaseVariable.class)) return "variable";

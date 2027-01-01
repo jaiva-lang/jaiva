@@ -3,8 +3,10 @@ package com.jaiva.tokenizer;
 import com.jaiva.Config;
 import com.jaiva.tokenizer.tokens.Token;
 import com.jaiva.tokenizer.tokens.specific.TIfStatement;
+import com.jaiva.tokenizer.tokens.specific.TokenDefault;
 import com.jaiva.utils.generic.BlockChain;
 import com.jaiva.utils.generic.MultipleLinesOutput;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 
@@ -17,12 +19,15 @@ import java.util.ArrayList;
  */
 public class TConfig extends Config {
 
-    public final Flags flags = new Flags();
+    public Flags flags = new Flags();
 
     /**
      * File origin. It can be a String or Path.
      */
     private final Object fileOrigin;
+
+    @Nullable
+    private Class<? extends TokenDefault<?>> parentToken;
 
     /**
      * The constructor for the TConfig class.
@@ -34,14 +39,33 @@ public class TConfig extends Config {
         this.fileOrigin = fileOrigin;
     }
 
+    public TConfig setParentToken(Class<? extends TokenDefault<?>> parentToken) {
+        this.parentToken = parentToken;
+        return this;
+    }
+
+    @Nullable
+    public Class<? extends TokenDefault<?>> getParentToken() {
+        return parentToken;
+    }
+
     public Object getFileOrigin() {
         return fileOrigin;
     }
 
+    public TConfig copy(Class<? extends TokenDefault<?>> parentToken) {
+        TConfig tConfig = new TConfig(getFileOrigin());
+        tConfig.setFlags(this.flags);
+        return tConfig.setParentToken(parentToken);
+    }
+
+    private void setFlags(Flags flags) {
+        this.flags = flags;
+    }
 
     /**
      * Flags class is a utility class that holds static boolean flags used for
-     * configuring the behavior of the tokenizer.
+     * configuring the behaviour of the tokeniser.
      */
     public static class Flags {
         public boolean FUNC_DEF = false;
