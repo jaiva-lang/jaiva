@@ -23,11 +23,13 @@ kwenza client(F~con, conAddress, conPort, F~close) ->
 
         @ If its SELF, then this side was the one that closed via invoking the close() function
         if (type != "SELF") ->
-            @ if i ever introduce a switch, itd naturally replace this.
-            sif (type = "CONNECTION") ?> khuluma(>-"%<identifier>% was closed.")!
-            sif (type = "ERR") ?> khuluma(>-"%<identifier>% crashe d suddenly!")!
-            sif (type = "INPUT") ?> khuluma(>-"%<identifier>% closed it's input stream!")!
-            sif (type = "OUTPUT") ?> khuluma(>-"%<identifier>% closed it's output stream!")!
+            cav (type <| khuluma(>-"%<identifier>% %<$_cav>%") ) ->
+                when "CONNECTION"   ==>* "closed gracefully."!
+                when "ERR"          ==>* "crashed suddenly!"!
+                when "INPUT"        ==>* "closed it's input stream!"!
+                when "OUTPUT"       ==>* "closed its output stream!"!
+                however             ==>* >-"closed! (Unhandled case:%<type>%)"!
+            <~
         <~
 
 	    close()! @ might as well close if this was invoked.
@@ -78,7 +80,7 @@ kwenza client(F~con, conAddress, conPort, F~close) ->
 
 zama zama ->
     @ could use "localhost" but im testing whether this does return 10.0.0.17
-	tcp_handshake(net_localIpv4(), 5050, client)!
+	tcp_handshake("localhost", 5050, client)!
 <~ chaai ->
 	khuluma(>-"Couldn't connect to server or some other error. %<error>%")!
 <~

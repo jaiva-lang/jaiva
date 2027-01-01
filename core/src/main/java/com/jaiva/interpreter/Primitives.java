@@ -444,10 +444,10 @@ public final class Primitives {
                             scope, "Why are you use $_cav?",
                             tSwitchReplacement.getLineNumber()
                     );
-                return toPrimitive(
-                        config.getiState().getSwitchStatementReplacement(),
-                        false, config, scope
-                );
+                return
+                        config.getiState().getSwitchStatementReplacement() == null
+                                ? Token.voidValue(tSwitchReplacement.getLineNumber())
+                                : toPrimitive(config.getiState().getSwitchStatementReplacement(), false, config, scope);
             }
             case TTernary ternary -> {
                 // parse the condition.

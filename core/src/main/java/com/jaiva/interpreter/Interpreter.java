@@ -490,13 +490,15 @@ public final class Interpreter {
                 scope1.setContextSensitive(value);
                 Object out = Interpreter.interpret(ts.getCases().lines,
                         scope1, config);
+
+                if (out instanceof ThrowIfGlobalContext g)
+                    return throwIfGlobalContext(scope, out, g.lineNumber);
+
                 if (ts.isShouldProduceValue() && ts.getEndStatement() instanceof Token<?> t2)
                     interpret(new ArrayList<>(List.of(t2)), scope, config);
 
                 config.getiState().setUsableReplacement(false);
-
-                if (out instanceof ThrowIfGlobalContext g)
-                    return throwIfGlobalContext(scope, out, g.lineNumber);
+                config.getiState().setSwitchStatementReplacement(null);
 
             } else if (token instanceof TSwitchCase tSwitchCase && !config.getImportVfs().active) {
 
