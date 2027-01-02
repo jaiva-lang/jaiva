@@ -15,3 +15,4 @@
 - Re-export visibility.
 - `><` Operator.
 - `cav` blocks
+- Cross-function non-local control flow. (Functions can break and continue out of outer loops even if the function wasnt defined in it.)

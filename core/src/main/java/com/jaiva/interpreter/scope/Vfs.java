@@ -145,7 +145,16 @@ public final class Vfs extends LinkedHashMap<String, MapValue> {
         for (Token<?> token : tokens) {
             if (token.value() instanceof TSymbol || token.value() instanceof TImport) {
                 TokenDefault<?> t = token.value();
-                if (t.isExportSymbol() || (t instanceof THasModifiers th && th.getModifiers().contains("meta"))) {
+                if (
+                        t.isExportSymbol() ||
+                                (
+                                        t instanceof THasModifiers th
+                                        && ModifierValidator.tokenHasMod(
+                                                th,
+                                                DefaultModifiers.META.getInstance()
+                                        )
+                                )
+                ) {
                     switch (t) {
                         case TFunction func -> {
                             String name = func.getName().substring(2);
