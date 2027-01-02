@@ -1,42 +1,63 @@
-kwenza funct(
-    F~d(r, t#),
-    [const] x?,
-    [proprietary] y,
-    @ a nice comment
-    F~e <- f~([const] <-a) : (a? => >-"empty %< a? >%" however (f~(k <- \x~ / 2) : k))
-) ->
-    idk!
-<~
+@ kwenza funct(
+@     F~d(r, t#),
+@     [const] x?,
+@     [proprietary] y,
+@     @ a nice comment
+@     F~e <- f~([const] <-a) : (a? => >-"empty %< a? >%" however (f~(k <- \x~ / 2) : k))
+@ ) ->
+@     idk!
+@ <~
+@
+@ @ cav block 1 : Statement executing
+@
+@ @ This first block is just for showcase, i doubt it'd actually run.
+@ cav (x) ->
+@     maak r <- 10!
+@     when "str"              ==>* khuluma("its equal to 10")!
+@     when "Hello", "World"   ==> khuluma("its equal to 34 or 12")!
+@     when r+1                ==>* khuluma("its equal to r+1")!
+@     when r+2                '=>* khuluma("it's NOT equal to r+2")!
+@     maak yo <- 1!
+@     when 100                ~=> khuluma("It's length is 100")!
+@     when idk                ==>* khuluma("its idk")!
+@     however                 ==> khuluma("literally anything else")!
+@ <~
 
-@ cav block 1 : Statement executing
-
-@ This first block is just for showcase, i doubt it'd actually run.
-cav (x) ->
-    maak r <- 10!
-    when "str"              ==>* khuluma("its equal to 10")!
-    when "Hello", "World"   ==> khuluma("its equal to 34 or 12")!
-    when r+1                ==>* khuluma("its equal to r+1")!
-    when r+2                '=>* khuluma("it's NOT equal to r+2")!
-    maak yo <- 1!
-    when 100                ~=> khuluma("It's length is 100")!
-    when idk                ==>* khuluma("its idk")!
-    however                 ==> khuluma("literally anything else")!
-<~
-
-maak type <- "ERR"!
+maak type <- "ERR1"!
 maak identifier <- "dsjfvsd"!
 
-if (a = 1) ->
-    idk!
+@ cav block 2 : Value producing
+
+kwenza call() ->
+    nikhil (true;) ->
+        khutla 100!
+    <~
 <~
 
-@ cav block 2 : Value producing
+khuluma(call())!
+
+kwenza func() ->
+    voetsek!
+<~
+
+nikhil (true;) ->
+    func()!
+<~
+
+kwenza retErr1(match, custom, shortCircuit <- true) ->
+    if (shortCircuit;) ->
+        when match     ==>* custom!
+    <~ mara ->
+        when match     ==> custom!
+    <~
+<~
 
 cav (type <| khuluma(>-"%<identifier>% %<$_cav>%") ) ->
     when "CONNECTION"   ==>* "closed gracefully."!
     when "ERR"          ==>* "crashed suddenly!"!
     when "INPUT"        ==>* "closed it's input stream!"!
     when "OUTPUT"       ==>* "closed its output stream!"!
+    retErr1("ERR1", "custom message yes")!
     however             ==>* >-"closed! (Unhandled case:%<type>%)"!
 <~
 

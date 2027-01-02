@@ -46,7 +46,7 @@ kwenza client(F~con, conAddress, conPort, F~close) ->
         khuluma(>-"Received from server %<greet>%")!
         khuluma()!
 
-        @ and ig do other stuff. Maybe listen to the console's systme in so we can
+        @ and ig do other stuff. Maybe listen to the console's system in so we can
         @ send to server
 
         nikhil ((conn_closed() || conn_eof())') ->

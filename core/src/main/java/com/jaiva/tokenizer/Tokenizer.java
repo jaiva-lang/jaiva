@@ -1088,11 +1088,11 @@ public final class Tokenizer {
         }
 
         if (line.startsWith(Keywords.CASE) || line.startsWith("however")) {
-            if (config.getParentToken() != null && config.getParentToken() != TSwitch.class)
-                throw new MalformedSyntaxException(
-                        "brother what are you doing the block ur in aint a cav typa shi yknow.",
-                        lineNumber
-                );
+//            if (config.getParentToken() != null && config.getParentToken() != TSwitch.class)
+//                throw new MalformedSyntaxException(
+//                        "brother what are you doing the block ur in aint a cav typa shi yknow.",
+//                        lineNumber
+//                );
             line = line.trim();
             tokens.add(new TSwitchCase(line, lineNumber).toToken());
             return tokens;

@@ -18,10 +18,7 @@ import com.jaiva.interpreter.symbol.Symbol;
 import com.jaiva.interpreter.symbol.mod.DefaultModifiers;
 import com.jaiva.interpreter.symbol.mod.ModifierValidator;
 import com.jaiva.lang.Keywords;
-import com.jaiva.tokenizer.tokens.TAtomicValue;
-import com.jaiva.tokenizer.tokens.THasModifiers;
-import com.jaiva.tokenizer.tokens.TSymbol;
-import com.jaiva.tokenizer.tokens.Token;
+import com.jaiva.tokenizer.tokens.*;
 import com.jaiva.tokenizer.tokens.specific.TokenDefault;
 import com.jaiva.tokenizer.tokens.specific.*;
 import io.github.yetnt.utils.builders.AnsiColour;
@@ -85,6 +82,11 @@ public final class Interpreter {
 //            if (scope.current == Context.GLOBAL)
             Object message = Primitives.toPrimitive(((TThrowError) lc).getErrorMessage(), false, null, scope);
                 throw new CimaException(scope, message.toString(), lineNumber);
+        } else if (lc instanceof TSwitchCase && scope.getCurrent() == Context.GLOBAL) {
+            throw new WtfAreYouDoingException(scope,
+                    "A case for what when it never reaches a cav block??",
+                    lineNumber
+            );
         }
         return new ThrowIfGlobalContext(lc, lineNumber);
     }
@@ -389,10 +391,13 @@ public final class Interpreter {
             } else if (token instanceof TImport tImport) {
                 handleTImportToken(scope, config, tImport, token);
             } else if (isVariableToken(token)) {
+                Object c;
                 if (token instanceof TFuncCall || token instanceof TVarRef || token instanceof TLambda)
-                    handleSymbols(t, config, scope);
+                    c = handleSymbols(t, config, scope);
                 else
-                    handleSymbols(token, config, scope);
+                    c = handleSymbols(token, config, scope);
+                if (c instanceof ThrowIfGlobalContext c2)
+                    return throwIfGlobalContext(scope, c2, token.getLineNumber());
                 // If it returns a meaningful value, then oh well, because in this case they
                 // basically called a function that returned soemthing but dont use that value.
             } else if (token instanceof TFuncReturn tFuncReturn && !config.getImportVfs().active) {
@@ -445,9 +450,9 @@ public final class Interpreter {
                     // run if code.
                     Object out = Interpreter.interpret(ifStatement.getBody().lines,
                             new Scope(Context.IF, token, scope), config);
-                    if (out instanceof ThrowIfGlobalContext g) {
+                    if (out instanceof ThrowIfGlobalContext g)
                         return throwIfGlobalContext(scope, out, g.lineNumber);
-                    }
+
                 } else {
                     // check for else branches first
                     boolean runElseBlock = true;
@@ -491,8 +496,10 @@ public final class Interpreter {
                 Object out = Interpreter.interpret(ts.getCases().lines,
                         scope1, config);
 
-                if (out instanceof ThrowIfGlobalContext g)
-                    return throwIfGlobalContext(scope, out, g.lineNumber);
+                if (out instanceof ThrowIfGlobalContext g) {
+                    if (!(g.c instanceof TSwitchCase))
+                        return throwIfGlobalContext(scope, out, g.lineNumber);
+                }
 
                 if (ts.isShouldProduceValue() && ts.getEndStatement() instanceof Token<?> t2)
                     interpret(new ArrayList<>(List.of(t2)), scope, config);
@@ -502,10 +509,16 @@ public final class Interpreter {
 
             } else if (token instanceof TSwitchCase tSwitchCase && !config.getImportVfs().active) {
 
-                if (scope.getCurrent()!=Context.SWITCH||scope.getContextSensitive() == null)
-                    throw new WtfAreYouDoingException(scope, "u aint even in like cav", tSwitchCase.getLineNumber());
+//                if (scope.getCurrent()!=Context.SWITCH||scope.getContextSensitive() == null)
+//                    throw new WtfAreYouDoingException(scope, "u aint even in like cav", tSwitchCase.getLineNumber());
 
-                Object v = scope.getContextSensitive();
+                Scope scope1 = scope;
+                while (scope1.getCurrent() != Context.GLOBAL) {
+                    scope1 = scope1.getParent();
+                    if (scope1.getCurrent() == Context.SWITCH)
+                        break;
+                }
+                Object v = scope1.getContextSensitive();
                 boolean success = false;
                 ArrayList<Object> parsed = new ArrayList<>();
                 for (Object obj : tSwitchCase.getCompareWith()) {
@@ -524,33 +537,44 @@ public final class Interpreter {
                 if (!tSwitchCase.isDefaultCase()) {
                     success = switch (tSwitchCase.getEqualityType()) {
                         case EQUALS -> parsed.stream().anyMatch(s -> s.equals(v));
-                        case NOT_EQUALS -> parsed.stream().anyMatch(s -> !s.equals(v));
+                        case NOT_EQUALS -> parsed.stream().noneMatch(s -> s.equals(v));
                         case LENGTH_EQUALS -> {
-                            if (v instanceof ArrayList<?> a) {
+                            if (v instanceof ArrayList<?> a)
                                 yield parsed.stream().anyMatch(s -> s.equals(a.size()));
-                            } else if (v instanceof String str) {
+                            else if (v instanceof String str)
                                 yield parsed.stream().anyMatch(s -> s.equals(str.length()));
-                            } else {
+                            else
                                 throw new WtfAreYouDoingException(
                                         scope,
                                         "Yeah we can get the length of a " + InterpreterException.friendlyName(v.getClass()),
                                         tSwitchCase.getLineNumber()
                                 );
-                            }
+
                         }
                     };
                 } else success = true;
 
                 if (success) {
-                    if (tSwitchCase.getExecute() instanceof TAtomicValue || Primitives.isPrimitive(tSwitchCase.getExecute()))
+                    if (
+                            tSwitchCase.getExecute() instanceof TAtomicValue
+                                    || Primitives.isPrimitive(tSwitchCase.getExecute())
+                            || (
+                                    tSwitchCase.getExecute() instanceof ArrayList<?> a
+                                            && (a.getFirst() instanceof TAtomicValue||Primitives.isPrimitive(a.getFirst()))
+                            )
+                    ) {
+                        Object execute = tSwitchCase.getExecute();
+                        if (execute instanceof ArrayList<?> a) {
+                            execute = a.getFirst();
+                        }
                         config.getiState().setSwitchStatementReplacement(
                                 Primitives.toPrimitive(
-                                        tSwitchCase.getExecute(),
+                                        execute,
                                         false,
                                         config, scope
                                 )
                         );
-                    else {
+                    } else {
 
                         ArrayList<Token<?>> toks = null;
                         try {
@@ -567,7 +591,8 @@ public final class Interpreter {
                         Interpreter.interpret(toks, scope, config);
                     }
 
-                    if (tSwitchCase.isShortCircuit()) break;
+                    if (tSwitchCase.isShortCircuit())
+                        return throwIfGlobalContext(scope, tSwitchCase, tSwitchCase.getLineNumber());
                 }
 
             } else if (token instanceof TForLoop tForLoop && !config.getImportVfs().active) {
@@ -677,9 +702,8 @@ public final class Interpreter {
                                     new Scope(Context.CATCH, token, scope),
                                     config);
                             scope.getVfs().remove(varName);
-                            if (out2 instanceof ThrowIfGlobalContext g2) {
+                            if (out2 instanceof ThrowIfGlobalContext g2)
                                 return throwIfGlobalContext(scope, out2, g2.lineNumber);
-                            }
 
                             // return void.class;
                         }
@@ -713,10 +737,10 @@ public final class Interpreter {
         }
         // System.out.println("heyy");
 
-        if (config.dc.active && scope.getCurrent() == Context.GLOBAL) {
+        if (config.dc.active && scope.getCurrent() == Context.GLOBAL)
             // if we're in the global context, then we end the debugging session.
             config.dc.endOfFile(scope);
-        }
+
         if (config.getImportVfs().active) {
             Vfs v = new Vfs(scope.getVfs());
             v.forEach((key, m) -> {

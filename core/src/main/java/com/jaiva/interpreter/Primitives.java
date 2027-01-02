@@ -432,6 +432,12 @@ public final class Primitives {
 
                 Object returnValue = function.call(
                         new CallProperties(tFuncCall, newArgs, config, scope));
+                if (returnValue instanceof ThrowIfGlobalContext c) {
+                    if (isPrimitive(c.c))
+                        returnValue = c.c;
+                    else
+                        return Interpreter.throwIfGlobalContext(scope, c, tFuncCall.getLineNumber());
+                }
                 return returnValue instanceof String && tFuncCall.getLength()
                         ? EscapeSequence.fromEscape((String) returnValue, tFuncCall.getLineNumber()).length()
                         : returnValue instanceof ArrayList && tFuncCall.getLength() ? ((ArrayList<?>) returnValue).size()

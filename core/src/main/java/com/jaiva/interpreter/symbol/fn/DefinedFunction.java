@@ -152,8 +152,8 @@ public sealed class DefinedFunction extends BaseFunction permits LinkedFunction,
         }
         Object t = Interpreter.interpret(((TFunction) this.token).getBody().lines,
                 scope, callProperties.config());
-        if (t instanceof ThrowIfGlobalContext) {
-            return ((ThrowIfGlobalContext) t).c;
+        if (t instanceof ThrowIfGlobalContext c) {
+            return Interpreter.throwIfGlobalContext(scope, c, callProperties.getLineNumber());
         } else {
             return callProperties.idk();
         }
